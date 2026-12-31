@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>looks</title><link rel="stylesheet" href="../site/css/app.css"><style>body{overflow:auto;background:#444;user-select:text}canvas{display:block}#o{display:flex;flex-wrap:wrap;gap:6px;padding:6px}figure{margin:0;color:#fff;font-size:12px}</style><div id="o"></div><script type="module">
+import { FilmRenderer } from '../site/js/film/renderer.js'; import { LOOKS, SETS, resolve, lookById } from '../site/js/film/looks.js'; import { identityPlan } from '../site/js/engine/align.js'; import { geometry, paintOverlay, fonts, widthFor } from '../site/js/film/frame.js';
+// items: [{ look, adj, layout, label, crop }]
+window.sheet = async (url, items, { short = 540, show = 260 } = {}) => {
+  await fonts(); const img = await createImageBitmap(await (await fetch(url)).blob()), cv = document.createElement('canvas'), R = new FilmRenderer(cv); o.replaceChildren();
+  for (const it of items) {
+    const layout = { aspect: 'shot', border: 'none', zoom: 1, ...it.layout }, g = geometry(layout, img.width / img.height, widthFor(layout, img.width / img.height, it.short || short)), p = identityPlan(img.width, img.height, { aspect: g.pic.w / g.pic.h }), c = document.createElement('canvas'); c.width = g.width; c.height = g.height; paintOverlay(c.getContext('2d'), g, { layout, look: it.look });
+    p.views = Array.from({ length: it.view ? it.view + 1 : 1 }, () => p.views[0]); R.setPlan(p); R.setSource(0, img); R.setRecipe(resolve(it.look, it.adj)); R.setLayout({ ...g, overlay: c }); R.draw(it.view || 0); const d = document.createElement('canvas'), z = it.crop; d.width = z ? z[2] : g.width; d.height = z ? z[3] : g.height; d.getContext('2d').drawImage(cv, z ? -z[0] : 0, z ? -z[1] : 0); d.style.width = (it.show || show) + 'px';
+    const f = document.createElement('figure'), t = document.createElement('figcaption'); t.textContent = it.label || it.look; f.append(d, t); o.append(f);
+  }
+};
+window.LOOKS = LOOKS; window.SETS = SETS; window.ready = true;
+</script>

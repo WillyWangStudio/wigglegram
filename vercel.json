@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-bWdBSg1PmZy3TYT4cgGIomZbkzVXuWQG3qew2hWxnmk=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" },
+        { "key": "Connection-Allowlist", "value": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\")" },
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Robots-Tag", "value": "noindex" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+      ]
+    },
+    {
+      "source": "/((?:js|css|sample)/.*|sw\\.js)",
+      "headers": [{ "key": "Cross-Origin-Resource-Policy", "value": "same-origin" }]
+    },
+    {
+      "source": "/js/depth/dav2s-weights\\.wasm",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

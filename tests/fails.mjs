@@ -1,0 +1,7 @@
+// What the person reads when a shot cannot be developed. node tests/fails.mjs <out>
+import { serve, phone } from './lib.mjs'; import fs from 'node:fs';
+const [,, out] = process.argv; fs.mkdirSync(out, { recursive: true }); const s = await serve(), { browser, page, errors } = await phone(); let bad = 0;
+await page.goto(s.url + '/site/index.html'); await page.waitForSelector('.shutter'); await page.waitForTimeout(800);
+const give = async (mode, name, type, bytes) => { await page.click(`.modes button:has-text("${mode}")`); const [c] = await Promise.all([page.waitForEvent('filechooser'), page.click('.shutter')]); await c.setFiles([{ name, mimeType: type, buffer: bytes }]); await page.waitForTimeout(600); await page.waitForFunction(() => !document.querySelector('.busy'), null, { timeout: 60000 }); await page.waitForTimeout(300); const note = await page.evaluate(() => document.querySelector('.finder .note')?.innerText.replace(/\s+/g, ' ')); if (!note) bad++; console.log(note ? 'ok  ' : 'BAD ', mode, name, '->', note); await page.screenshot({ path: `${out}/${name}.png` }); await page.click('.note button').catch(() => {}); };
+await give('單張', 'broken.jpg', 'image/jpeg', Buffer.from('not a picture at all')); await give('影片', 'broken.mp4', 'video/mp4', Buffer.alloc(4000, 7)); await give('影片', 'empty.mov', 'video/quicktime', Buffer.alloc(0));
+console.log('errors', errors.length, bad ? bad + ' BAD' : 'all good'); await browser.close(); s.close(); process.exit(bad ? 1 : 0);

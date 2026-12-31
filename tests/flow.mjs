@@ -1,0 +1,10 @@
+// Any import, then the edit screen: node tests/flow.mjs <outdir> <mode button> <file[,file…]> [width] [height] [scheme]
+import { serve, phone } from './lib.mjs'; import fs from 'node:fs';
+const [out, mode, files, width = 393, height = 740, scheme = 'light'] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
+const s = await serve(), { browser, page, errors } = await phone({ width: +width, height: +height, scheme, scale: 2 }), t0 = Date.now(), log = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1), ...a), shot = n => page.screenshot({ path: `${out}/${n}.png` });
+await page.goto(s.url + '/site/'); await page.waitForSelector('.shoot .film'); if (mode) await page.click(`.modes button:has-text("${mode}")`); await page.waitForTimeout(300); await shot('shoot');
+const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.click('text=相簿')]); await fc.setFiles(files.split(',')); let last = ''; const watch = setInterval(async () => { const t = await page.evaluate(() => document.querySelector('.busy')?.innerText?.replace(/\n/g, ' ')).catch(() => ''); if (t && t !== last) log('  ', last = t); }, 700);
+const what = await Promise.race([page.waitForSelector('.edit', { timeout: 100000 }).then(() => 'edit'), page.waitForSelector('.note', { timeout: 100000 }).then(() => 'note')]); clearInterval(watch); log(what); await page.waitForTimeout(1500); await shot('edit'); log('note:', await page.evaluate(() => document.querySelector('.note')?.innerText?.replace(/\n/g, ' | ')));
+await page.evaluate(() => document.querySelector('.note .plain, .note .btn')?.click()); await page.waitForTimeout(1200);
+if (await page.$('.edit')) { const el = await page.$('.edit canvas'); for (let i = 0; i < 4; i++) { await el.screenshot({ path: `${out}/v${i}.png` }); await page.waitForTimeout(170); } for (const t of ['晃動', '版面']) { await page.click(`.dock button:has-text("${t}")`); await page.waitForTimeout(500); await shot(t); } }
+log('errors', errors.length); await browser.close(); s.close();

@@ -1,0 +1,17 @@
+// Under the finger the colours come from a coarser table, and when it lifts from the fine one. A slider that is not in the table must not feel anything of that: no jump at the first move, none when it is let go.
+// node tests/finger.mjs <photo> [width] [part, as in 1/2: only these films]
+import { serve, phone } from './lib.mjs'; import path from 'node:path';
+const [,, photo, W = '240', part = '1/1'] = process.argv, scratch = process.env.SCRATCH || '/tmp/huangpian', s = await serve(), { browser, page, errors } = await phone({ height: 740, scale: 1 }); let bad = 0; const ok = (what, good, more = '') => { if (!good) bad++; console.log(good ? 'ok ' : 'BAD', what, more); };
+await page.goto(s.url + '/tests/blank.html');
+const { rows, films } = await page.evaluate(async ([url, W, part]) => {
+  const at = f => new URL('/site/js/' + f, location.href).href, { FilmRenderer } = await import(at('film/renderer.js')), L = await import(at('film/looks.js')), { lutKey } = await import(at('film/colour.js')), P = await import(at('engine/plan.js')), b = await createImageBitmap(await (await fetch(url)).blob()), H = Math.round(W * b.height / b.width / 2) * 2, r = new FilmRenderer(document.createElement('canvas')), p = P.identityPlan(b.width, b.height, { aspect: W / H });
+  r.setPlan(p); r.setSource(p.views[0].frame, b); r.setLayout({ width: W, height: H, pic: { x: 0, y: 0, w: W, h: H }, paper: '#ffffff', overlay: null });
+  const see = (id, adj, draft) => { r.setRecipe(L.resolve(id, { ...L.adjBase(), ...adj }), { draft }); return r.read(0).rgba.slice(); }, far = (a, b) => { let t = 0, m = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); t += d; if (d > m) m = d; } return [t / a.length * 4 / 3, m]; }, res = {}, [nth, of] = part.split('/').map(Number), mine = L.LOOKS.filter((_, i) => i % of === nth - 1);
+  for (const { id } of mine) for (const k of Object.keys(L.ADJ)) { const one = k === 'strength' ? .98 : L.ADJ[k].min < 0 ? -.02 : .02, a = { [k]: one }, apart = lutKey(L.resolve(id, { ...L.adjBase(), ...a })) === lutKey(L.resolve(id, L.adjBase())), zero = see(id, {}), first = see(id, a, true), up = see(id, a); (res[k] ||= []).push({ id, apart, first: far(first, zero), lift: far(up, first) }); }
+  return { rows: Object.entries(res), films: mine.length };
+}, ['/scratch/' + path.relative(scratch, path.resolve(photo)), +W, part]);
+console.log('slider        in the table   first move of 2 (mean, most)   letting go (mean, most)   largest of', films, 'films');
+for (const [k, l] of rows) { const top = w => { const x = l.reduce((a, b) => b[w][0] > a[w][0] ? b : a); return `${x[w][0].toFixed(3)} ${String(x[w][1]).padStart(3)} ${x.id.padEnd(8)}`; }; console.log(k.padEnd(13), l.every(x => x.apart) ? 'no ' : l.some(x => x.apart) ? 'some' : 'yes', '    ', top('first'), '   ', top('lift')); }
+const out = rows.filter(([, l]) => l.every(x => x.apart)).map(([k]) => k); ok('these are not in the table', ['soft', 'grain', 'grainSize', 'halation', 'bloom', 'vignette', 'leak', 'dust', 'lens', 'chroma'].every(k => out.includes(k)), out.join(' '));
+ok('and letting go of them changes nothing at all', rows.every(([, l]) => l.every(x => !x.apart || !x.lift[1]))); ok('the others give at most one level', rows.every(([, l]) => l.every(x => x.lift[0] < 1)), Math.max(...rows.flatMap(([, l]) => l.map(x => x.lift[0]))).toFixed(2)); ok('no errors', !errors.length, errors.slice(0, 2).join(' | '));
+console.log(bad ? `\n${bad} BAD` : '\nall good'); await browser.close(); s.close(); process.exit(bad ? 1 : 0);

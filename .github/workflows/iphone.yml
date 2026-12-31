@@ -1,0 +1,59 @@
+# The page as a friend opens it, in the Safari of an iPhone (Xcode's simulator): first the files of this branch, then what is online. By hand only (Actions → iphone → Run workflow), or when this file changes.
+# It never ends in red, since that would only send mail: what came out lies in the branch check-<machine>, to be read and thrown away.
+name: iphone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/iphone.yml']
+permissions:
+  contents: write
+jobs:
+  safari:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start an iPhone
+        continue-on-error: true
+        run: |
+          mkdir -p out; sw_vers | tee out/machine.txt; xcodebuild -version | tee -a out/machine.txt; node --version | tee -a out/machine.txt
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']; runs = sorted((r for r in d if 'iOS-' in r), key=lambda r: [int(x) for x in r.split('iOS-')[1].split('-')])
+          best = [(r.split('iOS-')[1], x['name'], x['udid']) for r in runs for x in d[r] if x['name'].startswith('iPhone') and 'SE' not in x['name']][-1]
+          print(best[2]); print(best, file=sys.stderr)" 2>> out/machine.txt)
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" | tail -1; sudo safaridriver --enable || true; tail -1 out/machine.txt
+      - name: Other sites of this account (to a browser they are one and the same origin as this page)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p out; gh api "users/${{ github.repository_owner }}/repos?per_page=100" --jq '.[] | select(.has_pages) | .name' | tee out/sites.txt
+      - name: The link, tapped
+        continue-on-error: true
+        run: |
+          for i in $(seq 60); do curl -sf "https://willywangstudio.github.io/wigglegram/" | grep -q "$(grep -o 'name="version" content="[0-9a-f]*"' site/index.html)" && break; sleep 10; done; echo "online after $((i * 10)) s" | tee -a out/machine.txt
+          node tests/address.mjs "https://willywangstudio.github.io/wigglegram/" 2>&1 | tee out/address.txt
+          xcrun simctl openurl "$SIMULATOR" "https://willywangstudio.github.io/wigglegram/"; sleep 25; xcrun simctl io "$SIMULATOR" screenshot out/tapped.png
+      - name: From the photo to the video
+        continue-on-error: true
+        run: |
+          mkdir -p out/here out/live
+          SAFARI=iphone PAGES=/wigglegram node tests/iphone.mjs out/here 2>&1 | tee out/here.txt
+          SAFARI=iphone node tests/iphone.mjs out/live "https://willywangstudio.github.io/wigglegram/" 2>&1 | tee out/live.txt
+          for f in out/live/*.mp4; do avmediainfo "$f"; done > out/films.txt 2>&1 || true
+      - name: The tests about photos and the net
+        continue-on-error: true
+        run: |
+          node -e "const fs = require('fs'); JSON.parse(fs.readFileSync('site/sample/table.json', 'utf8')).frames.forEach((f, i) => fs.writeFileSync('out/v' + i + '.jpg', Buffer.from(f.d, 'base64')))"; V=$PWD/out/v0.jpg,$PWD/out/v2.jpg,$PWD/out/v4.jpg
+          for t in "privacy.mjs tries" "privacy.mjs none" "offline.mjs away" "offline.mjs new"; do set -- $t; SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 400; exec @ARGV' node tests/$1 out/more-$2 $2 $V webkit > "out/$2.txt" 2>&1; echo "exit $?" >> "out/$2.txt"; tail -3 "out/$2.txt"; done
+      - name: Pass it on
+        if: always()
+        run: |
+          find out -name '*.gif' -delete; find out -name '*.mp4' ! -path 'out/live/*' -delete; ls out/live/*.mp4 2>/dev/null | tail -n +2 | while read -r f; do rm -f "$f"; done
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q --orphan "check-${{ matrix.os }}"; git rm -rfq --cached .; git add -f out; git commit -qm 'What the iPhone showed'; git push -qf origin "check-${{ matrix.os }}"
