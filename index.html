@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-dBSPKWpoi8Wiz04QM/dz7zCmiDSPTazdyzZAKY9WajM=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-Q39AI+8Yb9oJsRBgtZqnnEIwgwLC99HLdg5YWbPKPQY=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>晃片底片相機</title>
 <meta name="description" content="拍一張，晃起來。底片風格、細調、輸出影片或 GIF。照片只在你的手機裡處理，不會上傳。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="晃片">
 <meta name="rules" content="f0b9d17795d9">
-<meta name="version" content="bffb99bf64c8">
+<meta name="version" content="7e8d2447f8b4">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
@@ -49,56 +49,56 @@ addEventListener('error', function (e) {
 /* Nor does the net always say so: nothing has come for a while. */
 var got = 0, still = 0, watch = setInterval(function () { var n = performance.getEntriesByType('resource').length; if (here()) return clearInterval(watch); still = n === got ? still + 1 : 0; got = n; if (still === 20) broken(); }, 1000);
 </script>
-<link rel="stylesheet" href="v/bffb99bf64c8/css/app.css">
+<link rel="stylesheet" href="v/7e8d2447f8b4/css/app.css">
 </head>
 <body>
 <main id="app"></main>
 <noscript>這個相機需要 JavaScript。</noscript>
 <!-- modules of the start, written by tests/preload.py -->
 <script type="module">
-import './v/bffb99bf64c8/js/main.js';
-import './v/bffb99bf64c8/js/ui/dom.js';
-import './v/bffb99bf64c8/js/ui/icons.js';
-import './v/bffb99bf64c8/js/app.js';
-import './v/bffb99bf64c8/js/engine/client.js';
-import './v/bffb99bf64c8/js/engine/plan.js';
-import './v/bffb99bf64c8/js/engine/image.js';
-import './v/bffb99bf64c8/js/store.js';
-import './v/bffb99bf64c8/js/cloud.js';
-import './v/bffb99bf64c8/js/env.js';
-import './v/bffb99bf64c8/js/film/looks.js';
-import './v/bffb99bf64c8/js/film/colour.js';
-import './v/bffb99bf64c8/js/film/frame.js';
-import './v/bffb99bf64c8/js/film/renderer.js';
-import './v/bffb99bf64c8/js/film/grain.js';
-import './v/bffb99bf64c8/js/ui/stage.js';
-import './v/bffb99bf64c8/js/player.js';
-import './v/bffb99bf64c8/js/motion.js';
-import './v/bffb99bf64c8/js/develop.js';
-import './v/bffb99bf64c8/js/depth/single.js';
-import './v/bffb99bf64c8/js/depth/wiggle3d.js';
-import './v/bffb99bf64c8/js/depth/numbers.js';
-import './v/bffb99bf64c8/js/part.js';
-import './v/bffb99bf64c8/js/ui/shoot.js';
-import './v/bffb99bf64c8/js/ui/films.js';
-import './v/bffb99bf64c8/js/ui/shelf.js';
-import './v/bffb99bf64c8/js/ui/canister.js';
-import './v/bffb99bf64c8/js/ui/keep.js';
-import './v/bffb99bf64c8/js/ui/sheet.js';
-import './v/bffb99bf64c8/js/ui/busy.js';
-import './v/bffb99bf64c8/js/ui/help.js';
-import './v/bffb99bf64c8/js/pace.js';
-import './v/bffb99bf64c8/js/home.js';
-import './v/bffb99bf64c8/js/ui/privacy.js';
-import './v/bffb99bf64c8/js/media/pick.js';
-import './v/bffb99bf64c8/js/media/bare.js';
-import './v/bffb99bf64c8/js/ui/edit.js';
-import './v/bffb99bf64c8/js/ui/dial.js';
-import './v/bffb99bf64c8/js/ui/export.js';
-import './v/bffb99bf64c8/js/media/save.js';
-import './v/bffb99bf64c8/js/ui/roll.js';
-import './v/bffb99bf64c8/js/diag.js';
-import './v/bffb99bf64c8/js/offline.js';
+import './v/7e8d2447f8b4/js/main.js';
+import './v/7e8d2447f8b4/js/ui/dom.js';
+import './v/7e8d2447f8b4/js/ui/icons.js';
+import './v/7e8d2447f8b4/js/app.js';
+import './v/7e8d2447f8b4/js/engine/client.js';
+import './v/7e8d2447f8b4/js/engine/plan.js';
+import './v/7e8d2447f8b4/js/engine/image.js';
+import './v/7e8d2447f8b4/js/store.js';
+import './v/7e8d2447f8b4/js/cloud.js';
+import './v/7e8d2447f8b4/js/env.js';
+import './v/7e8d2447f8b4/js/film/looks.js';
+import './v/7e8d2447f8b4/js/film/colour.js';
+import './v/7e8d2447f8b4/js/film/frame.js';
+import './v/7e8d2447f8b4/js/film/renderer.js';
+import './v/7e8d2447f8b4/js/film/grain.js';
+import './v/7e8d2447f8b4/js/ui/stage.js';
+import './v/7e8d2447f8b4/js/player.js';
+import './v/7e8d2447f8b4/js/motion.js';
+import './v/7e8d2447f8b4/js/develop.js';
+import './v/7e8d2447f8b4/js/depth/single.js';
+import './v/7e8d2447f8b4/js/depth/wiggle3d.js';
+import './v/7e8d2447f8b4/js/depth/numbers.js';
+import './v/7e8d2447f8b4/js/part.js';
+import './v/7e8d2447f8b4/js/ui/shoot.js';
+import './v/7e8d2447f8b4/js/ui/films.js';
+import './v/7e8d2447f8b4/js/ui/shelf.js';
+import './v/7e8d2447f8b4/js/ui/canister.js';
+import './v/7e8d2447f8b4/js/ui/keep.js';
+import './v/7e8d2447f8b4/js/ui/sheet.js';
+import './v/7e8d2447f8b4/js/ui/busy.js';
+import './v/7e8d2447f8b4/js/ui/help.js';
+import './v/7e8d2447f8b4/js/pace.js';
+import './v/7e8d2447f8b4/js/home.js';
+import './v/7e8d2447f8b4/js/ui/privacy.js';
+import './v/7e8d2447f8b4/js/media/pick.js';
+import './v/7e8d2447f8b4/js/media/bare.js';
+import './v/7e8d2447f8b4/js/ui/edit.js';
+import './v/7e8d2447f8b4/js/ui/dial.js';
+import './v/7e8d2447f8b4/js/ui/export.js';
+import './v/7e8d2447f8b4/js/media/save.js';
+import './v/7e8d2447f8b4/js/ui/roll.js';
+import './v/7e8d2447f8b4/js/diag.js';
+import './v/7e8d2447f8b4/js/offline.js';
 </script>
 <!-- end of modules -->
 </body>
