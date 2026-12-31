@@ -77,6 +77,7 @@ words-turn tests/words.mjs $O/words2 turn $F
 words-turn-wk tests/words.mjs $O/words2w turn $F webkit
 words-type tests/words.mjs $O/words3 type $F
 words-type-wk tests/words.mjs $O/words3w type $F webkit
+words-glass tests/words.mjs $O/words10 glass $F
 words-file tests/words.mjs $O/words4 file $F
 words-file-wk tests/words.mjs $O/words4w file $F webkit
 words-kept tests/words.mjs $O/words5 kept $F
@@ -142,6 +143,7 @@ links tests/links.mjs $O/links
 cloud tests/cloud.mjs $O/cloud $C
 setup tests/setup.mjs $O/setup $P
 behind tests/behind.mjs $P4
+framed tests/framed.mjs $F
 slow tests/slow.mjs $D/p12.jpg $D/p24.jpg $D/p48.jpg
 safe-1 tests/safe.mjs $B $C "another work|on the light table|cannot be read|is full"
 safe-2 tests/safe.mjs $B $C "own film|net is slow|a clip"

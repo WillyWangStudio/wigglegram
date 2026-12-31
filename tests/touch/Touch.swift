@@ -1,0 +1,83 @@
+// With a real finger on the glass of an iPhone (Xcode's simulator, set to Chinese): the list of photos, the keyboard and the share sheet belong to the phone, and no driver of a browser can press them.
+// Started by tests/touch/run.sh. What it saw lies in /tmp/touch: touch.txt, a picture for each step, and what stood on the screen as text.
+import XCTest
+
+final class Touch: XCTestCase {
+    let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), out = "/tmp/touch", start = Date()
+    let address = ProcessInfo.processInfo.environment["ADDRESS"] ?? "https://willywangstudio.github.io/wigglegram/"
+    var n = 0, bad = 0
+    /// The glass itself: a tap there waits for nothing
+    let bare = XCUIApplication(bundleIdentifier: "com.apple.springboard").coordinate(withNormalizedOffset: .zero)
+
+    func say(_ s: String) {
+        let line = String(format: "%5.0f ", -start.timeIntervalSinceNow) + s + "\n"; print(line, terminator: "")
+        let f = "\(out)/touch.txt"; if let h = FileHandle(forWritingAtPath: f) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() } else { try? line.write(toFile: f, atomically: true, encoding: .utf8) }
+    }
+    func check(_ name: String, _ ok: Bool, _ more: String = "") { if !ok { bad += 1 }; say((ok ? "ok    " : "BAD   ") + name + (more.isEmpty ? "" : " " + more)) }
+    func look(_ name: String, tree: Bool = false) {
+        n += 1; let f = "\(out)/\(n)-\(name)"; try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: f + ".png"))
+        if tree { try? safari.debugDescription.write(toFile: f + ".tree.txt", atomically: true, encoding: .utf8) }
+    }
+    /// What the glass showed from now on, picture after picture
+    func series(_ name: String, _ seconds: Double) { let t = Date(); var all: [(Double, XCUIScreenshot)] = []; while -t.timeIntervalSinceNow < seconds { all.append((-t.timeIntervalSinceNow, XCUIScreen.main.screenshot())) }; n += 1; for (i, (at, s)) in all.enumerated() where i % (all.count / 24 + 1) == 0 { try? s.pngRepresentation.write(to: URL(fileURLWithPath: String(format: "%@/%d-%@-%05.2f.png", out, n, name, at))) } }
+    /// What bears one of these names, in the page or in what belongs to the phone
+    func thing(_ names: [String], _ wait: Double, page: Bool = false, begins: Bool = false) -> XCUIElement? {
+        let p = begins ? NSCompoundPredicate(orPredicateWithSubpredicates: names.map { NSPredicate(format: "label BEGINSWITH %@", $0) }) : NSPredicate(format: "label IN %@", names)
+        let q = (page ? safari.webViews.firstMatch : safari).descendants(matching: .any).matching(p).firstMatch
+        return q.waitForExistence(timeout: wait) ? q : nil
+    }
+    @discardableResult func tap(_ names: String..., wait: Double = 15, page: Bool = false, begins: Bool = false, quiet: Bool = false) -> Bool {
+        guard let e = thing(names, wait, page: page, begins: begins) else { if !quiet { say("not there: \(names[0])"); look("no-\(names[0])", tree: true) }; return false }
+        let r = e.frame; e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); say("tap on \(names[0]) at \(Int(r.midX)) \(Int(r.midY))"); return true
+    }
+    func box(_ r: CGRect) -> String { "\(Int(r.minX)),\(Int(r.minY)) \(Int(r.width))x\(Int(r.height))" }
+
+    /// A lesson of Safari's own, which it gives once to everybody who opens it for the first time
+    func tips() { let p = safari.popovers.firstMatch; if p.waitForExistence(timeout: 3) { p.buttons.firstMatch.tap(); say("closed a lesson of Safari's"); sleep(1) } }
+    var hands: XCUIElementQuery { safari.webViews.firstMatch.descendants(matching: .button).matching(NSPredicate(format: "label BEGINSWITH '改字：'")) }
+    func words(_ when: String) { for i in 0..<hands.count { let e = hands.element(boundBy: i); say("  \(when): \(e.label) \(box(e.frame))") } }
+    func hand(_ begins: String) -> XCUIElement { safari.webViews.firstMatch.descendants(matching: .button).matching(NSPredicate(format: "label BEGINSWITH %@", "改字：" + begins)).firstMatch }
+
+    func testFromTheLibraryToTheLibrary() throws {
+        continueAfterFailure = true
+        safari.terminate(); safari.activate(); XCUIDevice.shared.system.open(URL(string: address)!)
+        guard thing(["單張"], 120, page: true) != nil else { check("the page comes", false); look("no-page", tree: true); return }
+        sleep(2); tips(); look("opened"); tap("單張", page: true); sleep(1); tap("相簿", page: true); sleep(2); look("asks", tree: true)
+        // the phone's own menu, and its list of photos
+        tap("照片圖庫", "Photo Library", wait: 8); let photos = safari.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' AND (label BEGINSWITH '照片' OR label BEGINSWITH 'Photo')")), t1 = Date(); check("the list of photos comes", photos.firstMatch.waitForExistence(timeout: 120), String(format: "after %.1f s", -t1.timeIntervalSinceNow)); sleep(1); look("library")
+        say("photos: \(photos.count), the newest: \(photos.firstMatch.label)"); photos.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1); look("chosen")
+        for b in ["加入", "完成", "Add", "Done"] { let e = safari.navigationBars.buttons[b].firstMatch; if e.exists && e.isEnabled { e.tap(); say("tap on \(b)"); break } }
+        let t0 = Date(), dock = thing(["文字"], 60, page: true); check("a photo out of the library moves", dock != nil, String(format: "after %.1f s", -t0.timeIntervalSinceNow)); sleep(2); look("moves", tree: true); guard dock != nil else { return }
+        // words on it, with the keyboard of the phone
+        tap("文字", page: true); sleep(3); tap("封面", page: true, begins: true); sleep(3); look("cover", tree: true); words("a cover")
+        let head = safari.webViews.firstMatch.frame; let title = hand("今天不修圖").frame; bare.withOffset(CGVector(dx: title.midX, dy: title.midY)).tap(); series("comes", 4)
+        let keys = safari.keyboards.firstMatch, came = keys.waitForExistence(timeout: 8); sleep(2); look("keyboard", tree: true); check("one tap on the title, and the keyboard comes", came, came ? box(keys.frame) : "")
+        let field = safari.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label == '文字內容'")).firstMatch; func typed() -> String { field.exists ? String(describing: field.value ?? "-") : "no field" }
+        if field.exists { say("  the field \(box(field.frame))"); if came { check("the field stands above the keyboard", field.frame.maxY <= keys.frame.minY && field.frame.minY > 20); words("with the keyboard"); check("and so does every line on the picture", (0..<hands.count).allSatisfy { let r = hands.element(boundBy: $0).frame; return r.maxY <= keys.frame.minY && r.minY >= field.frame.maxY }) } }
+        for k in ["ㄋ", "ㄧ", "ˇ", "ㄏ", "ㄠ", "ˇ"] { let e = safari.keys.matching(NSPredicate(format: k == "ˇ" ? "label BEGINSWITH '三聲' OR label == 'ˇ'" : "label == %@", k)).firstMatch; if e.waitForExistence(timeout: 2) { e.tap() } else { say("no key \(k)") } }
+        sleep(1); look("bopomofo", tree: true); say("  in the field: \(typed())"); words("while composing")
+        for c in ["你好", "妳好"] { let e = safari.descendants(matching: .any).matching(NSPredicate(format: "label == %@", c)).firstMatch; if e.waitForExistence(timeout: 2) { say("candidate \(c) \(box(e.frame))"); e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); break } }
+        sleep(1); look("chinese", tree: true); say("  in the field: \(typed())"); safari.typeText(" Hi"); sleep(1); look("english", tree: true); say("  in the field: \(typed())"); let end = typed()
+        tap("完成", page: true); sleep(2); look("written", tree: true); words("written"); check("the keyboard goes away", !keys.exists); check("what was typed stands on the picture", hand(String(end.prefix(4))).exists, end)
+        // the second time, with everything there, and the other way round
+        let f2 = hand("WIGGLE").frame; bare.withOffset(CGVector(dx: f2.midX, dy: f2.midY)).tap(); series("again", 3); if let ok = thing(["完成"], 5, page: true) { let r = ok.frame; bare.withOffset(CGVector(dx: r.midX, dy: r.midY)).tap(); series("goes", 2) }
+        // two fingers and one
+        let e = hand(String(end.prefix(4))); if e.exists {
+            let r = e.frame, c = e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)); c.press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 30, dy: -120))); sleep(1); let q = e.frame; check("a finger drags the words", abs(q.midY - r.midY + 120) < 30, "\(box(r)) -> \(box(q))"); look("dragged")
+            e.pinch(withScale: 0.6, velocity: -1); sleep(1); let w = e.frame; check("two fingers make them smaller", w.width < q.width * 0.9, "\(box(q)) -> \(box(w))"); look("pinched", tree: true); check("the page itself stays as it is", safari.webViews.firstMatch.frame == head)
+        }
+        // and out of the page into the library, as a video and as a GIF
+        if thing(["存 GIF"], 1, page: true) != nil { tap("選格式", page: true, begins: true); sleep(1); tap("影片", page: true); sleep(1); tap("關閉", page: true); sleep(1) } // what was made the last time in this simulator
+        share("存影片", ["儲存影片", "Save Video"], "video")
+        tap("選格式", page: true, begins: true); sleep(2); tap("GIF", page: true); sleep(3); look("as-gif", tree: true); sleep(8); share("存到手機", ["儲存影像", "Save Image"], "gif")
+        say(bad == 0 ? "all right" : "\(bad) BAD")
+    }
+    /// The lowest thing in the page with this name: the title of a sheet may have the same one as its button
+    func press(_ name: String) { let l = safari.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.map { $0.frame }.filter { $0.width > 0 }; guard let r = l.max(by: { $0.midY < $1.midY }) else { say("not there: \(name)"); look("no-\(name)", tree: true); return }; bare.withOffset(CGVector(dx: r.midX, dy: r.midY)).tap(); say("tap on \(name) at \(box(r))") }
+    /// The button of the page, the share sheet of the phone, and there the line that puts it with the photos
+    func share(_ button: String, _ line: [String], _ name: String) {
+        var there = false; for _ in 0..<8 { press(button); if thing(line, 10) != nil { there = true; break }; look("waits") }
+        sleep(1); look("share-" + name, tree: true); check("the share sheet offers to keep the \(name) with the photos", there); guard there else { return }
+        tap(line[0], line[1]); sleep(3); let s = XCUIApplication(bundleIdentifier: "com.apple.springboard"); if s.alerts.firstMatch.waitForExistence(timeout: 4) { look("may-i"); say("asked: \(s.alerts.firstMatch.label)"); for b in ["允許", "好", "Allow", "OK"] where s.alerts.buttons[b].exists { s.alerts.buttons[b].tap(); break } }; sleep(5); look("kept-" + name, tree: true)
+    }
+}
