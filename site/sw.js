@@ -11,7 +11,7 @@ const FILES = {
   'icons/512.png': 'f5d57c7d4a6747119752ef5cb193e619e671e81c53441435a866be765ddaaac9',
   'icons/icon.svg': 'c44d03eeca4dd2cf3deadce903067b10d709e75f4b7becaeda4bd59d9bf170f9',
   'icons/mask.png': 'b352b1e3eefb510a1f27a8ad9f843a64ba0e3fb87c7e1dffe27f64cd6759bff3',
-  'index.html': '672d28cec1473064dbbcf0d2431a0f32957793a30c68c25ead6f4fdcebbe74a3',
+  'index.html': '9f936052665da543f46bec00e6536db4c5c88853f57cc92b7b16649b286461b0',
   'js/app.js': '1ac1325872a7a526ce57b26f12d5abe681d2624d8f284918bc3f3db6360d567e',
   'js/cloud.js': '5cb8cad484cf41ef2fcd9835e939fe1464bede7e7fa283c9f80dace6d77e2612',
   'js/depth/dav2s-relaxed.wasm': 'a5e18910cfae145008073fa5721493c81b7e0ea8d5c3bc08c6fdcb13f7625b8b',
@@ -42,7 +42,7 @@ const FILES = {
   'js/film/renderer.js': '836ef2d7b3e3974fab61f43dfc3422e3b346bb3f7197f6b8f72f71623fe88d99',
   'js/film/sheets.js': '2e50216a735c1741d685ef58b46ce035518656e66b88f969fef48a8486536813',
   'js/film/type.js': '73690960518b1eb8b213746f4f96c4c71e00442753ba617a743f31807c3e9278',
-  'js/film/words.js': '5e64295d542c1183d574ded709a65d61a6afc85ee96a5bccfceee7e6417e2a7c',
+  'js/film/words.js': 'eec691d0dd4728613b838d866e9ff51a910fbff18a8f1c7411b6b0bf651bff44',
   'js/home.js': 'd25191e6766b548926ee286389ed9831bc004deeb9372bf3ed4875c6f838d5fe',
   'js/main.js': '68daee745ff652fff846b2dd08ef45fca73da4c71995bd50a6b6a848a90c5de5',
   'js/media/bare.js': 'a0d35b4fd5fd47f83b752dab81083bec83bb23ae55ebab1d1fc209ebe9ad5e74',
@@ -100,7 +100,7 @@ const FILES = {
   'type/serif.woff2': 'caf5c4602ff75a00fe715f1e4bf1b8e18c5b667e272fd93f5a7315a0cd9ed463',
 };
 const HEAD = {"Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-XTzUKd8RwykJunrKNlKhSVPsiQfVjXBjMRkBCP8nx8A=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'", "Connection-Allowlist": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\")", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin"};
-const RULES = 'f0b9d17795d9', V = 'bffb99bf64c8'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
+const RULES = 'f0b9d17795d9', V = '7e8d2447f8b4'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
 const NET = ['js/depth/dav2s-weights.wasm', 'licenses.txt', 'type/ming-m-1-95a50048.woff2', 'type/ming-h-1-4374cb75.woff2', 'type/goth-m-1-188e8652.woff2', 'type/goth-b-1-ed2f0e7f.woff2', 'type/goth-h-1-48e5ae36.woff2', 'type/round-1-d9a4703e.woff2', 'type/hand-1-84a2d216.woff2']; // too big to fetch before somebody needs it (js/depth/numbers.js keeps it), and seldom read
 const AT = ''; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
 const BOX = 'page', ROOT = self.registration.scope, LIST = Object.fromEntries(Object.entries(FILES).map(([n, h]) => [n, `${ROOT}${n}?${h}-${RULES}`])), listAt = v => `${ROOT}v/${v}`; // LIST: under which address each file lies in the box

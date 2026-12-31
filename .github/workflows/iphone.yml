@@ -60,7 +60,7 @@ jobs:
           for t in "privacy.mjs tries" "privacy.mjs none" "offline.mjs away" "offline.mjs new"; do set -- $t; SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 420; exec @ARGV' node tests/$1 out/more-$2 $2 $V webkit > "out/$2.txt" 2>&1; echo "exit $?" >> "out/$2.txt"; tail -3 "out/$2.txt"; done
       - name: What is worth keeping
         if: always()
-        run: find out -name '*.gif' -delete; find out \( -name '*.mp4' -o -name 'v?.jpg' \) ! -path 'out/live/*' -delete; ls out/live/*.mp4 2>/dev/null | tail -n +2 | while read -r f; do rm -f "$f"; done
+        run: find out -name '*.gif' -delete; find out \( -name '*.mp4' -o -name 'v?.jpg' \) ! -path 'out/live/*' -delete; ls out/live/*.mp4 2>/dev/null | tail -n +2 | while read -r f; do rm -f "$f"; done; find out -name '*.png' | while read -r f; do sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" > /dev/null && rm -f "$f"; done # a tenth of the room
       - uses: actions/upload-artifact@v4
         if: always()
         with:

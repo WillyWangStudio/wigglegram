@@ -3,7 +3,8 @@
 import XCTest
 
 final class Touch: XCTestCase {
-    let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), out = "/tmp/touch", start = Date()
+    var safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari") // or the page as an app of its own: home()
+    let out = "/tmp/touch", start = Date()
     let address = ProcessInfo.processInfo.environment["ADDRESS"] ?? "https://willywangstudio.github.io/wigglegram/"
     var n = 0, bad = 0
     /// The glass itself: a tap there waits for nothing
@@ -38,11 +39,22 @@ final class Touch: XCTestCase {
     func words(_ when: String) { for i in 0..<hands.count { let e = hands.element(boundBy: i); say("  \(when): \(e.label) \(box(e.frame))") } }
     func hand(_ begins: String) -> XCUIElement { safari.webViews.firstMatch.descendants(matching: .button).matching(NSPredicate(format: "label BEGINSWITH %@", "改字：" + begins)).firstMatch }
 
+    /// Out of Safari onto the Home Screen, and opened from there. The page is put there by Safari's own menus, which are not the same in each iOS. Only by hand: once in two times iOS 26 did not tell the test of the keyboard of an app of its own, though it stood on the glass and took what was typed (look at the pictures).
+    func home() {
+        if thing(["分享", "Share"], 3) == nil { tap("更多", "More"); sleep(1) }; tap("分享", "Share"); sleep(3)
+        for i in 0..<5 { if let e = thing(["加入主畫面", "Add to Home Screen"], 2), e.isHittable { e.tap(); say("tap on 加入主畫面"); break }; if i == 2 { tap("檢視較多", "檢視更多", "View More", wait: 1, quiet: true) } else { safari.swipeUp() }; sleep(1) }
+        let bar = safari.navigationBars.buttons; for b in ["加入", "新增", "Add"] where bar[b].waitForExistence(timeout: 5) { for _ in 0..<60 where !bar[b].isEnabled { sleep(1) }; bar[b].tap(); say("tap on \(b)"); break }
+        sleep(4); look("home-screen"); let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"), icon = board.icons.matching(NSPredicate(format: "label == '晃片'")).firstMatch
+        for _ in 0..<3 where !(icon.waitForExistence(timeout: 5) && icon.isHittable) { XCUIDevice.shared.press(.home); sleep(2); board.swipeLeft() }
+        check("the page stands on the Home Screen", icon.exists); guard icon.exists else { look("no-icon"); return }
+        safari = XCUIApplication(bundleIdentifier: "com.apple.webapp"); safari.terminate() /* else it is where it was left the last time */; sleep(1); icon.tap(); let t = Date(); check("and opens as an app of its own", thing(["單張"], 60, page: true) != nil, String(format: "after %.1f s", -t.timeIntervalSinceNow)); sleep(2); look("own-app")
+    }
+
     func testFromTheLibraryToTheLibrary() throws {
         continueAfterFailure = true
         safari.terminate(); safari.activate(); XCUIDevice.shared.system.open(URL(string: address)!)
         guard thing(["單張"], 120, page: true) != nil else { check("the page comes", false); look("no-page", tree: true); return }
-        sleep(2); tips(); look("opened"); tap("單張", page: true); sleep(1); tap("相簿", page: true); sleep(2); look("asks", tree: true)
+        sleep(2); tips(); look("opened"); if ProcessInfo.processInfo.environment["BOARD"] != nil { home() }; tap("單張", page: true); sleep(1); tap("相簿", page: true); sleep(2); look("asks", tree: true)
         // the phone's own menu, and its list of photos
         tap("照片圖庫", "Photo Library", wait: 8); let photos = safari.images.matching(NSPredicate(format: "identifier == 'PXGGridLayout-Info' AND (label BEGINSWITH '照片' OR label BEGINSWITH 'Photo')")), t1 = Date(); check("the list of photos comes", photos.firstMatch.waitForExistence(timeout: 120), String(format: "after %.1f s", -t1.timeIntervalSinceNow)); sleep(1); look("library")
         say("photos: \(photos.count), the newest: \(photos.firstMatch.label)"); photos.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1); look("chosen")

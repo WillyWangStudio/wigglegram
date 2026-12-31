@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.." || exit 1; export SCRATCH=${SCRATCH:-/tmp/huangpian}; D=
 export GALLIUM_OVERRIDE_CPU_CAPS=avx # the computers of cloud sessions name instructions that they do not have: without this the painting in software dies, and WebKit with it
 P=$D/v0.jpg,$D/v2.jpg,$D/v4.jpg P4=$D/s0.jpg,$D/s1.jpg,$D/s2.jpg,$D/s3.jpg T=$D/t0.jpg,$D/t1.jpg,$D/t2.jpg F=$D/v2.jpg C=$D/clip.mp4 B=$D/v0.jpg,$D/v3.jpg
 [ -e "${SEQ:-$SCRATCH/scene}/seq_B/gt.json" ] && scene=1 # rendered sweeps, see research/scene
-run() { local tag=$1 t0=$SECONDS; [ -e "$2" ] || exit 0; shift; timeout ${LIMIT:-420} node "$@" > $O/$tag.log 2>&1; echo "exit $? ($((SECONDS-t0)) s)" >> $O/$tag.log; printf '%s %s\n' "$tag" "$(tail -1 $O/$tag.log)"; }; export -f run
+run() { local tag=$1 t0=$SECONDS; [[ $tag = ways-* ]] && unset PAGES # they set by themselves what the host sends
+  [ -e "$2" ] || exit 0; shift; timeout ${LIMIT:-420} node "$@" > $O/$tag.log 2>&1; echo "exit $? ($((SECONDS-t0)) s)" >> $O/$tag.log; printf '%s %s\n' "$tag" "$(tail -1 $O/$tag.log)"; }; export -f run
 all() { cat <<L
 names tests/names.mjs
 ${scene:+photos tests/photos.mjs}

@@ -45,7 +45,7 @@ function row(b, s) {
   const c = cut(s), sp = b.sp || 0, tight = faceOf(b.f).tight || 0 /* so much air its Chinese characters have too much */, bits = [], hang = !b.half; let x = hang && c.length && OPEN.includes(c[0]) ? -.5 : 0; // an opening bracket hangs out to the left, or the line would look pushed in
   c.forEach((t, i) => { if (i) x += join(b, c[i - 1], t) + sp - (wide(t) && wide(c[i - 1]) ? tight : 0); const [a, back] = wide(t) ? room(b, t) : [t === ' ' && ((i && wide(c[i - 1])) || wide(c[i + 1] || '')) ? .5 : em(b.f, t), 0]; bits.push({ t, x: x - back }); x += a; }); if (hang && c.length && SHUT.includes(c.at(-1))) x -= .5; return { w: Math.max(0, x), bits };
 }
-/** Emoji and Korean: each stands by itself in a column. A row of them would lie on its side, as a word does. */ const STANDS = /^(?:\p{Emoji_Presentation}|\p{Emoji}\ufe0f|[\u1100-\u11ff\uac00-\ud7a3])/u;
+/** Emoji, signs such as ♡ ★ ♪, and Korean: each stands by itself in a column. A row of them would lie on its side, as a word does. */ const STANDS = /^(?:\p{Emoji_Presentation}|\p{Emoji}\ufe0f|[\u25a0-\u2767\u1100-\u11ff\uac00-\ud7a3])/u;
 /** One column from top to bottom -> { w: its height, bits: [{ t, x: how far down, turn | pair | side }] }. */
 function column(b, s) {
   const c = cut(s), sp = b.sp || 0, bits = [], hang = !b.half; let y = hang && c.length && OPEN.includes(c[0]) ? -.5 : 0, was = '';
