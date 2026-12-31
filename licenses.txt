@@ -10,6 +10,20 @@ Barlow Condensed    https://github.com/jpt/barlow    SIL Open Font License 1.1  
     Cut down to the characters that are used.
 HP Seven, the figures of the date    SIL Open Font License 1.1    Copyright (c) 2018, keshikan (https://www.keshikan.net), with Reserved Font Name "DSEG"
     Cut down from DSEG7 Classic Bold Italic (https://github.com/keshikan/DSEG), and renamed for that reason.
+The typefaces for words on a picture (type/*.woff2), all under the SIL Open Font License 1.1, all cut down, changed in small ways and renamed ("Darkroom ..."):
+    Bodoni Moda    https://github.com/indestructible-type/Bodoni    Copyright 2020 The Bodoni Moda Project Authors
+    Cormorant Garamond    https://github.com/CatharsisFonts/Cormorant    Copyright 2015 The Cormorant Project Authors
+    Jost    https://github.com/indestructible-type/Jost    Copyright 2020 The Jost Project Authors
+    Archivo Black    https://github.com/Omnibus-Type/ArchivoBlack    Copyright 2017 The Archivo Black Project Authors
+    Anton    https://github.com/googlefonts/AntonFont    Copyright 2020 The Anton Project Authors
+    GenRyuMin2 (源流明體) and GenYoGothic2 (源樣黑體)    https://github.com/ButTaiwan/genryu-font and https://github.com/ButTaiwan/genyog-font
+        made out of Source Han Serif and Source Han Sans, Copyright 2014-2019 Adobe (http://www.adobe.com/), with Reserved Font Name "Source".
+        Source is a trademark of Adobe in the United States and/or other countries.
+    Huninn (粉圓)    https://github.com/justfont/Huninn    Copyright 2025 The Huninn Project Authors
+    ChenYuluoyan (辰宇落雁體)    https://github.com/Chenyu-otf/chenyuluoyan_thin    Copyright (c) 2022, Wang, Li-Yu and Liu, Wei-Chen, with Reserved Font Name "辰宇落雁" and "Chenyuluoyan"
+        with the kana and signs of Zen Kurenaido    https://github.com/googlefonts/zen-kurenaido    Copyright 2021 The Zen Kurenaido Project Authors
+    Which characters they hold was decided with the help of the jf 7000 (當務字集) by justfont, https://github.com/justfont/jf7000, Creative Commons Attribution-ShareAlike 4.0
+        (https://creativecommons.org/licenses/by-sa/4.0/), put together with the lists of the ministries of Taiwan and Japan. The list: research/type/characters.txt in the source of this page, under the same licence.
 The example in the finder was rendered from Khronos glTF sample models that are in the public domain (CC0 1.0).
     The light and the sky in it: Venice Sunset (https://polyhaven.com/a/venice_sunset) and Moonless Golf (https://polyhaven.com/a/moonless_golf),
     both by Greg Zaal, Poly Haven, CC0 1.0.
@@ -42,7 +56,7 @@ SOFTWARE.
 
 ==============================================================================
 
-SIL Open Font License 1.1: Barlow Condensed, HP Seven
+SIL Open Font License 1.1: Barlow Condensed, HP Seven, and the typefaces for words on a picture
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
