@@ -78,16 +78,18 @@ function subjectOf(d, dw, dh) {
 }
 const known = new WeakMap(); // depth map -> what follows from it. Not kept in the work: it would be stored with it, a megabyte for nothing
 function facts({ disp, dw, dh }) { let s = known.get(disp); if (!s) { const n = Float32Array.from(disp, v => v / 65535), d = normalise(n); known.set(disp, s = { n, d, auto: subjectOf(d, dw, dh) }); } return s; }
+/** How near everything in a photo is, 0..1: { d, dw, dh } */
+export const nearness = work => ({ d: facts(work.extra).d, dw: work.extra.dw, dh: work.extra.dh });
 /** What the views of a photo need: which depth stands still, how far the camera goes, what stays in the picture. */
 function setup(work, motion) {
   const s = facts(work.extra), { dw, dh } = work.extra; let pivot = s.auto;
   if (motion.spot) { const v = [], X = motion.spot.x * dw, Y = motion.spot.y * dh, r = Math.max(2, dw * .02); for (let y = Math.max(0, Y - r | 0); y < Math.min(dh, Y + r); y++) for (let x = Math.max(0, X - r | 0); x < Math.min(dw, X + r); x++) v.push(s.n[y * dw + x]); v.sort((a, b) => a - b); if (v.length) pivot = v[v.length * .6 | 0]; }
-  const want = Math.min(TIERS[1], (motion.strength ?? .055) * .55), tier = want > TIERS[0] ? TIERS[1] : TIERS[0], amount = want / tier, gain = Math.min(tier / Math.max(s.auto, .12), tier * 2.2) * amount; return { pivot, auto: s.auto, tier, amount, edge: Math.min(.12, .5 * gain * Math.max(pivot, 1 - pivot)) };
+  const want = Math.min(TIERS[1], (motion.strength ?? .055) * .55), tier = want > TIERS[0] ? TIERS[1] : TIERS[0], amount = want / tier, gain = Math.min(tier / Math.max(s.auto, .12), tier * 2.2) * amount; return { pivot, auto: s.auto, tier, amount, gain, edge: Math.min(.12, .5 * gain * Math.max(pivot, 1 - pivot)) };
 }
 /** A plan like the one for real sweeps, but every view is a picture of its own that needs no warping. frame: its place on the graphics card, key: what is painted there. */
 export function singlePlan(work, motion, opts) {
-  const n = motion.count >= SMOOTH ? 12 : Math.max(2, motion.count), { pivot, auto, tier, amount, edge } = setup(work, motion), p = identityPlan(work.w, work.h, opts); p.crop = cropFor({ ...p, hx: p.hx * (1 - 2 * edge), full: p.hx }, opts);
-  p.views = Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * 2 - 1; return { ...p.views[0], t, frame: 'v' + i, key: [t.toFixed(4), pivot.toFixed(3), tier, amount.toFixed(3)].join() }; }); return Object.assign(p, { pivot, auto, tier, amount, edge, available: TIERS[1] / .55, single: true });
+  const n = motion.count >= SMOOTH ? 12 : Math.max(2, motion.count), { pivot, auto, tier, amount, gain, edge } = setup(work, motion), p = identityPlan(work.w, work.h, opts); p.crop = cropFor({ ...p, hx: p.hx * (1 - 2 * edge), full: p.hx }, opts);
+  p.views = Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * 2 - 1; return { ...p.views[0], t, frame: 'v' + i, key: [t.toFixed(4), pivot.toFixed(3), tier, amount.toFixed(3)].join() }; }); return Object.assign(p, { pivot, auto, tier, amount, gain, edge, available: TIERS[1] / .55, single: true });
 }
 /** Paints the views of a plan and puts them on the graphics card. Newest request wins. */
 export class SingleViews {

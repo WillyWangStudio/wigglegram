@@ -1,6 +1,6 @@
 # 晃片底片相機
 
-拍一張，或拿手機橫著掃一下，就做成會左右晃動的立體 wigglegram。可以套底片風格、細調，再存成影片或 GIF。手機瀏覽器打開就能用，不用登入，也不用安裝。
+拍一張，或拿手機橫著掃一下，就做成會左右晃動的立體 wigglegram。可以套底片風格、細調，加上雜誌封面那樣的中文或英文字，再存成影片或 GIF。手機瀏覽器打開就能用，不用登入，也不用安裝。
 
 **打開：<https://willywangstudio.github.io/wigglegram/>**
 
@@ -35,7 +35,7 @@ bash tests/publish.sh           # 把 site/ 放到 gh-pages，GitHub 幾分鐘�
 node tests/address.mjs https://willywangstudio.github.io/wigglegram/   # 上線後比對：是不是跟這裡一樣
 ```
 
-GitHub Pages 的規定：個人用，不做生意；每個月約 100 GB 流量。第一次用「單張」要下載約 25 MB，大約夠 4,000 個新訪客。
+GitHub Pages 的規定：個人用，不做生意；每個月約 100 GB 流量。第一次用「單張」要下載約 25 MB，大約夠 4,000 個新訪客。在照片上打字時，每種字體再下載一次 1 到 2 MB。
 
 `bash tests/all.sh` 跑全部的測試（要很久；後面加名字就只跑那幾個），照片保護的是名字以 `private`、`offline`、`gone` 開頭的那些。前面加 `PAGES=/wigglegram` 就照 GitHub Pages 的樣子測。怎麼運作寫在 `ARCHITECTURE.md`，查過的資料在 `research/notes/`。
 

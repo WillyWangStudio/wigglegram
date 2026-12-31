@@ -69,6 +69,25 @@ finger-1 tests/finger.mjs $F 200 1/2
 finger-2 tests/finger.mjs $F 200 2/2
 soft tests/soft.mjs $F
 reach tests/reach.mjs 2
+words-set tests/words.mjs $O/words0 set -
+words-set-wk tests/words.mjs $O/words0w set - webkit
+words-look tests/words.mjs $O/words1 look $F
+words-look-wk tests/words.mjs $O/words1w look $F webkit
+words-turn tests/words.mjs $O/words2 turn $F
+words-turn-wk tests/words.mjs $O/words2w turn $F webkit
+words-type tests/words.mjs $O/words3 type $F
+words-type-wk tests/words.mjs $O/words3w type $F webkit
+words-file tests/words.mjs $O/words4 file $F
+words-file-wk tests/words.mjs $O/words4w file $F webkit
+words-kept tests/words.mjs $O/words5 kept $F
+words-kept-wk tests/words.mjs $O/words5w kept $F webkit
+words-gone tests/words.mjs $O/words8 gone $D/v2.jpg,$D/v4.jpg
+words-care tests/words.mjs $O/words9 care $D/v2.jpg,$D/v4.jpg
+words-care-wk tests/words.mjs $O/words9w care $D/v2.jpg,$D/v4.jpg webkit
+words-away tests/words.mjs $O/words6 away $F
+words-away-wk tests/words.mjs $O/words6w away $F webkit
+words-several tests/words.mjs $O/words7 several $P4,$C
+words-several-wk tests/words.mjs $O/words7w several $P4,$C webkit
 inapp tests/inapp.mjs $O/inapp
 private-one tests/privacy.mjs $O/pv1 one $F
 private-one-wk tests/privacy.mjs $O/pv2 one $F webkit

@@ -1,5 +1,5 @@
 // The light table: everything about a finished shot can still be changed here.
-import { h, ico, tool, toast, segment, clamp, later } from './dom.js';
+import { h, ico, tool, toast, segment, clamp, later, enter } from './dom.js';
 import { dial } from './dial.js';
 import { app, load, VERDICTS, say as sorry } from '../app.js';
 import { filmBox } from './films.js';
@@ -13,41 +13,48 @@ import { settings, works } from '../store.js';
 import { SMOOTH } from '../motion.js';
 import { verdict } from '../develop.js';
 import { pace } from '../pace.js';
+import { part } from '../part.js';
 
-const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100)), part = v => String(Math.round(v * 100)), words = (less, more = '') => v => sign(v) + (v < 0 ? less && `　${less}` : v > 0 ? more && `　${more}` : ''); // what a side does, where its name does not say it
-const TONE = [['ev', 'sun', '曝光', v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace(/\.?0+$/, '')], ['contrast', 'contrast', '對比'], ['highlights', 'bright', '亮部'], ['shadows', 'dark', '暗部'], ['fade', 'fade', '褪色', words('黑色更深')], ['temp', 'temp', '色溫', words('偏冷', '偏暖')], ['tint', 'tint', '色調', words('偏綠', '偏洋紅')], ['sat', 'sat', '飽和'], ['strength', 'strength', '濃度', part]];
-const FEEL = [['grain', 'grain', '顆粒', part], ['grainSize', 'grainSize', '粗細', words('更細', '更粗')], ['halation', 'halation', '紅暈', part], ['bloom', 'bloom', '柔光', words('更通透')], ['vignette', 'vignette', '暗角', words('四角變亮')], ['soft', 'soft', '柔焦', words('更銳利')], ['leak', 'leak', '漏光', part], ['dust', 'dust', '灰塵', part], ['lens', 'lens', '各鏡差異', part], ['chroma', 'chroma', '色散', part]];
+const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100)), share = v => String(Math.round(v * 100)), words = (less, more = '') => v => sign(v) + (v < 0 ? less && `　${less}` : v > 0 ? more && `　${more}` : ''); // what a side does, where its name does not say it
+const TONE = [['ev', 'sun', '曝光', v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace(/\.?0+$/, '')], ['contrast', 'contrast', '對比'], ['highlights', 'bright', '亮部'], ['shadows', 'dark', '暗部'], ['fade', 'fade', '褪色', words('黑色更深')], ['temp', 'temp', '色溫', words('偏冷', '偏暖')], ['tint', 'tint', '色調', words('偏綠', '偏洋紅')], ['sat', 'sat', '飽和'], ['strength', 'strength', '濃度', share]];
+const FEEL = [['grain', 'grain', '顆粒', share], ['grainSize', 'grainSize', '粗細', words('更細', '更粗')], ['halation', 'halation', '紅暈', share], ['bloom', 'bloom', '柔光', words('更通透')], ['vignette', 'vignette', '暗角', words('四角變亮')], ['soft', 'soft', '柔焦', words('更銳利')], ['leak', 'leak', '漏光', share], ['dust', 'dust', '灰塵', share], ['lens', 'lens', '各鏡差異', share], ['chroma', 'chroma', '色散', share]];
 const LEAKS = [1, 2, 24, 13, 6, 4, 60, 9, 11, 21, 26, 16]; // right, left, below, above in turn, orange and pink
 const COUNTS = [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8'], [SMOOTH, '滑順']];
 const SHAPES = [['shot', '原比例'], ['3:4', '3:4'], ['4:5', '4:5'], ['1:1', '1:1'], ['9:16', '9:16'], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['5:4', '5:4'], ['2:3', '2:3']];
 const FRAMES = [['none', '無'], ['white', '白邊'], ['black', '黑邊'], ['instant', '相紙'], ['rebate', '齒孔']];
 
 export function editScreen({ back, again }) {
-  const { stage } = app; let work = null, past = [], future = [], base = null, tab = 'film', chosen = { motion: 'strength', tone: 'ev', feel: 'grain', frame: 'aspect' }, plan = null, moving = false, room = 0;
-  const undo = tool('undo', '復原', () => step(past, future)), redo = tool('redo', '重做', () => step(future, past)), cap = h('div.cap', { 'aria-hidden': 'true' }, h('div')), ring = h('div.spot'), play = tool('pause', '暫停', () => toggle(), '.play'), more = tool('camera', '再拍一張', () => { again(); store.now(); picture.now(); /* now, while the camera is open: the next photo does not wait for it */ }, '.again'), cover = h('div'), saving = h('div.saving', { role: 'status', hidden: true }, '存檔中');
-  const save = saveButton({ work: () => work }), finder = h('div.finder', cap, ring, play, more, saving, cover), panel = h('div.panel'), dock = h('nav.dock', { role: 'tablist', 'aria-label': '調整項目' });
+  const { stage } = app; let work = null, past = [], future = [], base = null, ahead = false /* what lies in the browser is a draft */, tab = 'film', chosen = { motion: 'strength', tone: 'ev', feel: 'grain', frame: 'aspect' }, plan = null, moving = false, room = 0;
+  const undo = tool('undo', '復原', () => step(past, future)), redo = tool('redo', '重做', () => step(future, past)), cap = h('div.cap', { 'aria-hidden': 'true' }, h('div')), heard = h('p.heard', { role: 'status' }) /* the same for VoiceOver, where no button says it already */, ring = h('div.spot'), play = tool('pause', '暫停', () => toggle(), '.play'), more = tool('camera', '再拍一張', () => { again(); store.now(); picture.now(); /* now, while the camera is open: the next photo does not wait for it */ }, '.again'), cover = h('div'), saving = h('div.saving', { role: 'status', hidden: true }, '存檔中');
+  const save = saveButton({ work: () => work }), finder = h('div.finder', cap, heard, ring, play, more, saving, cover), panel = h('div.panel'), dock = h('nav.dock', { role: 'tablist', 'aria-label': '調整項目' });
   const el = h('section.screen.edit', { 'aria-label': '編輯' }, h('header.bar', tool('back', '回到相機', () => back()), undo, redo, h('span.grow'), save), finder, panel, dock);
   const box = filmBox({ edit: () => app.edit, onpick: pickFilm, onkeep: () => keepSheet(app.edit, { onsaved: it => { if (it) { change(e => { e.preset = it.id; e.look = it.look; }); box.follow(); } } }), onown: it => keepSheet(app.edit, { own: it, onsaved: n => { if (!n) change(e => { e.preset = null; }); box.follow(); if (n) say(n.name, n.note); } }) }); // a new name or canister leaves the corrections on this shot alone
-  for (const [id, icon, text] of [['film', 'roll', '底片'], ['motion', 'wiggle', '晃動'], ['tone', 'tune', '調色'], ['feel', 'texture', '質感'], ['frame', 'layout', '版面']]) dock.append(h('button', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => show(id) }, ico(icon), text));
+  for (const [id, icon, text] of [['film', 'roll', '底片'], ['motion', 'wiggle', '晃動'], ['tone', 'tune', '調色'], ['feel', 'texture', '質感'], ['frame', 'layout', '版面'], ['text', 'text', '文字']]) dock.append(h('button', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => show(id) }, ico(icon), text));
 
   /* ---------- changing the edit ---------- */
   const store = later(() => { const id = work?.id; if (!id || work.sample) return; works.update(id, { edit: structuredClone(app.edit) }); }, 400), snap = async still => { const { id } = work, t = await stage.thumb().catch(() => null); if (t) { works.update(id, { thumb: t, still }); el.onthumb?.(t); } };
   /** The small pictures for the roll, when things are quiet. Not while the finder tries another film on the shot. */
-  const picture = later(async () => { if (!work || work.sample || stage.work?.id !== work.id) return; if (moving || !stage.wait.hidden || document.hidden) return void picture(); if (JSON.stringify(stage.edit) === JSON.stringify(work.edit)) await snap(!(stage.plan?.views.length > 1)); }, 1100); // its views may not be there yet
+  const picture = later(async () => { if (!work || work.sample || stage.work?.id !== work.id) return; if (moving || stage.pending || !stage.wait.hidden || document.hidden) return void picture(); if (JSON.stringify(stage.edit) === JSON.stringify(work.edit)) await snap(!(stage.plan?.views.length > 1)); }, 1100); // its views may not be there yet
   /** The picture could not follow, most of the time for want of the net: nobody may believe that it did. */
   const sad = e => { if (e?.name === 'AbortError' || !el.isConnected) return; console.warn(e); toast(navigator.onLine === false ? '網路斷了，這個調整還畫不出來。連上後再動一次。' : '這個調整沒有畫出來，再動一次試試。', 5000); };
   /** f changes a copy. draft: a slider is moving, nothing is remembered yet. */
   function change(f, { draft = false } = {}) {
     const e = structuredClone(app.edit); f(e); app.edit = e; if (work) work.edit = e; stage.update(e, { draft }).catch(x => draft || sad(x)); if (draft) return;
-    if (JSON.stringify(e) === JSON.stringify(base)) return; past.push(base); if (past.length > 60) past.shift(); future = []; base = structuredClone(e); marks(); store(); picture();
+    if (JSON.stringify(e) === JSON.stringify(base)) { if (ahead) { ahead = false; store(); } return; } past.push(base); if (past.length > 60) past.shift(); future = []; base = structuredClone(e); marks(); store(); picture();
   }
   function step(from, to) { if (!from.length) return; to.push(base); base = from.pop(); app.edit = structuredClone(base); work.edit = app.edit; stage.update(app.edit).catch(sad); marks(); store(); picture(); show(tab); if (tab === 'film') box.follow(); }
   const marks = () => { undo.disabled = !past.length; redo.disabled = !future.length; finder.classList.toggle('dated', app.edit.layout.date.on); };
   function pickFilm(item) { change(e => Object.assign(e, load(e, item, { shot: work }))); box.choose(); say(item.name, item.note); }
-  let capOff; const say = (title, text = '') => { cap.firstChild.replaceChildren(h('b', title), h('span', text)); cap.classList.add('on'); clearTimeout(capOff); capOff = setTimeout(() => cap.classList.remove('on'), 1700); };
+  /** mid: in the middle of the picture, where it hides no words, and a little longer */ let capOff; const say = (title, text = '', mid = false) => { cap.firstChild.replaceChildren(h('b', title), h('span', text)); cap.classList.toggle('mid', mid); if (mid) heard.textContent = [title, text].filter(Boolean).join('，'); cap.classList.add('on'); clearTimeout(capOff); capOff = setTimeout(() => { cap.classList.remove('on'); heard.textContent = ''; }, mid ? 2600 : 1700); };
 
   /* ---------- panels ---------- */
-  function show(id) { tab = id; for (const b of dock.children) b.setAttribute('aria-selected', b.dataset.tab === id); if (id === 'film') { panel.replaceChildren(box); box.start(); } else panel.replaceChildren(...{ motion: motionPanel, tone: () => { const f = lookById(app.edit.look).film; return sliders(TONE.filter(([k]) => !(k === 'strength' && f.neutral) && !(k === 'sat' && f.bw)), 'tone'); }, feel: () => { const f = lookById(app.edit.look).film; return sliders(FEEL.filter(([k]) => !(k === 'grainSize' && !grainy()) && !(k === 'chroma' && f.bw)), 'feel'); }, frame: framePanel }[id]()); }
+  function show(id, pick) { if (id !== 'text') pen?.leave(); tab = id; for (const b of dock.children) b.setAttribute('aria-selected', b.dataset.tab === id); if (id === 'text') return void lettering(pick); if (id === 'film') { panel.replaceChildren(box); box.start(); } else panel.replaceChildren(...{ motion: motionPanel, tone: () => { const f = lookById(app.edit.look).film; return sliders(TONE.filter(([k]) => !(k === 'strength' && f.neutral) && !(k === 'sat' && f.bw)), 'tone'); }, feel: () => { const f = lookById(app.edit.look).film; return sliders(FEEL.filter(([k]) => !(k === 'grainSize' && !grainy()) && !(k === 'chroma' && f.bw)), 'feel'); }, frame: framePanel }[id]()); }
+  /** 文字: its code comes when somebody asks for it. pick: the words that were pointed at */
+  let pen = null, pens = null; async function lettering(pick) {
+    if (!pen) { panel.replaceChildren(h('p.empty.lone', '準備中…')); try { pen = await (pens ||= part('ui/words').then(m => m.wordsTab({ screen: el, panel, change, say }))); /* one, however often it is tapped */ } catch (e) { pens = null; console.warn(e); if (tab === 'text') panel.replaceChildren(h('div.lone', h('p', navigator.onLine === false ? '第一次用文字要連上網路。' : '文字沒有載入。'), h('button.btn.small', { type: 'button', onclick: () => show('text') }, '再試一次'))); return; } }
+    if (stage.work?.id !== work?.id || !stage.plan) { panel.replaceChildren(h('p.empty.lone', '準備中…')); await null; await stage.calm(); } // another picture is just being opened: the cards and what the panels say are made from it
+    if (tab !== 'text' || !el.isConnected || !work) return; if (!panel.contains(pen.el)) panel.replaceChildren(pen.el); pen.enter(work, pick);
+  }
   /** items: { id, icon | text, label, moved(), control() } */
   function railOf(items, key) {
     const ctl = h('div.ctl'), rail = h('div.rail', { role: 'tablist' }); let cur = items.find(i => i.id === chosen[key]) || items[0];
@@ -85,7 +92,7 @@ export function editScreen({ back, again }) {
     ], 'frame');
   }
   function dateControl() {
-    const d = () => app.edit.layout.date, text = h('input.field', { onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) text.blur(); }, type: 'text', inputmode: 'text', maxlength: 12, value: d().text || dateText(new Date(work.created)), 'aria-label': '日期文字', enterkeyhint: 'done', onchange: () => { const t = cleanDate(text.value), odd = oddDate(text.value); if (odd) toast(t.trim() ? '日期只能印數字，其他的字拿掉了。' : '日期只能印數字，先照原來的印。', 4000); if (odd && !t.trim()) return void (text.value = d().text || dateText(new Date(work.created))); text.value = t; change(e => { e.layout.date = { on: !!t.trim(), text: t }; }); seg.set(t.trim() ? 'on' : 'off'); railOf.touch(); } });
+    const d = () => app.edit.layout.date, text = h('input.field', { onkeydown: e => { if (enter(e)) text.blur(); }, type: 'text', inputmode: 'text', maxlength: 12, value: d().text || dateText(new Date(work.created)), 'aria-label': '日期文字', enterkeyhint: 'done', onchange: () => { const t = cleanDate(text.value), odd = oddDate(text.value); if (odd) toast(t.trim() ? '日期只能印數字，其他的字拿掉了。' : '日期只能印數字，先照原來的印。', 4000); if (odd && !t.trim()) return void (text.value = d().text || dateText(new Date(work.created))); text.value = t; change(e => { e.layout.date = { on: !!t.trim(), text: t }; }); seg.set(t.trim() ? 'on' : 'off'); railOf.touch(); } });
     const seg = segment([['off', '不印'], ['on', '印上']], d().on ? 'on' : 'off', v => { if (!text.value.trim()) text.value = dateText(new Date(work.created)); change(e => { e.layout.date = { on: v === 'on', text: text.value }; }); railOf.touch(); }, '日期'); return h('div.row', seg, text);
   }
 
@@ -104,7 +111,7 @@ export function editScreen({ back, again }) {
   const centreNow = () => plan ? { x: plan.crop.cx / plan.hx / 2 + .5, y: plan.crop.cy / plan.hy / 2 + .5 } : { x: .5, y: .5 };
   for (const t of ['pointerup', 'pointercancel']) finder.addEventListener(t, e => {
     if (!down || e.pointerId !== down.id) return; clearTimeout(hold); const d = down; down = null; if (d.long) return bare(false); if (d.moved) { if (d.can) change(() => {}); return; } if (t === 'pointercancel') return;
-    const [u, v] = at(e), s = stage.spotAt(u, v); if (!s) return; const f = finder.getBoundingClientRect(); ring.style.left = e.clientX - f.left + 'px'; ring.style.top = e.clientY - f.top + 'px'; ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 900);
+    const [u, v] = at(e), choosing = tab === 'motion' && chosen.motion === 'spot'; if (tab === 'text') return void pen?.clear(); if (!choosing) { const id = stage.wordAt(u, v); if (id) return show('text', id); } const s = stage.spotAt(u, v); if (!s) return; const f = finder.getBoundingClientRect(); ring.style.left = e.clientX - f.left + 'px'; ring.style.top = e.clientY - f.top + 'px'; ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 900);
     change(q => { q.motion.spot = s; }); say('主體定在這裡', '它不動，前後景繞著它晃'); if (tab === 'motion' && chosen.motion === 'spot') show('motion');
   });
   addEventListener('keydown', e => { if (!el.isConnected || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); step(...(e.shiftKey ? [future, past] : [past, future])); } else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); toggle(); } });
@@ -120,11 +127,11 @@ export function editScreen({ back, again }) {
       if (fresh) setTimeout(() => stage.calm().then(() => { if (work !== w) return; loose(); if (plan?.views.length > 1 && plan.views.length < shots) toast(leftOut(shots), 6000); }).catch(() => { /* said elsewhere */ }), first ? 2700 : 700);
     }
   };
-  el.leave = async () => { if (!work) return; save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if (!work.thumb && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none */ else await picture.now(); stage.onplan = null; app.work = null; };
+  el.leave = async () => { if (!work) return; pen?.leave(); save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if (!work.thumb && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none */ else await picture.now(); stage.onplan = null; app.work = null; };
   /** A question about the work on the table: it goes when another one comes. False when something else is being said. */
   el.ask = q => { if (cover.childElementCount) return false; cover.append(q); return true; };
   /** The page goes out of sight: what was changed in the last moment is written now. */
-  el.hurry = () => { if (work) store.now(); };
+  el.hurry = () => { if (!work) return; if (JSON.stringify(app.edit) !== JSON.stringify(base)) { ahead = true; store(); } /* somebody is just writing: when the phone throws the page away meanwhile, that is not lost */ store.now(); };
   /** The small pictures for the roll, now. */
   el.print = () => picture.now(); el.film = item => pickFilm(item); el.work = () => work; el.touched = () => past.length + future.length > 0; el.apply = change; return el;
 }

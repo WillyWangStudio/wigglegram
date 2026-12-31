@@ -1,5 +1,5 @@
 // "My film": name it, give it a canister, decide what belongs to it.
-import { h, svg } from './dom.js';
+import { h, svg, enter } from './dom.js';
 import { sheet, confirm } from './sheet.js';
 import { canister, WRAP_NAMES } from './canister.js';
 import { app, findItem, loaded } from '../app.js';
@@ -27,8 +27,8 @@ export function keepSheet(edit, { own = null, onsaved } = {}) {
   const flags = { motion: !!(own || base).motion, layout: !!(own || base).layout, now: false }; // made from a set, it is one too
   sheet(own ? '修改我的底片' : '存成我的底片', close => {
     const art = h('div'), draw = () => art.replaceChildren(svg(canister(can))); draw();
-    const name = h('input.field', { onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.currentTarget.blur(); }, type: 'text', maxlength: 12, value: own ? own.name : unused(base.kind === 'own' ? base.name : '我的' + lookById(edit.look).short), 'aria-label': '底片名稱', enterkeyhint: 'done' });
-    const mark = h('input.field', { onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) e.currentTarget.blur(); }, type: 'text', maxlength: 3, value: can.n, 'aria-label': '罐身上的字，最多三個字', oninput: () => { can.n = clean(mark.value); draw(); } });
+    const name = h('input.field', { onkeydown: e => { if (enter(e)) e.currentTarget.blur(); }, type: 'text', maxlength: 12, value: own ? own.name : unused(base.kind === 'own' ? base.name : '我的' + lookById(edit.look).short), 'aria-label': '底片名稱', enterkeyhint: 'done' });
+    const mark = h('input.field', { onkeydown: e => { if (enter(e)) e.currentTarget.blur(); }, type: 'text', maxlength: 3, value: can.n, 'aria-label': '罐身上的字，最多三個字', oninput: () => { can.n = clean(mark.value); draw(); } });
     const paints = h('div.paints', { role: 'radiogroup', 'aria-label': '罐身顏色' }, PAINTS.map(([c, t]) => h('button', { type: 'button', role: 'radio', 'aria-label': t, 'aria-checked': c === can.a, style: { background: c }, onclick: e => { Object.assign(can, colours(c, can.w)); for (const b of paints.children) b.setAttribute('aria-checked', b === e.currentTarget); draw(); } })));
     const wrap = h('button.btn.small', { type: 'button', onclick: () => { Object.assign(can, colours(can.a, WRAP_NAMES[(WRAP_NAMES.indexOf(can.w) + 1) % WRAP_NAMES.length])); wrap.lastChild.textContent = '花紋：' + WRAP_TEXT[can.w]; draw(); } }, h('span', '花紋：' + (WRAP_TEXT[can.w] || '橫帶')));
     const check = (key, text) => { const b = h('button.check', { type: 'button', role: 'checkbox', 'aria-checked': flags[key], onclick: () => { flags[key] = !flags[key]; b.setAttribute('aria-checked', flags[key]); } }, text); return b; };

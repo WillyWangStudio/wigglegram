@@ -1,6 +1,6 @@
 // What the screens share: the open work, its edit, the edit for the next shot, own films, and the words for what can go wrong.
 import { Engine } from './engine/client.js';
-import { settings, presets, works } from './store.js';
+import { settings, presets, works, sound } from './store.js';
 import { adjBase, lookById, renew, touched, SETS, LOOKS } from './film/looks.js';
 import { dateText } from './film/frame.js';
 import { webkit, ios, PHONE, HAND, HELD } from './env.js';
@@ -9,7 +9,7 @@ export const motionBase = () => ({ count: 4, strength: .055, at: null, spot: nul
 export const layoutBase = () => ({ aspect: '3:4', border: 'none', zoom: 1, centre: null, date: { on: false, text: '' } });
 export const editBase = (look = 'noon') => ({ look, preset: null, adj: adjBase(), motion: motionBase(), layout: layoutBase() });
 /** Fill what an older or foreign edit does not have. */
-export const whole = e => { const b = editBase(); return { ...b, ...e, adj: { ...b.adj, ...renew(e?.look, e?.adj) }, motion: { ...b.motion, ...e?.motion }, layout: { ...b.layout, ...e?.layout, date: { ...b.layout.date, ...e?.layout?.date } } }; };
+export const whole = e => { const b = editBase(); return { ...b, ...e, ...(e?.words && { words: sound(e.words) }), adj: { ...b.adj, ...renew(e?.look, e?.adj) }, motion: { ...b.motion, ...e?.motion }, layout: { ...b.layout, ...e?.layout, date: { ...b.layout.date, ...e?.layout?.date } } }; };
 /** Shape, border, date and rhythm of a set that was only tried: until the same day they stayed when a film was chosen after it, or an own film that has none of these, and nothing in the finder shows them. Nobody can have set them up by hand there. */
 const leftover = e => { const own = e.preset ? findItem(e.preset) : {}; /* one that nobody knows (yet) stays as it is */ return own && !own.layout && !own.motion && SETS.some(({ look, layout: l, motion: m }) => look !== own.look /* else it may have been made from this very set, and that was on every shot since */ && l.aspect === e.layout.aspect && l.border === e.layout.border && l.date === e.layout.date.on && m.count === e.motion.count && m.hold === e.motion.hold); };
 /** What is loaded in the camera: a shot keeps its own shape as long as no set and no own film asks for another one. Until the 30th of December 2026 all began at 3:4, and heads were cut off unasked. */

@@ -1,6 +1,7 @@
 // Aligned frames in, finished film pictures out. WebGL2, everything between the first and the last pass in linear light.
 //   source frame -> mesh from the plan (geometry) -> softness, exposure, white balance, vignette -> halation and bloom
 //   -> grain in stops -> 3D LUT (the film) -> dust, dither -> paper, border and date
+//   -> words: laid over the finished picture each time it is shown or read, so that typing and dragging do not develop it anew
 // Lengths in a recipe are for a picture 1080 px wide, so that a small preview and a large export look alike.
 import { mapRay } from '../engine/plan.js';
 import { makeLut, lutKey, LUT_MAX, LUT_A, wbGain } from './colour.js';
@@ -57,6 +58,12 @@ const LAMPS = `uniform sampler2D tex, wide; void main() { float g = 1. - min(1.,
 const VEIL = `uniform sampler2D tex, lamps; void main() { o = pack(unpack(texture(tex, uv)) + .6 * unpack(texture(lamps, uv)), 1.); }`;
 const SUM = `uniform sampler2D a, b, c; uniform vec3 k, tint; void main() { o = pack(tint * (k.x * unpack(texture(a, uv)) + k.y * unpack(texture(b, uv)) + k.z * unpack(texture(c, uv))), 1.); }`;
 const SHOW = `uniform sampler2D tex; void main() { o = vec4(texture(tex, uv).rgb, 1.); }`; // to the screen
+const SHEET = `uniform sampler2D tex; void main() { o = texture(tex, vec2(uv.x, 1. - uv.y)); }`; // the words in front
+const INSET = `#version 300 es
+layout(location = 0) in vec2 src; out vec2 uv; out vec2 at; uniform vec2 n; uniform vec4 box;
+void main() { vec2 st = vec2(float(gl_VertexID % int(n.x + 1.)), float(gl_VertexID / int(n.x + 1.))) / n; uv = src; at = box.xy + st * box.zw; gl_Position = vec4(at.x * 2. - 1., 1. - at.y * 2., 0., 1.); }`;
+const BEHIND = `in vec2 at; uniform sampler2D tex, sheet; uniform vec2 lean, rise; // the words behind the subject: the fourth byte of a source says how near each point is (0..250, 255: nobody knows). From rise.x to rise.y it covers them
+void main() { vec4 t = texture(sheet, at - lean); float z = texture(tex, uv).a * 1.02; o = z > 1.005 ? t : t * (1. - smoothstep(rise.x, rise.y, z)); }`;
 const GRAIN = `uniform sampler2D a, b, c; uniform vec4 k; void main() { o = (k.x * texture(a, uv) + k.y * texture(b, uv) - k.z * texture(c, uv)) * k.w; }`;
 const FILM = `uniform sampler2D tex, red, veil, grain, dust; uniform sampler3D lut; uniform vec2 pic, at; uniform float bloom, clear, from, amount, share, digital, dusty, leak, salt; uniform vec4 leakAt; uniform vec3 leakA, leakB; uniform bool bare;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -95,11 +102,11 @@ export class FilmRenderer {
     gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_half_float_linear');
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.disable(gl.DITHER); gl.disable(gl.BLEND);
     const probe = this.target(4, 4, true); this.half = probe.complete; this.free(probe); this.pool = [];
-    const P = PACK(this.half), one = (fs, vs = FULL) => this.program(vs, HEAD + P + fs); this.prog = { geometry: one(GEOMETRY, MESH), blur: one(BLUR), expose: one(EXPOSE), lights: one(LIGHTS), small: one(SMALL), lamps: one(LAMPS), veil: one(VEIL), sum: one(SUM), grain: one(GRAIN), film: one(FILM), show: one(SHOW), print: one(PRINT) };
+    const P = PACK(this.half), one = (fs, vs = FULL) => this.program(vs, HEAD + P + fs); this.prog = { geometry: one(GEOMETRY, MESH), blur: one(BLUR), expose: one(EXPOSE), lights: one(LIGHTS), small: one(SMALL), lamps: one(LAMPS), veil: one(VEIL), sum: one(SUM), grain: one(GRAIN), film: one(FILM), show: one(SHOW), print: one(PRINT), sheet: one(SHEET), behind: one(BEHIND, INSET) };
     this.empty = gl.createVertexArray(); this.mesh = gl.createVertexArray(); gl.bindVertexArray(this.mesh); const ix = new Uint16Array(NX * NY * 6);
     for (let y = 0, i = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const a = y * (NX + 1) + x, b = a + 1, c = a + NX + 1, d = c + 1; ix.set([a, c, b, b, c, d], i); i += 6; }
     this.index = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); this.vertex = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vertex); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-    this.lut = gl.createTexture(); this.over = null; this.black = this.texture(1, 1, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    this.lut = gl.createTexture(); this.over = null; this.words = null; this.black = this.texture(1, 1, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
 
   /* ---------- small GL helpers ---------- */
@@ -141,9 +148,11 @@ export class FilmRenderer {
   setPlan(plan) { this.plan = plan; this.forget(); }
   setLayout(layout) {
     const gl = this.gl; this.layout = layout; const { width, height, overlay } = layout; if (this.canvas.width !== width || this.canvas.height !== height) { this.canvas.width = width; this.canvas.height = height; }
-    if (this.over) { gl.deleteTexture(this.over); this.over = null; } if (overlay) this.over = this.sheet(overlay);
+    if (this.over) { gl.deleteTexture(this.over); this.over = null; } if (overlay) this.over = this.sheet(overlay); this.setWords(null); // they were set for the size before
     this.forget(); for (const t of [...this.pool]) this.free(t); this.dropDust(); this.tileKey = '';
   }
+  /** Words on the print, as canvases of its size: { under: the darker edge below them, top: in front, back: behind the subject, rise(k) -> [from, to]: how near something in view k is that covers them, lean(k) -> [x, y]: how far they move in view k, in shares of the print }. null: none */
+  setWords(w) { const gl = this.gl, was = this.words; this.words = null; if (was) for (const t of [was.under, was.top, was.back]) if (t) gl.deleteTexture(t); if (w && (w.top || w.back) && !this.lost) this.words = { ...w, under: w.under && this.sheet(w.under), top: w.top && this.sheet(w.top), back: w.back && this.sheet(w.back) }; }
   /** A canvas with see-through parts as a texture. */
   sheet(c) { const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); this.sampler(gl.TEXTURE_2D, gl.LINEAR, gl.CLAMP_TO_EDGE); return t; }
   setRecipe(recipe, { draft = false } = {}) {
@@ -182,12 +191,16 @@ export class FilmRenderer {
   dropDust(again) { for (const t of this.dust?.values() || []) this.gl.deleteTexture(t); this.dust = again ? new Map() : null; }
 
   /* ---------- drawing ---------- */
-  /** The finished view k as a target of the output size (kept while there is room). */
-  view(k, bare = false) {
-    const id = bare ? 'bare' + k : k; if (this.views.has(id)) return this.views.get(id); const { plan, recipe: R, layout: L, gl } = this, v = plan.views[k], s = v && this.sources.get(v.frame); if (!s || !R || !L) return null;
-    const w = Math.round(L.pic.w), h = Math.round(L.pic.h), W = Math.min(w, h), U = W / 1080, c = plan.crop, xy = new Float32Array((NX + 1) * (NY + 1) * 2);
+  /** For each knot of the mesh the place in the source of this view. */
+  grid(v) {
+    const { plan, gl } = this, c = plan.crop, xy = new Float32Array((NX + 1) * (NY + 1) * 2);
     for (let y = 0, i = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { const m = mapRay(plan, v, c.cx + (x / NX * 2 - 1) * c.hw, c.cy + (y / NY * 2 - 1) * c.hh); xy[i++] = m[0] * plan.F / plan.w + .5; xy[i++] = m[1] * plan.F / plan.h + .5; }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vertex); gl.bufferData(gl.ARRAY_BUFFER, xy, gl.DYNAMIC_DRAW);
+  }
+  /** The finished view k as a target of the output size (kept while there is room). */
+  view(k, bare = false) {
+    const id = bare ? 'bare' + k : k; if (this.views.has(id)) return this.views.get(id); const { plan, recipe: R, layout: L, gl } = this, v = plan?.views[k] /* none yet: another work is just being opened */, s = v && this.sources.get(v.frame); if (!s || !R || !L) return null;
+    const w = Math.round(L.pic.w), h = Math.round(L.pic.h), W = Math.min(w, h), U = W / 1080, c = plan.crop; this.grid(v);
     const r = rng((k + 1) * 7919), l = bare ? 0 : R.lens || 0, dev = () => (r() + r() - 1) * l, ratio = 2 * c.hw * plan.F / plan.w * s.w / w, org = this.target(w, h), hold = [org], keep = t => (hold.push(t), t), none = this.black; // every lens is a little different
     this.pass('geometry', org, { tex: s.tex, n: [NX, NY], size: [s.w, s.h], pic: [w, h], ratio, gain: v.gain, bend: v.tone ? v.tone.slice(0, 3) : ZERO, shadeX: v.tone ? v.tone.slice(3, 6) : ZERO, shadeY: v.tone ? v.tone.slice(6, 9) : ZERO, chroma: bare ? 0 : (R.chroma || 0) * .014 }, true);
     const f = this.target(w, h, false);
@@ -211,20 +224,29 @@ export class FilmRenderer {
     if (!plain) { done = this.target(L.width, L.height, false); this.pass('print', done, { pic: f, over: this.over || none, top: !!this.over, box: [L.pic.x / L.width, L.pic.y / L.height, L.pic.w / L.width, L.pic.h / L.height], paper: hex(L.paper || '#ffffff') }); this.give(f); }
     const room = Math.max(1, Math.floor(KEEP_BYTES / (L.width * L.height * 4))); while (this.views.size >= room) { const old = this.views.keys().next().value; this.forget(old); } this.views.set(id, done); return done;
   }
-  draw(k, { bare = false } = {}) { if (this.lost) return false; const t = this.view(k, bare); if (!t) return false; this.pass('show', null, { tex: t }); return true; } // a plain draw call: WebKit loses blits to a canvas whose size has changed
-  read(k, { bare = false } = {}) { this.touched(); const t = !this.lost && this.view(k, bare); if (!t) throw Object.assign(new Error('nothing to read'), { code: this.lost ? 'lost' : 'webgl' }); const gl = this.gl, rgba = new Uint8Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, rgba); if (gl.isContextLost()) throw Object.assign(new Error('lost'), { code: 'lost' }); /* it went in this very moment: the picture is black */ return { rgba, width: t.w, height: t.h, flipY: true }; }
+  /** The finished view on its way out, with the words on it. to: null = the canvas */
+  out(k, t, to) {
+    this.pass('show', to, { tex: t }); const w = this.words; if (!w) return; const { gl, plan, layout: L } = this, v = plan.views[k], s = this.sources.get(v?.frame); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (w.under) this.pass('sheet', to, { tex: w.under }); if (w.back && s) { this.grid(v); this.pass('behind', to, { tex: s.tex, sheet: w.back, n: [NX, NY], box: [L.pic.x / L.width, L.pic.y / L.height, L.pic.w / L.width, L.pic.h / L.height], lean: w.lean(k), rise: w.rise(k) }, true); }
+    if (w.top) this.pass('sheet', to, { tex: w.top }); gl.disable(gl.BLEND);
+  }
+  draw(k, { bare = false } = {}) { if (this.lost) return false; const t = this.view(k, bare); if (!t) return false; bare ? this.pass('show', null, { tex: t }) : this.out(k, t, null); return true; } // a plain draw call: WebKit loses blits to a canvas whose size has changed
+  /** The finished view very small and without its words: { rgba, width, height }, the first row at the bottom. For the colour of the ink */
+  glance(k, across = 48) { const p = !this.lost && this.view(k); if (!p) return null; const gl = this.gl, f = Math.max(1, Math.round(p.w / across)), t = this.target(Math.ceil(p.w / f), Math.ceil(p.h / f), false), rgba = new Uint8Array(t.w * t.h * 4); this.pass('small', t, { tex: p, f }); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, rgba); this.give(t); return gl.isContextLost() ? null : { rgba, width: t.w, height: t.h }; }
+  read(k, { bare = false } = {}) { this.touched(); let t = !this.lost && this.view(k, bare); if (!t) throw Object.assign(new Error('nothing to read'), { code: this.lost ? 'lost' : 'webgl' }); if (this.words && !bare) { const o = this.target(t.w, t.h, false); this.out(k, t, o); this.give(o); t = o; } const gl = this.gl, rgba = new Uint8Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, rgba); if (gl.isContextLost()) throw Object.assign(new Error('lost'), { code: 'lost' }); /* it went in this very moment: the picture is black */ return { rgba, width: t.w, height: t.h, flipY: true }; }
   /**
    * The same picture at another size, for a file, while the one on screen goes on as if nothing had happened. read(k) as above; close() gives the
    * memory back. image: a sharper source for this one view, because a smooth swing has only small ones on the card.
    */
   side(layout) {
-    const mine = { layout, sources: this.sources, views: new Map(), over: null, dust: null, tile: null, tileKey: '' }, own = new Set(), swap = () => { for (const k in mine) [this[k], mine[k]] = [mine[k], this[k]]; };
+    const mine = { layout, sources: this.sources, views: new Map(), over: null, words: null, dust: null, tile: null, tileKey: '' }, own = new Set(), swap = () => { for (const k in mine) [this[k], mine[k]] = [mine[k], this[k]]; };
     const inside = f => { const had = new Set([...this.pool, ...this.live]); swap(); try { return f(); } finally { swap(); for (const t of [...this.pool, ...this.live]) if (!had.has(t)) own.add(t); } }; // in one go: nothing else draws in between
     if (this.layout?.width !== layout.width || this.layout?.height !== layout.height) for (const t of [...this.pool]) this.free(t); // the loop on screen has its views and needs these only after the next change
-    if (layout.overlay && !this.lost) inside(() => { this.over = this.sheet(layout.overlay); });
+    if ((layout.overlay || layout.words) && !this.lost) inside(() => { if (layout.overlay) this.over = this.sheet(layout.overlay); this.setWords(layout.words); });
     return {
+      glance: k => inside(() => { try { return this.glance(k); } finally { this.forget(); } }),
       read: (k, image = null) => { if (image) mine.sources = new Map(); return inside(() => { try { if (image) this.setSource(this.plan.views[k].frame, image); return this.read(k); } finally { this.forget(); if (image) this.dropSources(); } }); },
-      close: () => { inside(() => { this.forget(); this.dropDust(); if (this.over) this.gl.deleteTexture(this.over); this.over = null; if (this.half) this.free(this.tile); else if (this.tile) this.gl.deleteTexture(this.tile); this.tile = null; }); for (const t of own) if (this.pool.includes(t)) this.free(t); own.clear(); } // one that the screen has taken over meanwhile stays
+      close: () => { inside(() => { this.forget(); this.dropDust(); if (this.over) this.gl.deleteTexture(this.over); this.over = null; this.setWords(null); if (this.half) this.free(this.tile); else if (this.tile) this.gl.deleteTexture(this.tile); this.tile = null; }); for (const t of own) if (this.pool.includes(t)) this.free(t); own.clear(); } // one that the screen has taken over meanwhile stays
     };
   }
   dispose() { this.onLost = null; this.canvas.removeEventListener('webglcontextlost', this.lostHandler); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.sources.clear(); this.views.clear(); this.pool = []; this.live = []; }

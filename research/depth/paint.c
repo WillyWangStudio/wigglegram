@@ -175,8 +175,11 @@ ROW mendRow(const u32*C,u32*o,f32 soft_){ for(int x=0;x<w;x++){ if(x+4<=w&&!wasm
  for(int x=1;x<w-1;x++){ if(x+4<w&&!wasm_v128_any_true(wasm_f32x4_lt(ld(zu+x),SUB(ld(zu+x-1),S4(soft_))))){ x+=3; continue; } f32 d=zu[x-1],e=d-soft_; if(zu[x]>=e) continue; int n=zu[x+1]>e?1:x<w-2&&zu[x+2]>e?2:0; if(!n||abs_(zu[x+n]-d)>soft_) continue; zu[x]=d; o[x]=o[x-1]; if(n==2){ zu[x+1]=zu[x+2]; o[x+1]=o[x+2]; } x+=n-1; } }
 /** The translucent rim of the near surface goes over that */
 ROW rimsRow(const u32*C,u32*o){ for(int x=0;x<w;x++){ if(x+4<=w&&!wasm_v128_any_true(wasm_f32x4_gt(ld(zo+x),SUB(ld(zu+x),S4(.002f))))){ x+=3; continue; } if(!(zo[x]>zu[x]-.002f)) continue; f32 u=fo[x]; u32 p=C[io[x]],q=C[io[x]+1]; f32 a=(p>>24)*(1-u)/255,b=u>0?(q>>24)*u/255:0; o[x]=pack(ADD(MUL(px(o[x]),S4(1-a-b)),ADD(MUL(px(p),S4(a)),MUL(px(q),S4(b)))))|0xff000000u; } }
-/** t: place of the camera, -1 .. 1; pivot: the depth that stands still. -> RGBA, until the next view */
+/** How near each pixel of the row is goes into its fourth byte, 0 .. 250 (255 is left for pictures of which nobody knows it). In the translucent rim it lies between the two, as the colour does */
+ROW nearRow(const u32*C,u32*o,int rim){ int x=0; if(rim) for(int k=0;k<w;k++) if(zo[k]>zu[k]-.002f){ f32 u=fo[k],a=((C[io[k]]>>24)*(1-u)+(u>0?(C[io[k]+1]>>24)*u:0))/255; zu[k]+=(zo[k]-zu[k])*a; }
+ for(;x+4<=w;x+=4){ v z=wasm_i32x4_trunc_sat_f32x4(MUL(MIN(MAX(ld(zu+x),S4(0)),S4(1)),S4(250))); st(o+x,wasm_v128_or(AND(ld(o+x),I4(0xffffff)),wasm_i32x4_shl(z,24))); } for(;x<w;x++) o[x]=(o[x]&0xffffff)|(u32)(unit(zu[x])*250)<<24; }
+/** t: place of the camera, -1 .. 1; pivot: the depth that stands still. -> RGBN, until the next view: colour and nearness */
 EX("view") u32* view(f32 t,f32 pivot){ S=-t*.5f*gain*w; piv=pivot; for(int y=0;y<h;y++){ const u32*C=ROWAT(I,y); u32*o=V+(up)y*w,*cr=cf+F; f32*zr=zf+F; int a=rows[y],e=rows[y+1],over=0; for(int x=0;x<w;x+=4) st(zu+x,S4(-1)); moveRow(ROWAT(D,y),C,0,w,o);
   if(e>a){ memcpy(cf,C-F,W*4); memcpy(zf,ROWAT(D,y)-F,W*4); for(int k=a;k<e;k++){ cr[Sx[k]]=Sc[k]; zr[Sx[k]]=Sz[k]; over|=Sc[k]>>24!=255; } if(over) for(int x=0;x<w;x+=4) st(zo+x,S4(-1)); for(int k=a;k<e;k++){ int x=Sx[k]; while(k+1<e&&Sx[k+1]==Sx[k]+1) k++; moveRun(zr,cr,imax(0,x-1),Sx[k]+1,o); } } // the layer in front is another picture only at the hidden pixels
-  mendRow(C,o,fmax_(cut*1.5f,.08f)); if(over) rimsRow(cr,o); } return V; }
+  mendRow(C,o,fmax_(cut*1.5f,.08f)); if(over) rimsRow(cr,o); nearRow(cr,o,over); } return V; }
 EX("used") u32 used(void){ return (u32)top; }

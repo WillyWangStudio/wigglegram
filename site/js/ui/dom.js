@@ -7,7 +7,7 @@ export function h(sel, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) {
     if (k.startsWith('aria-') && v != null) { el.setAttribute(k, v); continue; } if (v == null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'style' && typeof v === 'object') for (const [p, q] of Object.entries(v)) el.style.setProperty(p, q);
-    else if (k in el && !k.startsWith('aria') && k !== 'list' && k !== 'role') el[k] = v; else el.setAttribute(k, v === true ? '' : v);
+    else if (k in el && !k.startsWith('aria') && !/^(list|role|spellcheck|autocorrect|translate)$/.test(k) /* as an attribute: these are yes or no there, and every word means yes */) el[k] = v; else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...kids.flat(9).filter(k => k != null && k !== false)); return el;
 }
@@ -18,6 +18,7 @@ export const ico = (name, cls) => svg(icon(name, cls));
 export const flip = (url, a, box, cover = false) => h('i.flip', { style: { 'background-image': `url(${url})`, 'aspect-ratio': a, [(a < box) !== cover ? 'height' : 'width']: '100%' } });
 export const $ = (s, r = document) => r.querySelector(s);
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/** Enter, but not the one that confirms a character (注音): in Safari it comes when that is over already, and only its number tells. */ export const enter = e => e.key === 'Enter' && !e.isComposing && e.keyCode !== 229;
 export const frame = () => new Promise(r => requestAnimationFrame(r));
 /** Run f once things have been quiet for ms. */
 export const later = (f, ms) => { let t = 0; const g = (...a) => { clearTimeout(t); t = setTimeout(() => { t = 0; f(...a); }, ms); }; g.stop = () => { clearTimeout(t); t = 0; }; g.now = () => { if (!t) return; g.stop(); return f(); }; return g; }; // now(): do what is waiting, at once

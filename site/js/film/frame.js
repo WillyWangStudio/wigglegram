@@ -27,13 +27,13 @@ export const widthFor = (layout, shotAspect, short) => { const g = geometry(layo
 const FONT = px => `600 ${px.toFixed(1)}px "Barlow Condensed","Arial Narrow",sans-serif`;
 const round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
 
-/** Border art and date stamp, transparent elsewhere. no: number printed on the film edge. */
-export function paintOverlay(g, geo, { layout, look, no = 12 }) {
+/** Border art and date stamp, transparent elsewhere. no: number printed on the film edge, free: the part of the picture where the date may stand. */
+export function paintOverlay(g, geo, { layout, look, no = 12, free = geo.pic }) {
   const { pic: p, kind, unit: s, turn } = geo; g.save();
   if (kind === 'instant') { corners(g, p, s * .012, geo.paper); g.strokeStyle = 'rgba(40,32,20,.28)'; g.lineWidth = Math.max(1, s * .002); round(g, p.x, p.y, p.w, p.h, s * .012); g.stroke(); }
   if (kind === 'white') { g.strokeStyle = 'rgba(30,24,16,.14)'; g.lineWidth = Math.max(1, s * .0015); g.strokeRect(p.x, p.y, p.w, p.h); }
   if (kind === 'rebate') { corners(g, p, s * .018, geo.paper); if (turn) edges(g, geo.width, geo.height, p.y, geo.height - p.y - p.h, s, look, no); else { g.translate(geo.width, 0); g.rotate(Math.PI / 2); edges(g, geo.height, geo.width, geo.width - p.x - p.w, p.x, s, look, no); } }
-  g.restore(); if (layout.date?.on) stamp(g, p, layout.date.text || dateText(), s);
+  g.restore(); if (layout.date?.on) stamp(g, free, layout.date.text || dateText(), s);
 }
 /** Rounded corners of the photo, painted in the colour of the paper. */
 function corners(g, p, r, paper) { g.fillStyle = paper; g.beginPath(); g.rect(p.x - 1, p.y - 1, p.w + 2, p.h + 2); g.roundRect ? g.roundRect(p.x, p.y, p.w, p.h, r) : g.rect(p.x, p.y, p.w, p.h); g.fill('evenodd'); }
@@ -61,6 +61,8 @@ function stamp(g, p, text, s) {
   const put = () => { let x = x0; for (const { c, w } of parts) { if (c === "'") { g.beginPath(); g.moveTo(x + w * .62, y - size); g.lineTo(x + w * 1.08, y - size); g.lineTo(x + w * .82, y - size * .7); g.lineTo(x + w * .5, y - size * .7); g.fill(); } else g.fillText(c, x, y); x += w; } };
   g.shadowColor = 'rgba(255,60,0,.95)'; g.shadowBlur = size * .55; g.fillStyle = 'rgba(255,96,24,.9)'; put(); g.shadowBlur = size * .16; g.fillStyle = '#ff9a45'; put(); g.restore();
 }
+/** Where it comes to lie, about: { x, y, w, h }, or null */
+export function stampBox({ pic: p, unit: s }, layout) { if (!layout.date?.on) return null; const t = layout.date.text || dateText(), size = s * .043, w = [...t].reduce((v, c) => v + (c === "'" ? .3 : /[ :.\-]/.test(c) ? .5 : .82), 0) * size; return { x: p.x + p.w - s * .062 - w, y: p.y + p.h - s * .062 - size, w, h: size }; }
 /** The two fonts have to be ready before anything is drawn with them. They lie inside css/app.css, so nothing is fetched; whatever happens, nobody waits longer than three seconds. */
 export const fonts = () => Promise.race([Promise.all(['600 20px "Barlow Condensed"', 'italic 700 20px "HP Seven"'].map(f => document.fonts.load(f, "0WIGGLE").catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);
 
@@ -70,8 +72,8 @@ export function stripSize(n, aspect, height) {
   return { width, height, unit: s, frames: Array.from({ length: n }, (_, i) => ({ x: Math.round(gap + i * (w + gap)), y: Math.round(.2 * s), w: Math.round(w), h: Math.round(s) })) };
 }
 /** images: canvases or bitmaps, one for each frame */
-export function paintStrip(g, size, images, { look, date = null, no = 12 }) {
+export function paintStrip(g, size, images, { look, no = 12 }) {
   g.fillStyle = PAPER.rebate; g.fillRect(0, 0, size.width, size.height); g.imageSmoothingQuality = 'high';
-  size.frames.forEach((f, i) => { g.drawImage(images[i], f.x, f.y, f.w, f.h); corners(g, f, size.unit * .012, PAPER.rebate); if (date) stamp(g, f, date, Math.min(f.w, f.h)); });
+  size.frames.forEach((f, i) => { g.drawImage(images[i], f.x, f.y, f.w, f.h); corners(g, f, size.unit * .012, PAPER.rebate); });
   const top = size.frames[0].y; edges(g, size.width, size.height, top, size.height - top - size.frames[0].h, size.unit, look, no);
 }

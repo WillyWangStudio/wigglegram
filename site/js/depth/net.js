@@ -1,5 +1,5 @@
 // One share of the depth network in a WebAssembly module of its own: all of it, or one of two halves that swap their sums after every step.
-// No imports, no globals, works in a worker, a page or node. Source: research/single-photo-depth/kernel/dav2s.c
+// No imports, no globals, works in a worker, a page or node. Source: research/depth/dav2s.c
 export const STEPS = 25, STAGES = 7; // of the body and of the head
 const CUT = 1 << 21;
 export class Share {

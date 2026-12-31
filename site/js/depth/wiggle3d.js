@@ -1,5 +1,5 @@
-// One photo + a small disparity map -> parallax views without rubber-sheet stretching. The work is done in paint.wasm (source: research/single-photo-depth/kernel/paint.c).
-//   const p = await Painter.open(module), input = p.photo(rgba, w0, h0, w, h, dw, dh); p.shrink(); p.map(disp); p.layers(.045, .6); const rgba = p.view(t, pivot)
+// One photo + a small disparity map -> parallax views without rubber-sheet stretching. The work is done in paint.wasm (source: research/depth/paint.c).
+//   const p = await Painter.open(module), input = p.photo(rgba, w0, h0, w, h, dw, dh); p.shrink(); p.map(disp); p.layers(.045, .6); const rgbn = p.view(t, pivot)
 // disp: disparity 0..1 (bigger = nearer), dw x dh, same field of view as the photo. t in [-1, 1] = camera position; pivot = disparity that stays still.
 export class Painter {
   static async open(module) { const p = new Painter(); p.x = (await WebAssembly.instantiate(module, {})).exports; return p; }
@@ -12,7 +12,7 @@ export class Painter {
   map(disp) { const { x } = this; new Float32Array(x.memory.buffer, x.map(), this.n).set(disp); x.mapped(); this.key = ''; }
   /** The two layers, for a camera that goes at most this far (parallax: share of the width). pivot: the subject's disparity, it sets how much a step in depth moves */
   layers(parallax, pivot) { const key = [parallax, pivot].join(); if (key === this.key) return; this.x.layers(parallax, pivot); this.key = key; }
-  /** -> RGBA, w x h */
+  /** -> RGB and how near it is (0..250), w x h */
   view(t, pivot) { const at = this.x.view(t, pivot); return this.bytes(at, this.w * this.h * 4).slice(); }
 }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

@@ -59,7 +59,7 @@ async function route(w = wish()) {
 
 /** What a later tap needs, while the net is there: first what comes next (photos are followed by a file to save, a clip has to be read before that), then the rest, each time all files at once.
  *  Ask for a sign of life first and import only then: see part.js. tests/preload.py checks the list. */
-const LATER = ['media/mediabunny-lite.min', 'media/hdr', 'media/clip', 'media/rear', 'media/live', 'media/pixels', 'media/mp4', 'media/gif', 'export'];
+const LATER = ['media/mediabunny-lite.min', 'media/hdr', 'media/clip', 'media/rear', 'media/live', 'media/pixels', 'media/mp4', 'media/gif', 'export', 'film/words', 'film/type', 'film/sheets', 'ui/words'];
 let stocked = false; async function stock() {
   if (stocked) return; stocked = true;
   const photos = /one|many/.test(shoot.now()), soon = LATER.filter(f => /bunny/.test(f) || /clip|hdr|rear|live/.test(f) !== photos);

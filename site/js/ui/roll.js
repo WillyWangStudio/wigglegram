@@ -34,7 +34,7 @@ export function rollSheet({ open, first, clear, closed }) {
         await clear?.();
         for (const [i, id] of ids.entries()) {
           if (gone || app.work) break; /* closed, or a new shot is ready and needs the stage */ toast(`沖洗第 ${i + 1} / ${n} 張`, 9000);
-          try { const w = await works.load(id); if (gone || app.work) break; /* the same, after a slow net */ w.edit = load(whole(w.edit), item, { shot: w }); if (!await app.stage.open(w, w.edit) && (gone || app.work || !await app.stage.open(w, w.edit))) break; /* overtaken: once more if it was only the finder behind the roll, else it stays as it was */ await works.update(id, { edit: w.edit, thumb: await app.stage.thumb() }); done++; } catch (e) { bad++; console.warn(e); }
+          try { const w = await works.load(id); if (gone || app.work) break; /* the same, after a slow net */ w.edit = load(whole(w.edit), item, { shot: w }); if (!await app.stage.open(w, w.edit) && (gone || app.work || !await app.stage.open(w, w.edit))) break; /* overtaken: once more if it was only the finder behind the roll, else it stays as it was */ await app.stage.calm(); /* the words, too */ await works.update(id, { edit: w.edit, thumb: await app.stage.thumb() }); done++; } catch (e) { bad++; console.warn(e); }
         }
         running = false; await read(); if (!app.work) await first();
       } finally { running = false; app.batch = null; end(); }

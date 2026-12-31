@@ -40,7 +40,7 @@ export async function makeFile(stage, opt, { signal, onProgress = () => {} } = {
     }
     if (opt.format === 'strip') {
       const n = count <= 6 ? count : 4, ks = Array.from({ length: n }, (_, i) => n < 2 ? 0 : Math.round(i * (count - 1) / (n - 1))), pics = []; for (const [i, k] of ks.entries()) { pics.push(canvasFrom(await room.view(k))); stop(); onProgress(.8 * (i + 1) / n); }
-      let size = stripSize(n, width / height, Math.round(Math.min(width, height) === width ? height * 1.4 : height * 1.4)); if (size.width > 4096) size = stripSize(n, width / height, Math.floor(size.height * 4090 / size.width)); const c = canvasOf(size.width, size.height); paintStrip(c.getContext('2d', { alpha: false }), size, pics, { look: room.look, date: room.date.on ? room.date.text : null });
+      let size = stripSize(n, width / height, Math.round(Math.min(width, height) === width ? height * 1.4 : height * 1.4)); if (size.width > 4096) size = stripSize(n, width / height, Math.floor(size.height * 4090 / size.width)); const c = canvasOf(size.width, size.height); paintStrip(c.getContext('2d', { alpha: false }), size, pics, { look: room.look }); /* the date is in the pictures */
       return { file: new File([await jpeg(c)], fileName('jpg'), { type: 'image/jpeg' }), width: size.width, height: size.height, edition };
     }
     const c = canvasFrom(await room.view(Math.min(count - 1, opt.view ?? 0))); onProgress(.9); return { file: new File([await jpeg(c)], fileName('jpg'), { type: 'image/jpeg' }), width, height, edition };

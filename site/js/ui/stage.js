@@ -3,16 +3,20 @@ import { h, clamp } from './dom.js';
 import { Player } from '../player.js';
 import { FilmRenderer } from '../film/renderer.js';
 import { resolve } from '../film/looks.js';
-import { geometry, paintOverlay, widthFor, fonts } from '../film/frame.js';
+import { geometry, paintOverlay, stampBox, widthFor, fonts } from '../film/frame.js';
 import { cropFor, identityPlan } from '../engine/plan.js';
 import { decode, canvasOf } from '../develop.js';
 import { SMOOTH } from '../motion.js';
-import { singlePlan, SingleViews } from '../depth/single.js';
+import { singlePlan, SingleViews, nearness } from '../depth/single.js';
+import { part } from '../part.js';
 
 export const planOptions = (work, edit) => {
   const m = edit.motion, geo = geometry(edit.layout, work.w / work.h, 1080), sweep = work.kind === 'video';
   return { count: m.count, strength: m.strength ?? null, at: m.at ?? null, spot: m.spot || null, aspect: geo.pic.w / geo.pic.h, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null, every: !sweep };
 };
+
+/** The typesetting and its fonts. Not there from the start: only a picture with words needs them. */
+let kit = null; export const lettering = () => kit ||= Promise.all([part('film/words'), part('film/type')]).then(([set, type]) => { set.use(type); return { ...set, type }; }).catch(e => { kit = null; throw e; });
 
 /** The iPhone is set to 減少動態效果: nothing starts to move by itself. */
 export const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +24,7 @@ export const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Stage {
   constructor(engine) {
     this.engine = engine; engine.onreset = () => { if (this.work) this.warm(this.work, this.turn); }; this.canvas = h('canvas', { 'aria-hidden': 'true' }); this.wait = h('p.painting', { role: 'status', hidden: true }, h('i'), h('span', '正在畫其他視角')); this.el = h('div.stage', this.canvas, this.wait); this.turn = 0; this.edition = 0; this.work = null; this.paused = quiet; this.make();
-    document.addEventListener('visibilitychange', () => { const r = this.renderer; if (document.hidden) { if (performance.now() - r.fed < 500) r.stale = true; return; } if (r.lost || !this.work || this.asleep) return; if (r.stale) { r.stale = false; this.open(this.work, this.edit).catch(() => {}); } else if (this.plan) { r.forget(); this.player.redraw(); } });
+    document.addEventListener('visibilitychange', () => { const r = this.renderer; if (document.hidden) { if (performance.now() - r.fed < 500) r.stale = true; return; } if (r.lost || !this.work || this.asleep) return; if (r.stale) { r.stale = false; this.open(this.work, this.edit).catch(() => {}); } else if (this.plan) { r.forget(); this.lay(); /* the words and the border went the same way */ this.player.redraw(); } });
     new ResizeObserver(() => { cancelAnimationFrame(this.sizing); this.sizing = requestAnimationFrame(() => this.resize()); }).observe(this.el);
   }
   make() {
@@ -53,7 +57,7 @@ export class Stage {
   /** Show a work. Its frames are decoded as they are needed. */
   open(work, edit) { return this.track(this.show(work, edit)); }
   async show(work, edit) {
-    const turn = ++this.turn; this.asleep = this.lost = false; this.touch(); this.player.pause(); this.renderer.dropSources(); this.work = work; this.edit = structuredClone(edit); this.plan = null; this.shown = null; this.single?.dispose(); this.single = work.kind === 'single' ? new SingleViews(work) : null;
+    const turn = ++this.turn; this.asleep = this.lost = this.sliding = false; this.touch(); this.player.pause(); this.renderer.dropSources(); this.work = work; this.edit = structuredClone(edit); this.plan = null; this.shown = null; this.single?.dispose(); this.single = work.kind === 'single' ? new SingleViews(work) : null;
     this.renderer.setRecipe(resolve(edit.look, edit.adj)); this.wait.hidden = true; if (this.single) await this.flat(turn); await this.replan(turn); if (turn !== this.turn) return false; this.play(); this.warm(work, turn); return true;
   }
   /** One photo: the photo itself stands there at once, the other viewpoints follow. */
@@ -74,9 +78,9 @@ export class Stage {
   /** change: { look | adj | motion | layout } as far as it changed. draft: a slider is still moving. */
   update(edit, o) { return this.track(this.change(edit, o)); }
   async change(edit, { draft = false } = {}) {
-    const was = this.edit, same = (a, b) => JSON.stringify(a) === JSON.stringify(b); const slept = this.asleep && this.single; this.edit = structuredClone(edit); this.asleep = false; if (!this.work) return; if (this.lost) return this.show(this.work, edit); if (!same(was, edit)) this.touch();
-    if (!same([was.look, was.adj], [edit.look, edit.adj]) || (!draft && this.drafted)) { this.drafted = draft; this.renderer.setRecipe(resolve(edit.look, edit.adj), { draft }); if (was.look !== edit.look && edit.layout.border !== 'none') this.lay(); this.player.redraw(); }
-    if (slept || !same(was.motion, edit.motion) || !same(was.layout, edit.layout)) await this.replan(this.turn);
+    const was = this.edit, same = (a, b) => JSON.stringify(a) === JSON.stringify(b); const slept = this.asleep && this.single; this.edit = structuredClone(edit); this.asleep = false; this.sliding = draft; if (!this.work) return; if (this.lost) return this.show(this.work, edit); if (!same(was, edit)) this.touch();
+    if (!same([was.look, was.adj], [edit.look, edit.adj]) || (!draft && this.drafted)) { this.drafted = draft; if (draft) this.rough = true; /* the ink is judged anew when the finger lets go, whoever has asked for the exact colours meanwhile */ this.renderer.setRecipe(resolve(edit.look, edit.adj), { draft }); if (was.look !== edit.look && edit.layout.border !== 'none') this.lay(); else if (!draft) this.letter(); this.player.redraw(); }
+    if (slept || !same(was.motion, edit.motion) || !same(was.layout, edit.layout)) await this.replan(this.turn); else if (!same(was.words, edit.words) || (!draft && this.rough)) { if (edit.layout.date?.on && !draft) this.lay(); else this.letter(draft); this.player.redraw(); }
   }
   async replan(turn) {
     if (turn !== this.turn) return; // an opening that was overtaken ends late: it must not push the newest one aside
@@ -85,7 +89,7 @@ export class Stage {
     if (!p || turn !== this.turn || ask !== this.asked) return;
     if (this.asleep && this.single) return; if (this.single && this.plan && this.single.missing(p).length) { this.wait.hidden = false; if (p.edge > (this.plan.edge || 0)) { this.plan = { ...this.plan, crop: p.crop, edge: p.edge }; this.renderer.setPlan(this.plan); } } // more depth needs a tighter frame, before the new views come
     let there; try { there = await this.sources(p, turn, ask); } finally { if (ask === this.asked) this.wait.hidden = true; } if (turn !== this.turn || ask !== this.asked || there === false) return;
-    if (JSON.stringify(p) !== JSON.stringify(this.plan)) this.touch(); this.plan = p; this.renderer.setPlan(p); this.lay(); const keep = new Set(p.views.map(v => v.frame)); if (this.single || this.renderer.sources.size > Math.max(10, keep.size + 4)) this.renderer.dropSources([...keep]); this.player.setLoop(p.views.length, edit.motion); this.onplan?.(p); if (work.analysis?.ok && p.moved === undefined) this.warm(work, turn); // the engine has let its small frames go
+    if (JSON.stringify(p) !== JSON.stringify(this.plan)) this.touch(); this.plan = p; this.renderer.setPlan(p); if (this.sliding && this.laid === this.print()) { this.rough = true; this.player.redraw(); } /* a finger moves the picture on a print that stays as it is */ else this.lay(this.sliding); const keep = new Set(p.views.map(v => v.frame)); if (this.single || this.renderer.sources.size > Math.max(10, keep.size + 4)) this.renderer.dropSources([...keep]); this.player.setLoop(p.views.length, edit.motion); this.onplan?.(p); if (work.analysis?.ok && p.moved === undefined) this.warm(work, turn); // the engine has let its small frames go
   }
   /** A cancelled import restarts the engine and takes a plan that was on its way with it: ask again. */
   async planOf(work, edit) { const o = planOptions(work, edit); for (let i = 0; ; i++) try { return await this.engine.plan(work.id, o, work.analysis); } catch (e) { if (i > 1 || e?.name !== 'AbortError') throw e; } }
@@ -97,22 +101,59 @@ export class Stage {
     for (let i = 0; i < need.length; i += 3) { const part = await Promise.all(need.slice(i, i + 3).map(async f => [f, await decode(this.work.frames[f].blob, this.work.w, this.work.h, max)])); for (const [f, b] of part) { if (turn === this.turn && ask === this.asked) renderer.setSource(f, b); b.close(); } if (turn !== this.turn || ask !== this.asked) return; }
   }
   /** Size of the canvas on this screen, border and date. */
-  lay() {
+  lay(draft = false) {
     if (!this.work) return; const box = this.el.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1), { edit, work } = this, shape = geometry(edit.layout, work.w / work.h, 1080), k = Math.min(box.width / shape.width, box.height / shape.height); if (!(k > 0)) return;
-    const css = [shape.width * k, shape.height * k]; this.canvas.style.width = css[0] + 'px'; this.canvas.style.height = css[1] + 'px';
-    const geo = geometry(edit.layout, work.w / work.h, Math.min(1080, Math.round(css[0] * dpr))); this.box = [box.width, box.height].join(); this.geo = geo; this.renderer.setLayout({ ...geo, overlay: overlayOf(geo, edit) }); this.player.redraw();
+    const css = [shape.width * k, shape.height * k]; this.shape = shape; this.canvas.style.width = css[0] + 'px'; this.canvas.style.height = css[1] + 'px';
+    const geo = geometry(edit.layout, work.w / work.h, Math.min(1080, Math.round(css[0] * dpr))); this.box = [box.width, box.height].join(); this.geo = geo; this.laid = this.print(); this.renderer.setLayout({ ...geo, overlay: this.around(geo, edit) }); this.letter(draft); this.player.redraw();
   }
-  resize() { const b = this.el.getBoundingClientRect(); if (this.work && this.plan && [b.width, b.height].join() !== this.box) this.lay(); else if (!this.work && this.sight) this.proof(null, this.sight.edit); }
+  /** What the print depends on, but for its size and the picture on it. */
+  print() { const { layout: l, look, words } = this.edit; return JSON.stringify([l.border, l.aspect, l.date, look, words]); }
+  /** Border and date. The date keeps off a band that the words have laid over the picture, and the words keep off the date. */
+  around(geo, edit) { const free = edit.layout.date?.on && edit.words?.list.length && this.press ? this.press.bare(edit.words, geo) : geo.pic; geo.stamp = stampBox({ ...geo, pic: free }, edit.layout); return overlayOf(geo, edit, free); }
+
+  /* ---------- words ---------- */
+  /** Sets the words for the print as it stands on this screen. Their program and fonts may still be on the way: then they follow, and nobody makes a file before that. draft: a finger is moving them, or somebody is writing: then white or black, in front or behind, and how dark the photo gets is looked at four times a second, and once more when it rests, so that nothing changes when it is over. */
+  letter(draft = false, rest = false) {
+    const { edit, plan, geo, renderer: r } = this, w = edit?.words; if (!w?.list.length || !geo || !plan) { this.inked = null; this.rough = false; return r.setWords(null); }
+    if (!this.press || !this.press.type.ready(w)) return void this.track(this.summon(w)); const { type } = this.press, want = [...new Set(w.list.filter(b => !b.k && !b.off && !type.shows(b.f, String(b.t ?? ''))).map(b => b.f))].join(); if (want && want !== this.wanted) { this.wanted = want; const come = type.lack(w).catch(() => { if (!this.lacked) { this.lacked = true; /* said once, until some font comes after all */ this.onlack?.(); } clearTimeout(this.anew); this.anew = setTimeout(() => { if (this.work && this.edit?.words) this.letter(this.rough); }, 21e3); /* asks for it once more */ }).finally(() => { if (this.wanted === want) this.wanted = ''; }); this.track(Promise.race([come, new Promise(r => setTimeout(r, 6000))])); } /* a file waits a moment for its letters, but not for ever */ this.rough = draft; clearTimeout(this.later); if (draft && !rest) this.later = setTimeout(() => { if (this.rough && this.work) { this.letter(true, true); this.player.redraw(); } }, 250); if (!draft || rest || !this.inked || performance.now() - this.judged > 250) { const was = JSON.stringify(this.inked); this.inked = this.judge(w, geo); this.judged = performance.now(); if (JSON.stringify(this.inked) !== was) this.touch(); /* a file made while the finger rested has the ink of before */ } r.setWords(this.written(w, geo, this.pads ||= [])); this.onwords?.();
+  }
+  async summon(w) {
+    try { const set = await lettering(); set.type.onfont(name => { this.lacked = false; set.forgetWidths(); if (this.press && this.edit?.words && this.work && (!name || set.type.uses(this.edit.words, name))) { /* the others are for the cards and the list */ this.touch(); this.letter(); this.player.redraw(); } }); await set.type.bring(w); this.press = set; } catch (e) { console.warn(e); this.mute = e; return; }
+    this.mute = null; if (this.edit?.words && this.plan) this.lay();
+  }
+  /** What the words need to know of the picture: the ink for each, and what stands in front of those that lie behind the subject. */
+  judge(w, geo, see = this.renderer.glance(this.plan.views.length >> 1)) {
+    const { press, plan, work } = this, mid = plan.views.length >> 1, tint = press.inks(w, geo, see), back = work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? press.behind(w, geo, plan, nearness(work)) : null; return { tint, back };
+  }
+  /** Would the block at this place of the list lie behind the subject, if the words were these? */
+  hides(w, i) { return !!this.plan && !!this.judge(w, this.geo).back?.who.includes(i); }
+  /** The words as the renderer takes them, for a print of this geometry: on screen or in a file. The screen has two canvases for that, three where some lie behind the subject, and uses them again and again: an iPhone counts what lies in canvases, and stops a page that has too much there. */
+  written(w, geo, pads = [], { tint, back } = this.inked) {
+    const { press } = this, paint = (deep, dim) => { const c = pads[dim ? 2 : +deep] ||= document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }) /* it goes to the graphics card from the ordinary memory */; if (c.width !== geo.width || c.height !== geo.height) { c.width = geo.width; c.height = geo.height; } else g.clearRect(0, 0, geo.width, geo.height); if (dim) return press.shade(g, geo, w, tint), c; return press.paintWords(g, geo, w, { deep, tint, back: back?.who }) ? c : null; };
+    return { under: back && Object.keys(tint.veils).length ? paint(false, true) : null, top: paint(false), back: back && paint(true), rise: () => [back.from, back.to], lean: k => { const { plan } = this; return [-plan.views[k].t * .5 * plan.gain * (back.at - plan.pivot) / (2 * plan.crop.hw * plan.F / plan.w) * geo.pic.w / geo.width, 0]; } };
+  }
+  /** The words at a point of the canvas (0..1), if there are any: the smallest of those that lie there. */
+  wordAt(u, v) { const w = this.edit?.words; if (!w || !this.inked) return null; const l = this.press.spots(w, this.geo).filter(q => !q.b.k && u > q.x && u < q.x + q.w && v > q.y && v < q.y + q.h).sort((a, b) => a.w * a.h - b.w * b.h); return l[0]?.b.id ?? null; }
+  /** The picture as it stands, small and without its words, for the cards of the layouts: { canvas, geo, see, depth } */
+  async small(w) {
+    await this.calm(); const { renderer: r, plan, edit, work } = this, mid = plan?.views.length >> 1, see = plan && r.glance(mid, w); if (!see) return null; const canvas = Object.assign(document.createElement('canvas'), { width: see.width, height: see.height }), g = canvas.getContext('2d'), d = g.createImageData(see.width, see.height), row = see.width * 4;
+    for (let y = 0; y < see.height; y++) d.data.set(see.rgba.subarray((see.height - 1 - y) * row, (see.height - y) * row), y * row); g.putImageData(d, 0, 0); return { canvas, geo: geometry(edit.layout, work.w / work.h, w), see, depth: work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? { plan, near: nearness(work) } : null };
+  }
+  resize() { const b = this.el.getBoundingClientRect(); if (this.work && this.plan) { if (this.held || [b.width, b.height].join() === this.box) this.fit(b); else this.lay(); } else if (!this.work && this.sight) this.proof(null, this.sight.edit); }
+  /** While somebody writes, the keyboard takes half of the screen: the picture is only shown smaller, not painted anew. */
+  hold(on) { this.held = on; this.resize(); }
+  fit(b) { const { shape: s, canvas: { style } } = this, k = s ? Math.min(b.width / s.width, b.height / s.height) : 0; if (!(k > 0)) return; const w = s.width * k + 'px', h = s.height * k + 'px'; if (style.width === w && style.height === h) return; style.width = w; style.height = h; this.onwords?.(); }
 
   /**
    * The finished views at another size, for a file: { width, height, count, motion, view(k) -> { rgba, width, height, flipY }, close() }. The loop on
-   * screen goes on meanwhile. view() throws 'changed' when the picture is not the one any more that this was opened for. bare: the photo only.
+   * screen goes on meanwhile. view() throws 'changed' when the picture is not the one any more that this was opened for. bare: the photo without its border.
    */
   async darkroom(short, { bare = false } = {}) {
     await fonts(); await this.calm(); const { work, plan, renderer, edition, single } = this; if (!plan) throw new Error('no picture'); if (this.drafted) { this.drafted = false; renderer.setRecipe(resolve(this.edit.look, this.edit.adj)); this.player.redraw(); }
-    const { pic } = this.geo, edit = bare ? { ...this.edit, layout: { ...this.edit.layout, border: 'none', date: { on: false } } } : this.edit, shot = work.w / work.h, geo = bare ? geometry({ border: 'none', aspect: 'shot' }, pic.w / pic.h, pic.w < pic.h ? short : short * pic.w / pic.h) : geometry(edit.layout, shot, widthFor(edit.layout, shot, short));
-    const room = renderer.side({ ...geo, overlay: overlayOf(geo, edit) }), same = () => { if (this.edition !== edition || this.renderer !== renderer) throw Object.assign(new Error('changed'), { code: 'changed' }); };
-    return { width: geo.width, height: geo.height, count: plan.views.length, motion: edit.motion, look: edit.look, date: this.edit.layout.date, edition,
+    if (this.edit.words?.list.length && !this.inked) throw this.mute || new Error('no words'); const { pic } = this.geo, edit = bare ? { ...this.edit, layout: { ...this.edit.layout, border: 'none' } } : this.edit /* the date stays: it and the words keep off each other */, shot = work.w / work.h, geo = bare ? geometry({ border: 'none', aspect: 'shot' }, pic.w / pic.h, pic.w < pic.h ? short : short * pic.w / pic.h) : geometry(edit.layout, shot, widthFor(edit.layout, shot, short));
+    const pads = [], overlay = this.around(geo, edit); let ink = this.inked; if (ink && bare && this.edit.layout.border !== 'none') { const r = renderer.side(geo), see = r.glance(plan.views.length >> 1); r.close(); ink = this.judge(edit.words, geo, see); } /* words that lay on the paper lie on the picture now */
+    const room = renderer.side({ ...geo, overlay, words: ink && this.written(edit.words, geo, pads, ink) }); for (const c of pads) if (c) c.width = c.height = 0; const same = () => { if (this.edition !== edition || this.renderer !== renderer) throw Object.assign(new Error('changed'), { code: 'changed' }); };
+    return { width: geo.width, height: geo.height, count: plan.views.length, motion: edit.motion, look: edit.look, edition,
       view: async k => { const f = plan.views[k].frame, sharp = !single && (plan.views.length > 8 || !renderer.hasSource(f)) ? await decode(work.frames[f].blob, work.w, work.h, 2048) : null; try { same(); return room.read(k, sharp); } finally { sharp?.close(); } }, // a smooth swing has too many frames to keep them all in full size
       close: () => { if (this.renderer === renderer) room.close(); } };
   }
@@ -150,7 +191,7 @@ export class Stage {
 }
 const liveRecipe = edit => { const r = resolve(edit.look, edit.adj); return { ...r, dust: 0, lens: 0, leak: 0, chroma: 0 }; };
 /** Border and date as a canvas, or null when there is nothing to draw. */
-export function overlayOf(geo, edit) {
-  if (edit.layout.border === 'none' && !edit.layout.date?.on) return null; const c = canvasOf(geo.width, geo.height); paintOverlay(c.getContext('2d'), geo, { layout: edit.layout, look: edit.look }); return c;
+export function overlayOf(geo, edit, free) {
+  if (edit.layout.border === 'none' && !edit.layout.date?.on) return null; const c = canvasOf(geo.width, geo.height); paintOverlay(c.getContext('2d'), geo, { layout: edit.layout, look: edit.look, free }); return c;
 }
 export { SMOOTH, cropFor };

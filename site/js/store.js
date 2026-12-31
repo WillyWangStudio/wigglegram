@@ -6,7 +6,8 @@ const mem = new Map(), stuck = new Set(); let shut = false; // stuck: the browse
 const local = {
   get(k, d) { if (stuck.has(k)) return mem.get(k); try { const v = localStorage.getItem('hp.' + k); return v == null ? (mem.has(k) ? mem.get(k) : d) : JSON.parse(v); } catch { return mem.has(k) ? mem.get(k) : d; } },
   set(k, v) { if (stale()) leave(); mem.set(k, v); if (shut) return true; try { localStorage.setItem('hp.' + k, JSON.stringify(v)); stuck.delete(k); return true; } catch { stuck.add(k); /* private mode or full: this visit only */ return false; } },
-  hold(k, v) { mem.set(k, v); stuck.add(k); }
+  hold(k, v) { mem.set(k, v); stuck.add(k); },
+  drop(k) { mem.delete(k); stuck.delete(k); try { localStorage.removeItem('hp.' + k); } catch { /* not there */ } }
 };
 // The public page may be open in several tabs. What is deleted in one of them goes from the others too, and is not written back by them. After 全部清掉 a new mark lies in the browser: a tab that knows another one, or none, holds what
 // has been cleared, so it writes nothing more and loads itself anew, also when it was asleep and hears of it late. (In Claude the account tells the pages about each other.)
@@ -19,7 +20,11 @@ let aside = null, wake = null; if (!framed && webkit) addEventListener('pagehide
 const back = e => { if (stale() || (aside || webkit && e?.persisted) && !works.only()) return leave(); if (aside) { aside = null; shut = false; wake(); } };
 if (!framed) { addEventListener('storage', () => { if (stale()) leave(); }); addEventListener('pageshow', back); globalThis.document?.addEventListener('visibilitychange', () => { if (!document.hidden) back(); }); }
 /** Only for this browser, never in the account. */
-export const here = { get: (k, d) => local.get(k, d), set: (k, v) => local.set(k, v) };
+export const here = { get: (k, d) => local.get(k, d), set: (k, v) => local.set(k, v), drop: k => local.drop(k) };
+/** Words out of the store, which another version may have written, or a store that has suffered: only the blocks that can be set; null where there are none. */
+export const sound = w => { const l = Array.isArray(w?.list) ? w.list.filter(b => b && typeof b === 'object' && (b.k || (typeof b.t === 'string' && typeof b.f === 'string'))) : []; return l.length ? { ...w, list: l } : null; };
+/** The words that somebody has written last, for the next picture: those of the newest work in this browser that has some. No copy is kept of them, so they go with that work, in every tab, and there are none under 不留底. (localStorage can be read in Chrome's folder long after it was cleared: tests/gone.mjs, part disk.) */
+export const said = () => trace.none() ? Promise.resolve(null) : store(db => new Promise((yes, no) => { let n = 0; const q = db.transaction('works').objectStore('works').openCursor(null, 'prev'); q.onerror = () => no(q.error); q.onsuccess = () => { const c = q.result, w = c && !dead.has(c.key) && sound(fresh(c.value).edit?.words), own = w && w.list.some(b => b.own && b.t?.trim()); if (!c || own || ++n > 60) yes(own ? structuredClone(w) : null); else c.continue(); }; })).catch(() => null);
 let cloud = null; const wait = {}, nap = (ms, wake) => new Promise(r => { const t = setTimeout(end, ms); function end() { clearTimeout(t); removeEventListener('online', end); r(); } addEventListener('online', end); wake?.(end); }); // the net is back: at once
 /** Some answers come late: after 15 s it is asked once more, and whichever comes first counts. */
 const patient = async (f, times = 5) => { const open = []; for (let k = 1; ; k++) try { open.push(f()); return await limit(Promise.any(open), 15000); } catch (e) { if (k >= times) throw e.errors?.at(-1) || e; await nap(600 * 2 ** k); } };
@@ -133,6 +138,7 @@ async function store(f, last = false) { for (let i = 0; i < 2; i++) { if (!last)
 const raw = async b => { const buf = await b.arrayBuffer(); return { buf, type: b.type, ...(!webkit && buf.byteLength < 65536 && { pad: crypto.getRandomValues(new Uint8Array(65536)) }) }; };
 const bytes = async f => ({ ...await raw(f.blob), w: f.w, h: f.h, t: f.t }), frameOf = p => ({ blob: new Blob([p.buf], { type: p.type }), w: p.w, h: p.h, t: p.t }), name = i => 'f' + String(i).padStart(3, '0');
 const rowOf = ({ id, created, at, kind, w, h, edit, frames }) => ({ id, created, at: at || created, kind, w, h, n: frames.length, edit, thumb: null }); // at: when its edit was changed last
+/** A row that bears words but no small picture yet is a small one, see raw: noise beside it, until it has its picture. */ const large = ({ pad, ...r }) => webkit || r.thumb?.buf || !r.edit?.words ? r : { ...r, pad: pad || crypto.getRandomValues(new Uint8Array(65536)) };
 const wants = () => settings.get('cloud', null); // null: not asked yet
 /** A clip is on screen before all of its frames are printed. sofar: with those that are. printed: wait for the others, and leave out what could not be read any more. */
 const printed = async w => { await w.rest; return sofar(w); };
@@ -183,7 +189,7 @@ export const works = {
   async save(work, fleeting = trace.none()) {
     const { id } = work; volatile.set(id, work); if (fleeting) trace.hold(id); tell(true); if (fleeting) return true; // until it is written: a clip takes a moment to print
     try {
-      let once = false; /* it has been written down for sure */ const write = async w => { const parts = await Promise.all(w.frames.map(bytes)); return dead.has(id) || await store(async db => { if (trace.none() || stale()) return trace.hold(id); const t = db.transaction(['works', 'parts'], 'readwrite'), s = t.objectStore('parts'), is = once && !framed && await ask(t.objectStore('works').get(id)); if (once && !framed && !is) { /* deleted in another tab, and this one has not heard of it. (Inside Claude a missing row says nothing: there Safari empties what a page keeps while it is open.) */ lose([id]); return true; } t.objectStore('works').put({ ...rowOf(work), ...(is && newer(is, work) && { edit: is.edit, at: is.at, thumb: is.thumb, still: is.still }) /* another tab has changed its film meanwhile */, n: w.frames.length }); parts.forEach((p, i) => s.put(p, [id, name(i)])); s.put({ analysis: w.analysis, extra: w.extra || null }, [id, 'a']); await done(t); once = true; laid.add(id); return true; }); };
+      let once = false; /* it has been written down for sure */ const write = async w => { const parts = await Promise.all(w.frames.map(bytes)); return dead.has(id) || await store(async db => { if (trace.none() || stale()) return trace.hold(id); const t = db.transaction(['works', 'parts'], 'readwrite'), s = t.objectStore('parts'), is = once && !framed && await ask(t.objectStore('works').get(id)); if (once && !framed && !is) { /* deleted in another tab, and this one has not heard of it. (Inside Claude a missing row says nothing: there Safari empties what a page keeps while it is open.) */ lose([id]); return true; } t.objectStore('works').put(large({ ...rowOf(work), ...(is && newer(is, work) && { edit: is.edit, at: is.at, thumb: is.thumb, still: is.still }) /* another tab has changed its film meanwhile */, n: w.frames.length })); parts.forEach((p, i) => s.put(p, [id, name(i)])); s.put({ analysis: w.analysis, extra: w.extra || null }, [id, 'a']); await done(t); once = true; laid.add(id); return true; }); };
       if (work.frames.some(f => !f.blob)) await write(await sofar(work)).catch(() => {}); const ok = await write(await printed(work)); // the page may end before the last frame is printed: then these few are there
       if (trace.holds(id)) return true; if (ok) { volatile.delete(id); keepStorage(); await put(id, { ...newest.get(id) /* changed on the way */, owed: works.keeps() && !cloudWorks.has(id), ...(cloudWorks.has(id) && { up: true }) }); return true; }
     } catch { /* full or refused */ } return false;
@@ -242,7 +248,7 @@ const want = (since = 0) => store(async db => { const t = db.transaction('works'
 /** The person has said no: what still waited does not go there with the next yes, which may be said on another phone. */
 const unwant = () => { full.clear(); return store(async db => { const t = db.transaction('works', 'readwrite'), s = t.objectStore('works'); for (const r of await ask(s.getAll())) if (r.owed) s.put({ ...r, owed: false }); await done(t); }).catch(() => {}).then(() => { if (canKeepWorks() && cloudWorks.untidy()) works.settle(); }); };
 /** Into the row of a work, if it has one. */
-async function put(id, patch) { const p = { ...patch }; if (p.thumb instanceof Blob) p.thumb = await raw(p.thumb); await store(async db => { const t = db.transaction('works', 'readwrite'), s = t.objectStore('works'), row = await ask(s.get(id)); if (row) s.put({ ...row, ...p }); await done(t); }).catch(() => {}); }
+async function put(id, patch) { const p = { ...patch }; if (p.thumb instanceof Blob) p.thumb = await raw(p.thumb); await store(async db => { const t = db.transaction('works', 'readwrite'), s = t.objectStore('works'), row = await ask(s.get(id)); if (row) s.put(large({ ...row, ...p })); await done(t); }).catch(() => {}); }
 const newer = (a, b) => (a.at || 0) > (b.at || b.created || 0), picOf = r => r.thumb?.buf ? new Blob([r.thumb.buf], { type: r.thumb.type }) : null;
 /** newest: id -> what was changed in this visit. It counts at once: the account gets it a little later, and shows the old state until then. */
 const newest = new Map(), dated = new WeakSet() /* small pictures that show an older state of their work */, fresh = w => { const p = w && newest.get(w.id); return !p || (p.at && newer(w, p)) ? w : { ...w, ...p, ...(p.edit && { edit: structuredClone(p.edit) }) }; };
