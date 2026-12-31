@@ -11,8 +11,8 @@ const FILES = {
   'icons/512.png': 'f5d57c7d4a6747119752ef5cb193e619e671e81c53441435a866be765ddaaac9',
   'icons/icon.svg': 'c44d03eeca4dd2cf3deadce903067b10d709e75f4b7becaeda4bd59d9bf170f9',
   'icons/mask.png': 'b352b1e3eefb510a1f27a8ad9f843a64ba0e3fb87c7e1dffe27f64cd6759bff3',
-  'index.html': 'f26de4ce25838a5f90d3e5c2394e502557073f61092a2488283bd51d422cb4b8',
-  'js/app.js': '99a73a90a91d2f88c2e9eb5f1e944627bc6645fef93d979ff1ac6941ab673e43',
+  'index.html': 'ec2414b0330069ebf9b293873cf7801fceaabaeb9a3cefa18fcaa71bd6fbce23',
+  'js/app.js': '194c70f31bb784c8c4f3b28b796e47633edce160c9c026b5258dcdb7fb5aef2d',
   'js/cloud.js': '5cb8cad484cf41ef2fcd9835e939fe1464bede7e7fa283c9f80dace6d77e2612',
   'js/depth/dav2s-relaxed.wasm': 'a5e18910cfae145008073fa5721493c81b7e0ea8d5c3bc08c6fdcb13f7625b8b',
   'js/depth/dav2s.wasm': '35761635f94fdbe32c958da8e5670ed27aab5a196c4b7e2ae38cbc197f392498',
@@ -81,9 +81,9 @@ const FILES = {
   'sample/table.json': '88acffc72d0f0ddb0807f54896c5b83bc1677f2d8685d9e154901d6aef5105b4',
 };
 const HEAD = {"Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-bWdBSg1PmZy3TYT4cgGIomZbkzVXuWQG3qew2hWxnmk=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'", "Connection-Allowlist": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\")", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin"};
-const RULES = 'a98ba322157f', V = '4893d13b6662'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
+const RULES = 'a98ba322157f', V = '65513cf48d3d'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
 const NET = ['js/depth/dav2s-weights.wasm', 'licenses.txt']; // too big to fetch before somebody needs it (js/depth/numbers.js keeps it), and seldom read
-const AT = 'v/4893d13b6662/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
+const AT = 'v/65513cf48d3d/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
 const BOX = 'page', ROOT = self.registration.scope, LIST = Object.fromEntries(Object.entries(FILES).map(([n, h]) => [n, `${ROOT}${n}?${h}-${RULES}`])), listAt = v => `${ROOT}v/${v}`; // LIST: under which address each file lies in the box
 const digest = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b)), hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 
@@ -97,8 +97,13 @@ async function bring(name, must = false) {
 }
 /** The browser may have thrown one away, or not get at its own store: then from the net. */
 const give = async name => { let r = null; try { r = await (await caches.open(BOX)).match(LIST[name]); } catch { /* no store */ } return r || bring(name); };
-/** A file for a page of another version that is still open. */
-async function other(v, name) { const box = await caches.open(BOX), list = await (await box.match(listAt(v)))?.json(); return list?.[name] && await box.match(list[name]) || new Response('', { status: 404 }); }
+/** A file for a page of another version that is still open. What the phone does not have lies in that version's own folder, where the host gives each one its own (AT): so it is with a page of a first visit that is older than this file. Only by the
+ *  names that this version knows as well, so that nothing can be written into the address. */
+async function other(v, name) {
+  try { const box = await caches.open(BOX), list = await (await box.match(listAt(v)))?.json(), r = list?.[name] && await box.match(list[name]); if (r) return r; } catch { /* no store */ }
+  const r = AT && Object.hasOwn(FILES, name) && /^[0-9a-f]{12}$/.test(v) && await fetch(`${ROOT}v/${v}/${name}`, { credentials: 'omit' }), type = r && r.ok && r.headers.get('content-type'); if (!type) return new Response('', { status: 404 });
+  const headers = new Headers(HEAD); headers.set('content-type', type); return new Response(await r.arrayBuffer(), { headers });
+}
 /** The page itself. Its rules allow the script that stands in it by its hash, so with other addresses in there it needs another hash. Is its style gone, and the net has another one? Then the whole version has to go, see leave(). */
 async function front() {
   const [r] = await Promise.all([give('index.html'), give('css/app.css').catch(e => { if (e.other) throw e; })]), page = await r.text(), headers = new Headers(r.headers), mark = async s => 'sha256-' + btoa(String.fromCharCode(...await digest(new TextEncoder().encode(s))));

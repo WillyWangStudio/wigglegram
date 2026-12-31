@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-bWdBSg1PmZy3TYT4cgGIomZbkzVXuWQG3qew2hWxnmk=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>晃片底片相機</title>
+<meta name="description" content="拍一張，晃起來。底片風格、細調、輸出影片或 GIF。照片只在你的手機裡處理，不會上傳。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dcd8d0" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#363432" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="晃片">
+<meta name="rules" content="a98ba322157f">
+<meta name="version" content="65513cf48d3d">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://willywangstudio.github.io/wigglegram/">
+<meta property="og:image" content="https://willywangstudio.github.io/wigglegram/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:title" content="晃片底片相機">
+<meta property="og:description" content="拍一張，晃起來。照片只在你的手機裡處理，不會上傳。">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="manifest" href="app.webmanifest">
+<script>
+/* One of the files of the start did not come. A browser remembers that for as long as the page is open, so it has to be loaded again: some times by itself, then with the button.
+   No handler and no style stands in the markup: the public address forbids both (vercel.json). This script and the one below are known there by their hash, tests/public.py writes it. */
+var app = function () { return document.getElementById('app'); }, here = function () { return app() && app().firstElementChild && !app().querySelector('.late'); };
+/* Files of two versions do not fit together, and at some hosts each may be some minutes old. Safari asks for all of them again when the page is loaded anew, Chrome takes them out of its cache once more: so they are asked for first. */
+function anew() {
+  var go = function () { if (!here()) location.reload(); /* else it has come after all */ }; setTimeout(go, 9000);
+  Promise.all(performance.getEntriesByType('resource').map(function (e) { return e.name.indexOf(location.origin + '/') ? 0 : fetch(e.name, { cache: 'no-cache' }).then(function (r) { return r.arrayBuffer(); }).catch(function () {}); })).then(go);
+}
+function broken() {
+  var n = 9, sw = self === top && navigator.serviceWorker, p, b; if (!app()) return setTimeout(broken, 100); if (here()) return;
+  p = document.createElement('p'); p.className = 'late'; p.style.cssText = 'margin:auto;padding:30px;font:17px/1.7 system-ui;text-align:center';
+  b = document.createElement('button'); b.type = 'button'; b.textContent = '重新載入'; b.style.cssText = 'margin-top:14px;padding:11px 22px;border:0;border-radius:22px;font:600 16px system-ui;background:var(--fire,#c8371b);color:#fff'; b.onclick = anew;
+  p.append('頁面沒有載入完整，可能是網路斷了一下。', document.createElement('br'), b); app().replaceChildren(p);
+  try { n = +sessionStorage.late || 0; sessionStorage.late = n + 1; } catch (e) { /* no storage here: only the button */ } if (n < 5) setTimeout(function () { if (!here()) anew(); }, 1000 * Math.pow(2, n));
+  /* Not the net then, but what this phone has kept of the page (sw.js): the next try asks the net for all of it. WebKit loses count when a worker has gone by itself, and does not name the one after it: that one is found by its address. */
+  if (n && sw) sw.getRegistrations().then(function (l) { return l.length || !sw.controller ? l : sw.register('sw.js', { updateViaCache: 'none' }).then(function (r) { return [r]; }); }).then(function (l) { l.forEach(function (r) { r.unregister(); }); if (l.length && self.caches) caches.delete('page'); }).catch(function () {});
+}
+addEventListener('error', function (e) {
+  var t = e.target, n; if (t.tagName === 'SCRIPT' || e.error instanceof SyntaxError /* it has come, and asks another one for a name that is not in there */) broken(); else if (t.tagName === 'LINK' && t.rel === 'stylesheet') { n = t.n = (t.n || 0) + 1; setTimeout(function () { t.href = t.href.split('?')[0] + '?' + n; }, 500 * Math.min(n, 8)); }
+}, true);
+/* Nor does the net always say so: nothing has come for a while. */
+var got = 0, still = 0, watch = setInterval(function () { var n = performance.getEntriesByType('resource').length; if (here()) return clearInterval(watch); still = n === got ? still + 1 : 0; got = n; if (still === 20) broken(); }, 1000);
+</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="app"></main>
+<noscript>這個相機需要 JavaScript。</noscript>
+<!-- modules of the start, written by tests/preload.py -->
+<script type="module">
+import './js/main.js';
+import './js/ui/dom.js';
+import './js/ui/icons.js';
+import './js/app.js';
+import './js/engine/client.js';
+import './js/engine/plan.js';
+import './js/engine/image.js';
+import './js/store.js';
+import './js/cloud.js';
+import './js/env.js';
+import './js/film/looks.js';
+import './js/film/colour.js';
+import './js/film/frame.js';
+import './js/film/renderer.js';
+import './js/film/grain.js';
+import './js/ui/stage.js';
+import './js/player.js';
+import './js/motion.js';
+import './js/develop.js';
+import './js/depth/single.js';
+import './js/depth/wiggle3d.js';
+import './js/depth/numbers.js';
+import './js/ui/shoot.js';
+import './js/ui/films.js';
+import './js/ui/shelf.js';
+import './js/ui/canister.js';
+import './js/ui/keep.js';
+import './js/ui/sheet.js';
+import './js/ui/busy.js';
+import './js/ui/help.js';
+import './js/pace.js';
+import './js/home.js';
+import './js/ui/privacy.js';
+import './js/media/pick.js';
+import './js/media/bare.js';
+import './js/part.js';
+import './js/ui/edit.js';
+import './js/ui/dial.js';
+import './js/ui/export.js';
+import './js/media/save.js';
+import './js/ui/roll.js';
+import './js/diag.js';
+import './js/offline.js';
+</script>
+<!-- end of modules -->
+</body>
+</html>
