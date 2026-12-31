@@ -127,7 +127,7 @@ export function editScreen({ back, again }) {
       if (fresh) setTimeout(() => stage.calm().then(() => { if (work !== w) return; loose(); if (plan?.views.length > 1 && plan.views.length < shots) toast(leftOut(shots), 6000); }).catch(() => { /* said elsewhere */ }), first ? 2700 : 700);
     }
   };
-  el.leave = async () => { if (!work) return; pen?.leave(); save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if (!work.thumb && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none */ else await picture.now(); stage.onplan = null; app.work = null; };
+  el.leave = async () => { if (!work) return; pen?.leave(); save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if (!work.thumb && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none */ else { if (stage.pending) await Promise.race([stage.calm(), new Promise(r => setTimeout(r, 1200))]); /* letters on their way: the small picture is to have them, too */ await picture.now(); } stage.onplan = null; app.work = null; };
   /** A question about the work on the table: it goes when another one comes. False when something else is being said. */
   el.ask = q => { if (cover.childElementCount) return false; cover.append(q); return true; };
   /** The page goes out of sight: what was changed in the last moment is written now. */
