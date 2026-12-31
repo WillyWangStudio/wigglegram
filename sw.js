@@ -11,7 +11,7 @@ const FILES = {
   'icons/512.png': 'f5d57c7d4a6747119752ef5cb193e619e671e81c53441435a866be765ddaaac9',
   'icons/icon.svg': 'c44d03eeca4dd2cf3deadce903067b10d709e75f4b7becaeda4bd59d9bf170f9',
   'icons/mask.png': 'b352b1e3eefb510a1f27a8ad9f843a64ba0e3fb87c7e1dffe27f64cd6759bff3',
-  'index.html': '09d85c08bc5a2be4689db8b4ddd3ac23d300005499527e32900912c53f24a576',
+  'index.html': 'ea6c6a96634443afabff0573ce7504abb712607b122db359028c2c34f0d86530',
   'js/app.js': '1ac1325872a7a526ce57b26f12d5abe681d2624d8f284918bc3f3db6360d567e',
   'js/cloud.js': '5cb8cad484cf41ef2fcd9835e939fe1464bede7e7fa283c9f80dace6d77e2612',
   'js/depth/dav2s-relaxed.wasm': 'a5e18910cfae145008073fa5721493c81b7e0ea8d5c3bc08c6fdcb13f7625b8b',
@@ -81,7 +81,7 @@ const FILES = {
   'js/ui/shelf.js': 'c2218f22c4e26ad78521fb12df0a966ea503fc29c906cfeed3b9cd841ffa866a',
   'js/ui/shoot.js': '689ab8cc28df0b6771c8863fdfb8c4a99ae9e39ece9ec0e14f2c7118b6ca1007',
   'js/ui/stage.js': '5a015d58f37ae550ec051a4d7a28c7210d807522c29b8e56bcd67b861c0ba52d',
-  'js/ui/words.js': '7f8a85ad995a337597981ef038e945a7a0c82849a54086896ff9bbebf61b257e',
+  'js/ui/words.js': '495dabc6a6bc770945901878a8216d8708ee469a69866560672e0c61244a98e3',
   'sample/table.json': '88acffc72d0f0ddb0807f54896c5b83bc1677f2d8685d9e154901d6aef5105b4',
   'type/black.woff2': 'afdc3020721df07df5e59e66e9b909ad4d0bb6f5ed2b59af91177b0fbb0b0894',
   'type/didone.woff2': 'adf86d1129d041faab4803a2f0546a626a609e8b53adaebb0e112ee0503cc90e',
@@ -100,9 +100,9 @@ const FILES = {
   'type/serif.woff2': 'caf5c4602ff75a00fe715f1e4bf1b8e18c5b667e272fd93f5a7315a0cd9ed463',
 };
 const HEAD = {"Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-XTzUKd8RwykJunrKNlKhSVPsiQfVjXBjMRkBCP8nx8A=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'", "Connection-Allowlist": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\")", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin"};
-const RULES = 'f0b9d17795d9', V = 'a109ff271df2'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
+const RULES = 'f0b9d17795d9', V = 'b92996aafe37'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
 const NET = ['js/depth/dav2s-weights.wasm', 'licenses.txt', 'type/ming-m-1-95a50048.woff2', 'type/ming-h-1-4374cb75.woff2', 'type/goth-m-1-188e8652.woff2', 'type/goth-b-1-ed2f0e7f.woff2', 'type/goth-h-1-48e5ae36.woff2', 'type/round-1-d9a4703e.woff2', 'type/hand-1-84a2d216.woff2']; // too big to fetch before somebody needs it (js/depth/numbers.js keeps it), and seldom read
-const AT = 'v/a109ff271df2/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
+const AT = 'v/b92996aafe37/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
 const BOX = 'page', ROOT = self.registration.scope, LIST = Object.fromEntries(Object.entries(FILES).map(([n, h]) => [n, `${ROOT}${n}?${h}-${RULES}`])), listAt = v => `${ROOT}v/${v}`; // LIST: under which address each file lies in the box
 const digest = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b)), hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 
