@@ -13,6 +13,8 @@ export async function webkit({ width = 393, height = 760, args = [], script = 50
     later: (code, ...a) => call('POST', B + '/execute/async', { script: `const cb = arguments[arguments.length - 1]; (async (...a) => { ${code} })(...arguments).then(cb, e => cb('ERR ' + (e && e.name) + ' ' + (e && e.message) + ' ' + String(e && e.stack || '').slice(0, 300)));`, args: a }),
     /** A real finger and real keys, not the page's own click(): only those open the keyboard of an iPhone. */
     tap: (x, y) => call('POST', B + '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: apple === 'iphone' ? 'touch' : 'mouse' }, actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 80 }, { type: 'pointerUp', button: 0 }] }] }),
+    /** The other way of the driver: it looks for the thing by itself. */
+    hit: async sel => { const e = await call('POST', B + '/element', { using: 'css selector', value: sel }), id = Object.values(e || {})[0]; return e?.error ? e : call('POST', `${B}/element/${id}/click`, {}); },
     keys: async t => { const e = await call('GET', B + '/element/active'); return call('POST', `${B}/element/${Object.values(e || {})[0]}/value`, { text: t }); },
     shot: async f => fs.writeFileSync(f, Buffer.from(await call('GET', B + '/screenshot'), 'base64')), until: async (code, ms, step = 300) => { for (const end = Date.now() + ms; Date.now() < end;) { const v = await w.js(code); if (v && !v.error) return v; await wait(step); } return null; },
     /** Errors of the page, and files for every file input that the page opens. urls: addresses below the test server. */

@@ -16,7 +16,7 @@ for f in ('ARCHITECTURE.md', 'vercel.json'): shutil.copy(os.path.join(root, f), 
 for d in ('site', 'tests', 'widget'): shutil.copytree(os.path.join(here, d), os.path.join(out, d), dirs_exist_ok=True)
 line = lambda name, more='': rf'<meta {name}="{more}[^"]*"[^>]*>\n'
 change('site/index.html', (line('http-equiv', 'Content-Security-Policy'), ''),  # claude.ai has its own rules, and puts scripts of its own into the page
-    (r'(?<=</title>\n)', '<meta name="claude:search" content="用 iPhone 拍照，做成會左右晃動的立體 wigglegram。拍前或拍後都能換底片風格，顆粒、漏光、色調、晃動速度都能細調，調好可以存成自己的底片。完成後輸出 MP4 影片、GIF 或底片條，存進手機相簿。">\n'),
+    (r'(?<=</title>\n)', '<meta name="claude:search" content="用 iPhone 拍照，做成會左右晃動的立體 wigglegram。拍前或拍後都能換底片風格，顆粒、漏光、色調、晃動速度都能細調，調好可以存成自己的底片。照片上可以放中文或英文字，有雜誌封面、直書、週刊、書腰、字幕、手寫等版型，字體、顏色、大小、位置都能改。完成後輸出 MP4 影片、GIF 或底片條，存進手機相簿。">\n'),
     *((line('name', n), '') for n in ('robots', 'referrer')), *((rf'<meta property="{p}" [^>]*>\n', '') for p in ('og:url', 'og:image', 'og:image:width', 'og:image:height')))
 change('site/js/home.js', (r"HOME = ''", f"HOME = '{ids['home']}'")); change('site/js/depth/numbers.js', (r'const PARTS = \[\]', 'const PARTS = [' + ', '.join(f"'{i}'" for i in ids['parts']) + ']'))
 change('site/404.html', (r'href="/[^"]*css/app\.css"', 'href="/css/app.css"'), (r'href="/[\w-]+/">', 'href="/">')); change('vercel.json', (r'intent://[^#]+/#Intent', 'intent://*.vercel.app/#Intent'))
