@@ -227,9 +227,9 @@ export function behind(words, geo, plan, near) {
   let gap = split(); if (!gap && sets.some(q => q.b.deep > 1) && !(sets = sets.filter(q => q.b.deep > 1), gap = split())) return null; if (!gap) return null; // there is one depth for all of them: if need be, for those that somebody has put there
   const W = 160, k = W / geo.width, H = Math.round(geo.height * k), g = sheet(W, H).getContext('2d', { willReadFrequently: true }); g.scale(k, k); paintWords(g, geo, words, { deep: true, back: sets.map(q => q.i) }); const a = g.getImageData(0, 0, W, H).data, mid = (gap.from + gap.to) / 2;
   const hid = (x0, x1, y0, y1) => { let all = 0, gone = 0; for (let j = Math.max(0, Math.floor(y0 * k)); j < Math.min(H, y1 * k); j++) for (let i = Math.max(0, Math.floor(x0 * k)); i < Math.min(W, x1 * k); i++) { const v = a[(j * W + i) * 4 + 3]; if (!v) continue; all += v; if (near.d[clamp(Y((j + .5) / k) * near.dh | 0, 0, near.dh - 1) * near.dw + clamp(X((i + .5) / k) * near.dw | 0, 0, near.dw - 1)] > mid) gone += v; } return all ? gone / all : 0; };
-  const who = sets.filter(q => { // the first letter has to be there, or it is another word; of the others some may be hidden (fewer where somebody has written it), but no Chinese character
+  const who = sets.filter(q => { // the first letter has to be there (half a W is a V); of the others some may be hidden (fewer where somebody has written it), but no Chinese character
     const all = hid(q.x, q.x + q.box[0], q.y, q.y + q.box[1]); if (q.b.deep > 1) return all > .004 && all < .94; if (all > .52) return false; if (q.b.r) return true;
-    const l = signsOf(q).map(b => hid(...b)); return l.length < 2 || (l[0] <= (q.cjk ? .3 : .4) && (q.cjk ? !l.some(v => v > .66) : l.filter(v => v > .7).length <= (q.b.own ? .34 : .5) * l.length)); }).map(q => q.i); return who.length ? { ...gap, who } : null;
+    const l = signsOf(q).map(b => hid(...b)); return l.length < 2 || (l[0] <= .2 && (q.cjk ? !l.some(v => v > .66) : l.filter(v => v > .7).length <= (q.b.own ? .34 : .5) * l.length)); }).map(q => q.i); return who.length ? { ...gap, who } : null;
 }
 /** A whole print on a small canvas c: the picture and the words on it, those behind the subject really behind it. see: as for inks(), depth: { plan, near } or null */
 export function card(c, picture, geo, words, see, depth) {
