@@ -37,6 +37,8 @@ node tests/address.mjs https://willywangstudio.github.io/wigglegram/   # 上線�
 
 GitHub Pages 的規定：個人用，不做生意；每個月約 100 GB 流量。第一次用「單張」要下載約 25 MB，大約夠 4,000 個新訪客。
 
-其他測試在 `tests/`，照片保護的在 `privacy.mjs` 和 `offline.mjs`。前面加 `PAGES=/wigglegram` 就照 GitHub Pages 的樣子測。怎麼運作寫在 `ARCHITECTURE.md`。
+`bash tests/all.sh` 跑全部的測試（要很久；後面加名字就只跑那幾個），照片保護的是名字以 `private`、`offline`、`gone` 開頭的那些。前面加 `PAGES=/wigglegram` 就照 GitHub Pages 的樣子測。怎麼運作寫在 `ARCHITECTURE.md`，查過的資料在 `research/notes/`。
+
+`claude/` 是放在 Claude 裡自己用的版本和 iPhone widget，從這裡的檔案產生。私人的連結不在這個公開的地方。
 
 用到的別人的作品和授權：`site/licenses.txt`。

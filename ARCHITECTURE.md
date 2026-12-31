@@ -43,7 +43,11 @@ site/js/ui/                  screens and controls; stage.js is the one canvas + 
 site/sample/                 the example of the first day, made by research/make-sample.mjs
 tests/                       node and browser tests; webkit*.mjs drive WebKitGTK, the engine closest to Safari; frame.mjs drives the page inside
                              the real claude.ai viewer (emulator). `python3 -I tests/preload.py` rewrites the list of the start's modules in index.html,
-                             `node tests/names.mjs` finds names that do not exist and code that has slipped into a comment
+                             `node tests/names.mjs` finds names that do not exist and code that has slipped into a comment. `bash tests/all.sh [names]` runs
+                             them all, on pictures that tests/pictures.sh makes out of the example
+claude/                      what only the version inside claude.ai has: the full cloud.js, the chapter on the account, the widget, and the tests of the account
+                             (behind, cloud, frame, lives, links, pace, safe, setup, slow, stories, two). claude/build.py makes that version out of this one, and they run in there
+bench/, research/            how fast it is; the sources of the WebAssembly, how the example was made, and research/notes: what was found out about iOS, films, video files and depth
 ```
 
 ## Data

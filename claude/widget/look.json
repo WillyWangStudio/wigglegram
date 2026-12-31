@@ -1,0 +1,56 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "one tap opens the camera page with a film loaded; which film suits the light now (name, speed, what it is good for); every other film one tap away; the finished pictures (底片匣)",
+  "asked": "",
+  "theme": true,
+  "build": "word",
+  "things": ["film box face", "35 mm canister", "film leader with sprocket holes", "four-lens camera front", "red shutter button", "contact sheet"],
+  "ideas": [
+    {
+      "name": "Film box face",
+      "body": "the whole widget is the flat face of a film box in that film's own colors, with its one stripe, disc or sun",
+      "holds": "colors and shape say which film, the big number is its speed, the name stands over it, the red key takes the picture",
+      "detail": "no edges, no shine, no brand, no picture of a camera",
+      "own": true,
+      "ground": "#F0A81C, #3B1D0C, #FBE3B0, #D93A16, dark twin #6E4708",
+      "type": "default",
+      "rows": "the other films are keys in their own box colors with the name on them",
+      "fit": 5
+    },
+    {
+      "name": "Canister and leader",
+      "body": "one flat 35 mm canister lying on a dark table with its film pulled out to the right",
+      "holds": "wrapper color and number are the film, the length of the leader is the time left in this light",
+      "detail": "no metal shine, no shadow",
+      "own": true,
+      "ground": "#1D2A2B, #F4EFE6, #E0A21A, #D93A16, dark twin #11191A",
+      "type": "default",
+      "rows": "small canisters in a row, each with its number",
+      "fit": 4
+    },
+    {
+      "name": "Four lens front",
+      "body": "a flat camera front, four round lenses side by side and one red shutter",
+      "holds": "each lens glass has the color of one film and opens with it",
+      "detail": "no body details, no logo",
+      "own": true,
+      "ground": "#2B2D30, #F1F1EE, #D93A16, dark twin #17181A",
+      "type": "rounded",
+      "rows": "lenses in rows of four with the film name under each",
+      "fit": 3
+    },
+    {
+      "name": "Quiet card",
+      "body": "a white card with ink and gray text and one red round key",
+      "holds": "film name large, its use in gray, the key takes the picture",
+      "detail": "no object, no pattern",
+      "own": false,
+      "ground": "#FFFFFF, #1C1C1E, #6E6E73, #D93A16, dark twin #1C1C1E",
+      "type": "default",
+      "rows": "a dot in the film's color, name, one word of use",
+      "fit": 3,
+      "calm": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+// Every link of the widget opens what its key says. node tests/links.mjs <out>
+import { serve, phone } from './lib.mjs'; import { mockClaude } from './mock.mjs'; import fs from 'node:fs';
+const [,, out] = process.argv; fs.mkdirSync(out, { recursive: true }); const s = await serve(); let bad = 0; const check = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', name, ok ? '' : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
+const src = fs.readFileSync(new URL('../widget/widget.js', import.meta.url), 'utf8'), ids = [...src.matchAll(/^  \["(\w+)", "([^"]+)", "[^"]+", "/gm)].map(m => ['film-' + m[1], m[2]]).concat([...src.matchAll(/\["(set-\w+)", "([^"]+)"/g)].map(m => [m[1], m[2]])), ways = [...src.matchAll(/\["mode-(\w+)", "([^"]+)"/g)].map(m => [m[1], m[2]]);
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', page1 = async (hash, more = {}, mock) => { const p = await phone(more); if (mock) await mockClaude(p.context, mock); await p.page.goto(s.url + '/site/index.html' + hash); await p.page.waitForSelector('.shutter', { timeout: 20000 }); await p.page.waitForFunction(() => document.querySelector('.finder canvas')?.getAttribute('style') || document.querySelector('.finder .note'), null, { timeout: 20000 }); await p.page.waitForTimeout(500); return p; };
+const film = p => p.evaluate(() => document.querySelector('.film[aria-selected=true] > span')?.innerText.trim()), mode = p => p.evaluate(() => document.querySelector('.modes [aria-checked=true]')?.innerText.trim()), hash = p => p.evaluate(() => location.hash), go = async (p, h) => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(450); };
+{ const { browser, page, errors } = await page1('#film-lamp');
+  check('start with a film', await film(page), '夜燈'); check('the address is free again', await hash(page), '');
+  check('16 films and 8 sets in the widget', [ids.filter(i => /^film/.test(i[0])).length, ids.filter(i => /^set/.test(i[0])).length], [16, 8]);
+  for (const [id, name] of ids) { await go(page, id); const got = await film(page); check(id, (got || '').startsWith(name), true); if (!(got || '').startsWith(name)) console.log('     shows', got); }
+  await page.click('.film:first-child').catch(() => {}); await go(page, 'film-lamp'); check('the same key twice', await film(page), '夜燈');
+  for (const [m, name] of ways) { await go(page, 'mode-' + m); check('mode-' + m, await mode(page), name); }
+  await go(page, 'no_universal_links'); check('live finder', await mode(page), '掃拍'); check('no note where the camera works', await page.$('.finder .note') !== null, false);
+  await go(page, 'nothing-here'); await go(page, 'film-unknown'); await go(page, '%E0%A4%A'); check('unknown names do nothing', [await film(page), await mode(page)], ['夜燈', '掃拍']);
+  await go(page, 'roll'); check('roll', await page.evaluate(() => document.querySelector('dialog[open] h2')?.innerText), '底片匣'); await page.click('dialog .tool'); await page.waitForTimeout(400);
+  await page.click('.chip'); await page.waitForSelector('.screen.edit'); await page.waitForTimeout(700); await go(page, 'film-vivid'); check('out of the editor with a film', [await page.evaluate(() => document.querySelector('.screen').classList.contains('shoot')), await film(page)], [true, '濃彩']);
+  check('no errors', errors, []); await browser.close(); }
+{ const { browser, page, errors } = await page1('#no_universal_links', { userAgent: IPHONE }, { live: false });
+  check('in the app: a note', await page.evaluate(() => document.querySelector('.finder .note h3')?.innerText), '即時取景要用 Safari'); check('in the app: the link', await page.evaluate(() => document.querySelector('.finder .note a')?.href), '@HOME@#no_universal_links'); await page.screenshot({ path: out + '/app-note.png' });
+  await page.click('.finder .note button'); check('note leaves', await page.$('.finder .note') !== null, false); check('in the app: no sweep', await page.evaluate(() => [...document.querySelectorAll('.modes button')].map(b => b.innerText)), ['單張', '多張', '影片']); check('no errors', errors, []); await browser.close(); }
+s.close(); console.log(bad ? bad + ' BAD' : 'all good'); process.exit(bad ? 1 : 0);

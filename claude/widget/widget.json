@@ -1,0 +1,26 @@
+{
+ "skill": "e73a1e9e.e2ad32b5",
+ "harness": "1.1",
+ "name": "晃片快拍",
+ "prompt": "A Home Screen widget that opens my wigglegram camera page (晃片) with one tap, with a film look already loaded: it suggests the film that suits the hour, and shows the other films and the ready-made sets as keys that open the camera with that film.",
+ "look": {
+  "level": 3,
+  "style": "Film box face",
+  "idea": "Which film suits the light right now",
+  "hero": "The canister of the film, its name and what it is good for",
+  "archetype": "picture",
+  "palette": "the color of the film as a flat field, white or near black beside it, a red shutter dot",
+  "type": "default, film name bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 240
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mock</title>
+<link rel="stylesheet" href="../site/css/app.css">
+<body><div id="app"></div>
+<script type="module">
+import { canister } from '../site/js/ui/canister.js';
+const L=[['原片',{a:'#f3f1ec',b:'#1d1c1a',t:'#fff',w:'disc',n:'0'}],['金黃 200',{a:'#f2b705',b:'#d3291c',t:'#fff',w:'band',n:'200'}],['豔陽 400',{a:'#e8441f',b:'#ffc51f',t:'#fff',w:'sun',n:'400'}],['人像 400',{a:'#efe3d6',b:'#7a4bb0',t:'#fff',w:'band',n:'400'}],['薄荷 400',{a:'#bfe6d8',b:'#fff',t:'#1d6b58',w:'disc',n:'400'}],['翠影 400',{a:'#0c7a43',b:'#fff',t:'#0c7a43',w:'band',n:'400'}],['夜燈 800',{a:'#13203f',b:'#e4322b',t:'#fff',w:'split',n:'800'}],['濃彩 50',{a:'#5a1fb0',b:'#17b04b',t:'#fff',w:'half',n:'50'}],['冷冽 100',{a:'#1560bd',b:'#cfe4f7',t:'#fff',w:'stripes',n:'100'}],['黑白 400',{a:'#1b1b1c',b:'#f4f4f2',t:'#1b1b1c',w:'band',n:'400'}]];
+const icon=(d)=>`<svg viewBox="0 0 24 24" class="i" aria-hidden="true">${d}</svg>`;
+const I={roll:'<rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.3c-.7.3-1 .8-1 1.6"/><path d="M12 16.6v.1"/>',lib:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.6 4.6 4"/>',one:'<rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 10v5M12 8.5v8M15 10v5"/>'};
+const mode=new URLSearchParams(location.search).get('s')||'shoot', img=new URLSearchParams(location.search).get('img');
+app.innerHTML=mode==='shoot'?`<section class="screen shoot"><header class="bar"><h1 class="mark">晃片</h1><span class="lens"><i></i><i></i><i></i><i></i></span><button class="tool">${icon(I.help)}</button><button class="tool">${icon(I.roll)}</button></header>
+<div class="finder"><div class="stage" style="aspect-ratio:3/4"><img src="${img}"><p class="chip">範例</p></div></div>
+<div class="shelf" role="listbox">${L.map(([n,c],i)=>`<button class="film" role="option" aria-selected="${i===1}">${canister(c,{leader:i===1})}<span>${n}</span></button>`).join('')}</div>
+<footer class="deck"><button class="side">${icon(I.lib)}<span>相簿</span></button><button class="shutter" aria-label="拍攝"><b></b></button><button class="side">${icon(I.one)}<span>平移</span></button></footer></section>`:'';
+</script></body></html>

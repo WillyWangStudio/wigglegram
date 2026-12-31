@@ -3,7 +3,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 import { reduce, analyse, plan, mapRay, lockPivot, cropFor } from '../site/js/engine/align.js';
 const dirs = process.env.SEQ || '/tmp/huangpian/scene';
+export const rendered = fs.existsSync(path.join(dirs, 'seq_A/gt.json')); // research/scene makes them
 export function load(name) {
+  if (!rendered && name === 'A') { const W = 360, H = 480, all = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(process.env.SCRATCH || '/tmp/huangpian', 'pics/clip.mp4'), '-vf', `scale=${W}:${H}`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 2 ** 31 - 1 }), one = W * H * 4; return { W, H, gt: null, frames: Array.from({ length: all.length / one | 0 }, (_, i) => new Uint8ClampedArray(all.buffer, all.byteOffset + i * one, one)) }; }
   const dir = path.join(dirs, 'seq_' + name), gt = JSON.parse(fs.readFileSync(path.join(dir, 'gt.json'))), { W, H, N } = gt;
   const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(dir, '%03d.png'), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 2 ** 31 - 1 });
   const n = raw.length / (W * H * 4), frames = [];

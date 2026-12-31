@@ -4,3 +4,4 @@ scratch
 .DS_Store
 .env*
 __pycache__
+claude/ids.json
