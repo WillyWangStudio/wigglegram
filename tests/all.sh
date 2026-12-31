@@ -4,7 +4,7 @@
 # What stands behind a name is what the test is called with; the pictures come from tests/pictures.sh. On a busy computer a test can fail for want of time alone: run that one again by itself before you believe it.
 cd "$(dirname "$0")/.." || exit 1; export SCRATCH=${SCRATCH:-/tmp/huangpian}; D=$SCRATCH/pics O=${O:-$SCRATCH/out}; export O D CAM=$D/cam.mjpeg
 export GALLIUM_OVERRIDE_CPU_CAPS=avx # the computers of cloud sessions name instructions that they do not have: without this the painting in software dies, and WebKit with it
-P=$D/v0.jpg,$D/v2.jpg,$D/v4.jpg P4=$D/v0.jpg,$D/v1.jpg,$D/v3.jpg,$D/v5.jpg F=$D/v2.jpg C=$D/clip.mp4 B=$D/v0.jpg,$D/v3.jpg
+P=$D/v0.jpg,$D/v2.jpg,$D/v4.jpg P4=$D/s0.jpg,$D/s1.jpg,$D/s2.jpg,$D/s3.jpg T=$D/t0.jpg,$D/t1.jpg,$D/t2.jpg F=$D/v2.jpg C=$D/clip.mp4 B=$D/v0.jpg,$D/v3.jpg
 [ -e "${SEQ:-$SCRATCH/scene}/seq_B/gt.json" ] && scene=1 # rendered sweeps, see research/scene
 run() { local tag=$1 t0=$SECONDS; [ -e "$2" ] || exit 0; shift; timeout ${LIMIT:-420} node "$@" > $O/$tag.log 2>&1; echo "exit $? ($((SECONDS-t0)) s)" >> $O/$tag.log; printf '%s %s\n' "$tag" "$(tail -1 $O/$tag.log)"; }; export -f run
 all() { cat <<L
@@ -45,8 +45,8 @@ tried tests/tried.mjs $O/tried $B
 older tests/older.mjs $O/older $B
 crop tests/crop.mjs $O/crop1 $D/tall.jpg
 crop-wk tests/crop.mjs $O/crop2 $D/tall.jpg webkit
-crop-set tests/crop.mjs $O/crop3 $P
-crop-set-wk tests/crop.mjs $O/crop4 $P webkit
+crop-set tests/crop.mjs $O/crop3 $T
+crop-set-wk tests/crop.mjs $O/crop4 $T webkit
 webkit-live tests/webkit-live.mjs $O/wk0
 webkit-clip tests/webkit.mjs $O/wk1 影片 $C 影片
 webkit-photos tests/webkit.mjs $O/wk2 多張 $P4 GIF

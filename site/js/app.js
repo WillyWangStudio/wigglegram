@@ -58,7 +58,7 @@ const WORDS = {
   part: '網路斷了一下，有一段程式沒有載入。確認網路後再試一次，還是不行就重新打開這個網頁。'
 };
 /** Error -> a sentence that says what happened and what to do. */
-export function say(e) { if (e?.name === 'AbortError') return ''; if (/quota|storage/i.test(e?.name + e?.message)) return WORDS.storage; if (/memory|allocation|out of/i.test(e?.message || '')) return WORDS.size; if (/import(ing|ed) .*module|module script|could not load|engine stopped/i.test(e?.message || '')) return WORDS.part; return WORDS[e?.code] || `出了點問題：${String(e?.message || e || '不明').slice(0, 90)}`; }
+export function say(e) { if (e?.name === 'AbortError') return ''; if (/quota|storage/i.test(e?.name + e?.message)) return WORDS.storage; if (/memory|allocation|out of/i.test(e?.message || '')) return WORDS.size; if ((e instanceof SyntaxError && !/JSON/.test(e.message)) || /import(ing|ed) .*module|module script|could not load|engine stopped/i.test(e?.message || '')) return WORDS.part; return WORDS[e?.code] || `出了點問題：${String(e?.message || e || '不明').slice(0, 90)}`; }
 export const VERDICTS = {
   flat: ['這些畫面對不起來', '太模糊、太暗，或場景差太多。拍有花樣、有前後景的地方，手慢慢往旁邊移。'], still: [`${HAND}幾乎沒有移動`, '立體感來自左右位移。下次邊拍邊往旁邊平移大約 10 公分。'],
   turned: [`${HAND}是轉動，不是平移`, `轉手腕只會讓畫面跟著轉。下次身體不動，${HELD}往旁邊移。`], tiny: ['照片偏小', '放大後會有點糊。有原圖的話，改選原圖再做一次。'],
