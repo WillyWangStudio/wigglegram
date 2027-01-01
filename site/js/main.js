@@ -14,6 +14,8 @@ import { pace } from './pace.js';
 import { settleIn } from './offline.js';
 import { ios, webkit, standalone, framed, MAKE, limit } from './env.js';
 
+/** The ring around what has the focus is for who goes by the keys; only a field that is being written in has it always. Safari on an iPhone draws it around the first button of every sheet that opens, and nobody there has keys. */
+const ring = on => document.documentElement.classList.toggle('keys', on); addEventListener('keydown', e => { if (e.key === 'Tab' || !e.target.closest?.('input, textarea')) ring(true); }, true); addEventListener('pointerdown', () => ring(false), true);
 const root = $('#app'); let shoot, edit, last = null, busy = false;
 for (const t of ['error', 'unhandledrejection']) addEventListener(t, e => { const x = e.reason || e.error || e; if (x?.name === 'AbortError') return; trouble.push(`${x?.name || t} ${x?.message || ''} ${String(x?.stack || '').split('\n')[1] || ''}`.slice(0, 200)); });
 

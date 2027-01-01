@@ -33,6 +33,11 @@ const moves = p => p.app(`async app => { const seen = new Set(), t = performance
 { // one photo: stopped while its views are painted
   const p = await person(); await p.pick('.side:has-text("相簿")', files[0]); await p.page.waitForSelector('.edit', { timeout: 90000 }); await p.page.waitForSelector('.painting:not([hidden])', { timeout: 20000 }).catch(() => log('   painted already')); await p.tap('.play'); await p.shot('painting'); check('stopped at once', await p.page.getAttribute('.play', 'aria-label'), '播放'); await p.page.waitForFunction(() => document.querySelector('.painting').hidden, null, { timeout: 60000 }); await wait(500); check('painted, still stopped', [await moves(p), await p.app(`app => app.stage.plan.views.length > 1`)], [false, true]); await p.tap('.play'); check('and goes', await moves(p), true); await p.end();
 }
+{ // the ring around what has the focus is for who goes by the keys. Safari on an iPhone would draw it around the first button of every sheet
+  const p = await person(), ring = () => p.page.evaluate(() => { const e = document.activeElement; return [e.matches(':focus-visible'), getComputedStyle(e).outlineStyle]; }); await p.tap('[aria-label="怎麼拍、怎麼存"]'); await p.page.waitForSelector('dialog[open]'); await wait(400); await p.page.keyboard.press('Tab'); check('by the keys: a ring', await ring(), [true, 'solid']);
+  await p.page.evaluate(() => document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); check('by a finger: none', await ring(), [true, 'none']);
+  await p.page.evaluate(() => { document.querySelector('dialog[open]').append(Object.assign(document.createElement('input'), { className: 'field' })); document.querySelector('dialog[open] .field').focus(); }); check('but always around a field that is written in', await ring(), [true, 'solid']); await p.end();
+}
 { // 減少動態效果
   const p = await person({ reducedMotion: 'reduce' }); await p.page.waitForFunction(() => /範例/.test(document.querySelector('.chip')?.textContent)); await wait(1200); check('the finder stands still', await moves(p), false); await p.tap('.chip'); await p.page.waitForSelector('.edit'); await wait(1500); check('the editor too', [await moves(p), await p.page.getAttribute('.play', 'aria-label')], [false, '播放']); await p.tap('.play'); check('until asked', await moves(p), true); await p.end();
 }
