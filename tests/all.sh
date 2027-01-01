@@ -122,6 +122,8 @@ offline-mixed tests/offline.mjs $O/off13 mixed $D/v0.jpg
 offline-mixed-wk tests/offline.mjs $O/off14 mixed $D/v0.jpg webkit
 mix-1 tests/mix.mjs 1 60
 mix-2 tests/mix.mjs 2 60 full
+mix-3 tests/mix.mjs 3 60 full over
+mix-4 tests/mix.mjs 4 60 small over
 gone-off tests/gone.mjs $O/gone1 off $P
 gone-off-wk tests/gone.mjs $O/gone2 off $P webkit
 gone-tabs tests/gone.mjs $O/gone3 tabs $P
