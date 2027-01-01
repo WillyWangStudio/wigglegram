@@ -3,16 +3,16 @@ import { h, clamp } from './dom.js';
 import { Player } from '../player.js';
 import { FilmRenderer } from '../film/renderer.js';
 import { resolve } from '../film/looks.js';
-import { geometry, paintOverlay, stampBox, widthFor, fonts } from '../film/frame.js';
-import { cropFor, identityPlan } from '../engine/plan.js';
+import { geometry, shapeOf, paintOverlay, stampBox, widthFor, fonts } from '../film/frame.js';
+import { cropFor, identityPlan, rayAt, place } from '../engine/plan.js';
 import { decode, canvasOf } from '../develop.js';
 import { SMOOTH } from '../motion.js';
-import { singlePlan, SingleViews, nearness } from '../depth/single.js';
+import { singlePlan, SingleViews, nearness, laid, photoOf } from '../depth/single.js';
 import { part } from '../part.js';
 
 export const planOptions = (work, edit) => {
   const m = edit.motion, geo = geometry(edit.layout, work.w / work.h, 1080), sweep = work.kind === 'video';
-  return { count: m.count, strength: m.strength ?? null, at: m.at ?? null, spot: m.spot || null, aspect: geo.pic.w / geo.pic.h, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null, every: !sweep };
+  return { count: m.count, strength: m.strength ?? null, at: m.at ?? null, spot: m.spot || null, turn: edit.layout.turn || 0, aspect: shapeOf(edit.layout, geo.pic.w / geo.pic.h), zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null, every: !sweep }; // the engine knows the shot only as it was taken, but for who stands in it
 };
 
 /** The typesetting and its fonts. Not there from the start: only a picture with words needs them. */
@@ -57,12 +57,12 @@ export class Stage {
   /** Show a work. Its frames are decoded as they are needed. */
   open(work, edit) { return this.track(this.show(work, edit)); }
   async show(work, edit) {
-    const turn = ++this.turn; this.asleep = this.lost = this.sliding = false; this.touch(); this.player.pause(); this.renderer.dropSources(); this.work = work; this.edit = structuredClone(edit); this.plan = null; this.shown = null; this.single?.dispose(); this.single = work.kind === 'single' ? new SingleViews(work) : null;
+    const turn = ++this.turn; this.asleep = this.lost = this.sliding = false; this.touch(); this.player.pause(); this.renderer.dropSources(); this.work = work; this.edit = structuredClone(edit); this.plan = null; this.shown = null; this.single?.dispose(); this.single = work.kind === 'single' ? new SingleViews(laid(work, edit.layout.turn)) : null;
     this.renderer.setRecipe(resolve(edit.look, edit.adj)); this.wait.hidden = true; if (this.single) await this.flat(turn); await this.replan(turn); if (turn !== this.turn) return false; this.play(); this.warm(work, turn); return true;
   }
   /** One photo: the photo itself stands there at once, the other viewpoints follow. */
   async flat(turn) {
-    const { work, edit } = this, b = await decode(work.frames[0].blob, work.w, work.h, 1600); if (turn !== this.turn) return b.close(); const geo = geometry(edit.layout, work.w / work.h, 1080), p = singlePlan(work, edit.motion, { aspect: geo.pic.w / geo.pic.h, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null });
+    const { work, single } = this, b = await photoOf(single.work, 1600); if (turn !== this.turn || single !== this.single) return b.close(); const { edit } = this, geo = geometry(edit.layout, work.w / work.h, 1080), p = singlePlan(single.work, edit.motion, { aspect: geo.pic.w / geo.pic.h, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null });
     this.renderer.setSource('flat', b); b.close(); this.plan = { ...p, views: [{ ...p.views[0], t: 0, frame: 'flat' }] }; this.renderer.setPlan(this.plan); this.lay(); this.player.setLoop(1, edit.motion);
   }
   /** The subject lock needs the small frames; a work from the roll brings them back in the background. When an import is cancelled meanwhile the engine starts afresh: then once more. */
@@ -85,14 +85,15 @@ export class Stage {
   async replan(turn) {
     if (turn !== this.turn) return; // an opening that was overtaken ends late: it must not push the newest one aside
     const { work, edit } = this, geo = geometry(edit.layout, work.w / work.h, 1080), aspect = geo.pic.w / geo.pic.h, ask = this.asked = {};
-    const p = work.kind === 'single' ? singlePlan(work, edit.motion, { aspect, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null }) : await this.planOf(work, edit);
+    if (this.single && (this.single.work.turn || 0) !== (edit.layout.turn || 0)) { this.single.dispose(); this.single = new SingleViews(laid(work, edit.layout.turn)); await this.flat(turn); if (turn !== this.turn || ask !== this.asked) return; }
+    const p = work.kind === 'single' ? singlePlan(this.single.work, edit.motion, { aspect, zoom: edit.layout.zoom || 1, centre: edit.layout.centre || null }) : await this.planOf(work, edit);
     if (!p || turn !== this.turn || ask !== this.asked) return;
     if (this.asleep && this.single) return; if (this.single && this.plan && this.single.missing(p).length) { this.wait.hidden = false; if (p.edge > (this.plan.edge || 0)) { this.plan = { ...this.plan, crop: p.crop, edge: p.edge }; this.renderer.setPlan(this.plan); } } // more depth needs a tighter frame, before the new views come
     let there; try { there = await this.sources(p, turn, ask); } finally { if (ask === this.asked) this.wait.hidden = true; } if (turn !== this.turn || ask !== this.asked || there === false) return;
     if (JSON.stringify(p) !== JSON.stringify(this.plan)) this.touch(); this.plan = p; this.renderer.setPlan(p); if (this.sliding && this.laid === this.print()) { this.rough = true; this.player.redraw(); } /* a finger moves the picture on a print that stays as it is */ else this.lay(this.sliding); const keep = new Set(p.views.map(v => v.frame)); if (this.single || this.renderer.sources.size > Math.max(10, keep.size + 4)) this.renderer.dropSources([...keep]); this.player.setLoop(p.views.length, edit.motion); this.onplan?.(p); if (work.analysis?.ok && p.moved === undefined) this.warm(work, turn); // the engine has let its small frames go
   }
   /** A cancelled import restarts the engine and takes a plan that was on its way with it: ask again. */
-  async planOf(work, edit) { const o = planOptions(work, edit); for (let i = 0; ; i++) try { return await this.engine.plan(work.id, o, work.analysis); } catch (e) { if (i > 1 || e?.name !== 'AbortError') throw e; } }
+  async planOf(work, edit) { const o = planOptions(work, edit); for (let i = 0; ; i++) try { const p = await this.engine.plan(work.id, o, work.analysis); return p && edit.layout.turn ? { ...p, turn: edit.layout.turn } : p; } catch (e) { if (i > 1 || e?.name !== 'AbortError') throw e; } }
   /** Bring the frames of a plan onto the graphics card. */
   async sources(p, turn, ask, renderer = this.renderer, max = p.views.length > 8 ? 1280 : 2048) {
     const need = [...new Set(p.views.map(v => v.frame))].filter(f => { const s = renderer.sources.get(f); return !s || Math.max(s.w, s.h) < Math.min(max, Math.max(this.work.w, this.work.h)); }); // a smooth swing leaves small ones
@@ -107,7 +108,7 @@ export class Stage {
     const geo = geometry(edit.layout, work.w / work.h, Math.min(1080, Math.round(css[0] * dpr))); this.box = [box.width, box.height].join(); this.geo = geo; this.laid = this.print(); this.renderer.setLayout({ ...geo, overlay: this.around(geo, edit) }); this.letter(draft); this.player.redraw();
   }
   /** What the print depends on, but for its size and the picture on it. */
-  print() { const { layout: l, look, words } = this.edit; return JSON.stringify([l.border, l.aspect, l.date, look, words]); }
+  print() { const { layout: l, look, words } = this.edit; return JSON.stringify([l.border, l.aspect, l.turn, l.date, look, words]); }
   /** Border and date. The date keeps off a band that the words have laid over the picture, and the words keep off the date. */
   around(geo, edit) { const free = edit.layout.date?.on && edit.words?.list.length && this.press ? this.press.bare(edit.words, geo) : geo.pic; geo.stamp = stampBox({ ...geo, pic: free }, edit.layout); return overlayOf(geo, edit, free); }
 
@@ -125,7 +126,7 @@ export class Stage {
   }
   /** What the words need to know of the picture: the ink for each, and what stands in front of those that lie behind the subject. */
   judge(w, geo, see = this.renderer.glance(this.plan.views.length >> 1)) {
-    const { press, plan, work } = this, mid = plan.views.length >> 1, tint = press.inks(w, geo, see), back = work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? press.behind(w, geo, plan, nearness(work)) : null; return { tint, back };
+    const { press, plan, work } = this, mid = plan.views.length >> 1, tint = press.inks(w, geo, see), back = work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? press.behind(w, geo, plan, nearness(this.single.work)) : null; return { tint, back };
   }
   /** Would the block at this place of the list lie behind the subject, if the words were these? */
   hides(w, i) { return !!this.plan && !!this.judge(w, this.geo).back?.who.includes(i); }
@@ -139,7 +140,7 @@ export class Stage {
   /** The picture as it stands, small and without its words, for the cards of the layouts: { canvas, geo, see, depth } */
   async small(w) {
     await this.calm(); const { renderer: r, plan, edit, work } = this, mid = plan?.views.length >> 1, see = plan && r.glance(mid, w); if (!see) return null; const canvas = Object.assign(document.createElement('canvas'), { width: see.width, height: see.height }), g = canvas.getContext('2d'), d = g.createImageData(see.width, see.height), row = see.width * 4;
-    for (let y = 0; y < see.height; y++) d.data.set(see.rgba.subarray((see.height - 1 - y) * row, (see.height - y) * row), y * row); g.putImageData(d, 0, 0); return { canvas, geo: geometry(edit.layout, work.w / work.h, w), see, depth: work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? { plan, near: nearness(work) } : null };
+    for (let y = 0; y < see.height; y++) d.data.set(see.rgba.subarray((see.height - 1 - y) * row, (see.height - y) * row), y * row); g.putImageData(d, 0, 0); return { canvas, geo: geometry(edit.layout, work.w / work.h, w), see, depth: work.kind === 'single' && plan.single && plan.views[mid].frame !== 'flat' ? { plan, near: nearness(this.single.work) } : null };
   }
   resize() { const b = this.el.getBoundingClientRect(); if (this.work && this.plan) { if (this.held || [b.width, b.height].join() === this.box) this.fit(b); else this.lay(); } else if (!this.work && this.sight) this.proof(null, this.sight.edit); }
   /** While somebody writes, the keyboard takes half of the screen: the picture is only shown smaller, not painted anew. */
@@ -166,7 +167,15 @@ export class Stage {
   /** A point of the picture (0..1 of the canvas) as a spot of the reference frame, for "this is my subject". */
   spotAt(u, v) {
     const { geo, plan: p } = this; if (!p) return null; const x = (u * geo.width - geo.pic.x) / geo.pic.w, y = (v * geo.height - geo.pic.y) / geo.pic.h; if (x < 0 || x > 1 || y < 0 || y > 1) return null;
-    const w0 = 1 - p.rho0 * p.base[2], rx = (p.crop.cx + (x * 2 - 1) * p.crop.hw) * w0 + p.rho0 * p.base[0], ry = (p.crop.cy + (y * 2 - 1) * p.crop.hh) * w0 + p.rho0 * p.base[1]; return { x: clamp(rx * p.F / p.w + .5, .03, .97), y: clamp(ry * p.F / p.h + .5, .03, .97) };
+    const w0 = 1 - p.rho0 * p.base[2], [X, Y] = rayAt(p, x * 2 - 1, y * 2 - 1), rx = X * w0 + p.rho0 * p.base[0], ry = Y * w0 + p.rho0 * p.base[1]; return this.taken({ x: clamp(rx * p.F / p.w + .5, .03, .97), y: clamp(ry * p.F / p.h + .5, .03, .97) });
+  }
+  /** From a place of the picture that the plan is made for to the same place of the shot as it was taken: a single photo that was turned is planned as it lies in the print. */
+  taken(q) { return place(q, 360 - (this.single?.work.turn || 0)); }
+  /** What of the shot stands in the middle of the print, 0..1 as it was taken. */
+  centre() { const { plan: p } = this; return p ? this.taken({ x: p.crop.cx / p.hx / 2 + .5, y: p.crop.cy / p.hy / 2 + .5 }) : { x: .5, y: .5 }; }
+  /** The same after a finger has moved the picture by du, dv of the print. c: where it was before */
+  drag(c, du, dv) {
+    const { plan: p } = this, q = place(c, this.single?.work.turn), a = rayAt(p, 0, 0), b = rayAt(p, 2 * du, 2 * dv); return { ...this.taken({ x: clamp(q.x - (b[0] - a[0]) / p.hx / 2, 0, 1), y: clamp(q.y - (b[1] - a[1]) / p.hy / 2, 0, 1) }), wide: 1 };
   }
   /** A shot that is still being worked on, in the film that is loaded: one untouched view. Without a picture: the one before, in another film. */
   proof(image, edit) {

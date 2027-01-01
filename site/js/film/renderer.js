@@ -3,13 +3,13 @@
 //   -> grain in stops -> 3D LUT (the film) -> dust, dither -> paper, border and date
 //   -> words: laid over the finished picture each time it is shown or read, so that typing and dragging do not develop it anew
 // Lengths in a recipe are for a picture 1080 px wide, so that a small preview and a large export look alike.
-import { mapRay } from '../engine/plan.js';
+import { mapRay, rayAt } from '../engine/plan.js';
 import { makeLut, lutKey, LUT_MAX, LUT_A, wbGain } from './colour.js';
 import { paintDust, rng } from './grain.js';
 
 const NX = 36, NY = 48, KEEP_BYTES = 110e6, TILE = 512;
 const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp sampler3D;
+precision highp float; precision highp int;
 in vec2 uv; out vec4 o;
 float lum(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 dec(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
@@ -65,14 +65,15 @@ void main() { vec2 st = vec2(float(gl_VertexID % int(n.x + 1.)), float(gl_Vertex
 const BEHIND = `in vec2 at; uniform sampler2D tex, sheet; uniform vec2 lean, rise; // the words behind the subject: the fourth byte of a source says how near each point is (0..250, 255: nobody knows). From rise.x to rise.y it covers them
 void main() { vec4 t = texture(sheet, at - lean); float z = texture(tex, uv).a * 1.02; o = z > 1.005 ? t : t * (1. - smoothstep(rise.x, rise.y, z)); }`;
 const GRAIN = `uniform sampler2D a, b, c; uniform vec4 k; void main() { o = (k.x * texture(a, uv) + k.y * texture(b, uv) - k.z * texture(c, uv)) * k.w; }`;
-const FILM = `uniform sampler2D tex, red, veil, grain, dust; uniform sampler3D lut; uniform vec2 pic, at; uniform float bloom, clear, from, amount, share, digital, dusty, leak, salt; uniform vec4 leakAt; uniform vec3 leakA, leakB; uniform bool bare;
+const FILM = `uniform sampler2D tex, red, veil, grain, dust, lut; uniform vec2 pic, at; uniform float bloom, clear, from, amount, share, digital, dusty, leak, salt; uniform vec4 leakAt; uniform vec3 leakA, leakB; uniform bool bare;
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 cell(ivec3 i) { return texelFetch(lut, ivec2(i.x, i.y + i.z * textureSize(lut, 0).x), 0).rgb; } // the layers of the table stand one below the other. A 3D texture would do the same, but not on every Android: there the film came out black (tests/android)
 vec3 film(vec3 c) { // tetrahedral lookup keeps greys grey
   const float K = ${Math.log(1 + LUT_A * LUT_MAX).toFixed(9)}; float n = float(textureSize(lut, 0).x) - 1.; vec3 p = log(1. + ${LUT_A.toFixed(1)} * clamp(c, 0., ${LUT_MAX.toFixed(1)})) / K * n, f = min(floor(p), n - 1.); ivec3 i = ivec3(f); f = p - f;
-  vec3 a = texelFetch(lut, i, 0).rgb, d = texelFetch(lut, i + 1, 0).rgb; ivec3 e, g; vec4 w;
+  vec3 a = cell(i), d = cell(i + 1); ivec3 e, g; vec4 w;
   if (f.x > f.y) { if (f.y > f.z) { e = ivec3(1,0,0); g = ivec3(1,1,0); w = vec4(1. - f.x, f.x - f.y, f.y - f.z, f.z); } else if (f.x > f.z) { e = ivec3(1,0,0); g = ivec3(1,0,1); w = vec4(1. - f.x, f.x - f.z, f.z - f.y, f.y); } else { e = ivec3(0,0,1); g = ivec3(1,0,1); w = vec4(1. - f.z, f.z - f.x, f.x - f.y, f.y); } }
   else { if (f.z > f.y) { e = ivec3(0,0,1); g = ivec3(0,1,1); w = vec4(1. - f.z, f.z - f.y, f.y - f.x, f.x); } else if (f.z > f.x) { e = ivec3(0,1,0); g = ivec3(0,1,1); w = vec4(1. - f.y, f.y - f.z, f.z - f.x, f.x); } else { e = ivec3(0,1,0); g = ivec3(1,1,0); w = vec4(1. - f.y, f.y - f.x, f.x - f.z, f.z); } }
-  return w.x * a + w.y * texelFetch(lut, i + e, 0).rgb + w.z * texelFetch(lut, i + g, 0).rgb + w.w * d;
+  return w.x * a + w.y * cell(i + e) + w.z * cell(i + g) + w.w * d;
 }
 void main() {
   vec3 c = unpack(texture(tex, uv)); vec2 px = floor(uv * pic); float n = hash(px + salt) + hash(px + salt + 71.7) - 1.;
@@ -132,7 +133,7 @@ export class FilmRenderer {
     const gl = this.gl, { p, u } = this.prog[name]; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fb : null); gl.viewport(0, 0, to ? to.w : this.canvas.width, to ? to.h : this.canvas.height); let unit = 0;
     for (const [k, v] of Object.entries(values)) {
       const x = u[k]; if (!x) continue;
-      if (x.type === gl.SAMPLER_2D || x.type === gl.SAMPLER_3D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(x.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D, v.tex || v); gl.uniform1i(x.at, unit++); }
+      if (x.type === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex || v); gl.uniform1i(x.at, unit++); }
       else if (typeof v === 'number' || typeof v === 'boolean') x.type === gl.FLOAT ? gl.uniform1f(x.at, v) : gl.uniform1i(x.at, v); else gl['uniform' + v.length + 'fv'](x.at, v);
     }
     if (mesh) { gl.bindVertexArray(this.mesh); gl.drawElements(gl.TRIANGLES, NX * NY * 6, gl.UNSIGNED_SHORT, 0); } else { gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.bindVertexArray(null);
@@ -158,7 +159,7 @@ export class FilmRenderer {
   setRecipe(recipe, { draft = false } = {}) {
     const gl = this.gl, c = lutKey(recipe), n = draft && this.lutKey !== 33 + c ? 17 : 33, key = n + c; /* a slider that is not in the table leaves it as fine as it is, or the picture would jump when the finger comes and goes */ this.recipe = recipe; this.forget(); if (key === this.lutKey) return; this.lutKey = key;
     const L = makeLut(recipe, n), D = new Float32Array(n ** 3 * 4); for (let i = 0, j = 0; i < L.length; i += 3, j += 4) { D[j] = L[i]; D[j + 1] = L[i + 1]; D[j + 2] = L[i + 2]; D[j + 3] = 1; }
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, this.lut); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, n, n, n, 0, gl.RGBA, gl.FLOAT, D); this.sampler(gl.TEXTURE_3D, gl.NEAREST, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.lut); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, n, n * n, 0, gl.RGBA, gl.FLOAT, D); this.sampler(gl.TEXTURE_2D, gl.NEAREST, gl.CLAMP_TO_EDGE);
   }
   /** Up to iOS 27.3 what is painted while the app goes to the background is thrown away without a word (ANGLE: NotPermitted is not fatal). stage.js paints it anew. */
   touched() { this.fed = performance.now(); if (globalThis.document?.hidden) this.stale = true; }
@@ -193,15 +194,15 @@ export class FilmRenderer {
   /* ---------- drawing ---------- */
   /** For each knot of the mesh the place in the source of this view. */
   grid(v) {
-    const { plan, gl } = this, c = plan.crop, xy = new Float32Array((NX + 1) * (NY + 1) * 2);
-    for (let y = 0, i = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { const m = mapRay(plan, v, c.cx + (x / NX * 2 - 1) * c.hw, c.cy + (y / NY * 2 - 1) * c.hh); xy[i++] = m[0] * plan.F / plan.w + .5; xy[i++] = m[1] * plan.F / plan.h + .5; }
+    const { plan, gl } = this, xy = new Float32Array((NX + 1) * (NY + 1) * 2);
+    for (let y = 0, i = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { const m = mapRay(plan, v, ...rayAt(plan, x / NX * 2 - 1, y / NY * 2 - 1)); xy[i++] = m[0] * plan.F / plan.w + .5; xy[i++] = m[1] * plan.F / plan.h + .5; }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vertex); gl.bufferData(gl.ARRAY_BUFFER, xy, gl.DYNAMIC_DRAW);
   }
   /** The finished view k as a target of the output size (kept while there is room). */
   view(k, bare = false) {
     const id = bare ? 'bare' + k : k; if (this.views.has(id)) return this.views.get(id); const { plan, recipe: R, layout: L, gl } = this, v = plan?.views[k] /* none yet: another work is just being opened */, s = v && this.sources.get(v.frame); if (!s || !R || !L) return null;
-    const w = Math.round(L.pic.w), h = Math.round(L.pic.h), W = Math.min(w, h), U = W / 1080, c = plan.crop; this.grid(v);
-    const r = rng((k + 1) * 7919), l = bare ? 0 : R.lens || 0, dev = () => (r() + r() - 1) * l, ratio = 2 * c.hw * plan.F / plan.w * s.w / w, org = this.target(w, h), hold = [org], keep = t => (hold.push(t), t), none = this.black; // every lens is a little different
+    const w = Math.round(L.pic.w), h = Math.round(L.pic.h), W = Math.min(w, h), U = W / 1080, [half, all, has] = plan.turn % 180 ? [plan.crop.hh, plan.h, s.h] : [plan.crop.hw, plan.w, s.w] /* what of the source runs along the width of the print */; this.grid(v);
+    const r = rng((k + 1) * 7919), l = bare ? 0 : R.lens || 0, dev = () => (r() + r() - 1) * l, ratio = 2 * half * plan.F / all * has / w, org = this.target(w, h), hold = [org], keep = t => (hold.push(t), t), none = this.black; // every lens is a little different
     this.pass('geometry', org, { tex: s.tex, n: [NX, NY], size: [s.w, s.h], pic: [w, h], ratio, gain: v.gain, bend: v.tone ? v.tone.slice(0, 3) : ZERO, shadeX: v.tone ? v.tone.slice(3, 6) : ZERO, shadeY: v.tone ? v.tone.slice(6, 9) : ZERO, chroma: bare ? 0 : (R.chroma || 0) * .014 }, true);
     const f = this.target(w, h, false);
     if (bare) this.pass('film', f, { tex: org, bare: true, pic: [w, h], salt: 0, red: none, veil: none, grain: none, dust: none, lut: this.lut });

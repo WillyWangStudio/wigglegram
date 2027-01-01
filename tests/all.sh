@@ -26,12 +26,20 @@ single tests/single.mjs $O/single $F
 roll tests/roll.mjs $D/v1.jpg
 light tests/light.mjs $D/v1.jpg
 live tests/live.mjs $O/live $CAM
+lie-side tests/lie.mjs $O/lie $CAM side,left
+lie-over tests/lie.mjs $O/lie $CAM over,right,wall,cut
+lie-not tests/lie.mjs $O/lie $CAM refuse,late,slow,off
+turn-one tests/turn.mjs $O/turn1 $F
+turn-one-wk tests/turn.mjs $O/turn2 $F webkit
+turn-set tests/turn.mjs $O/turn3 $P4
+turn-set-wk tests/turn.mjs $O/turn4 $P4 webkit
 lowpower tests/lowpower.mjs $O/lowpower
 tray tests/tray.mjs $O/tray $P4
 manners tests/manners.mjs $O/manners $C $P4
 export tests/export.mjs $O/export $C
 exportset tests/flow.mjs $O/flow 多張 $P4
 formats tests/formats.mjs $O/formats $C $D/rot.mov $D/vfr.mov
+smaller tests/smaller.mjs $O/smaller $P
 many tests/many.mjs $O/many $P4 $D/odd.jpg
 again tests/again.mjs $O/again $P4 $D/odd.jpg $C
 save tests/save.mjs $O/save $C $P4
@@ -91,6 +99,15 @@ words-away-wk tests/words.mjs $O/words6w away $F webkit
 words-several tests/words.mjs $O/words7 several $P4,$C
 words-several-wk tests/words.mjs $O/words7w several $P4,$C webkit
 inapp tests/inapp.mjs $O/inapp
+install-card tests/install.mjs $O/install cards
+install-steps tests/install.mjs $O/install steps
+install-says tests/install.mjs $O/install says
+install-odd tests/install.mjs $O/install odd
+install-curtain tests/install.mjs $O/install curtain
+install-tap tests/install.mjs $O/install android
+install-friend tests/install.mjs $O/install friend
+install-back tests/install.mjs $O/install back
+install-chrome tests/install.mjs $O/install chrome
 private-one tests/privacy.mjs $O/pv1 one $F
 private-one-wk tests/privacy.mjs $O/pv2 one $F webkit
 private-many tests/privacy.mjs $O/pv3 many $P

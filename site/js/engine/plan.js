@@ -26,11 +26,12 @@ export function worthKeeping(a, max = 36) {
 const invAdd = (cam, rho0) => { const { R, t } = cam; return [R[0], R[1], R[2] + t[0] * rho0, R[3], R[4], R[5] + t[1] * rho0, R[6], R[7], R[8] + t[2] * rho0]; };
 const apply = (H, x, y) => { const z = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / z, (H[3] * x + H[4] * y + H[5]) / z]; };
 
-/** Inverse depth under a spot (0..1 in the reference frame), or of the automatic subject. */
-export function pivotDepth(a, spot) {
-  if (!spot) { if (!subjects.has(a)) subjects.set(a, subject(a)); return subjects.get(a); }
+/** Inverse depth under a spot (0..1 in the reference frame), or of the automatic subject. turn: how the shot is turned in its print (轉向). Who stands in it can only be told there: on its side the floor is a wall, and the friend a part of it. */
+export function pivotDepth(a, spot, turn = 0) {
+  if (!spot) { const known = subjects.get(a) || subjects.set(a, {}).get(a); return known[turn] ??= subject(turnedBy(a, turn)); }
   const hx = a.w / 2 / a.F, hy = a.h / 2 / a.F, s = .17 * Math.min(hx, hy), w = around(a, (spot.x * 2 - 1) * hx, (spot.y * 2 - 1) * hy, s, s); return settle(a, weightedQuantile(a.rho, w, .55), w);
 }
+const turnedBy = (a, turn) => !turn ? a : { ...a, w: turn % 180 ? a.h : a.w, h: turn % 180 ? a.w : a.h, pts: a.pts.map(({ x, y }) => turn === 90 ? { x: -y, y: x } : turn === 180 ? { x: -x, y: -y } : { x: y, y: -x }) };
 const subjects = new WeakMap(), bell = (v, s) => Math.exp(-(v * v) / (2 * s * s)), trusted = a => a.trust.map(t => .3 + .7 * t); // what moves by itself is often the subject: it counts too
 const around = (a, x, y, sx, sy) => { const t = trusted(a); return a.pts.map((p, j) => Math.max(1e-9, t[j] * bell(p.x - x, sx) * bell(p.y - y, sy))); };
 /**
@@ -74,6 +75,7 @@ const GW = 19;
 /**
  * opts: count, strength (share of the frame width between the nearest and the farthest point over the whole
  * swing; null = automatic), at (0..1: which part of the sweep; null = automatic), spot ({x,y} or null),
+ * turn (of the shot in its print, only for the automatic subject: all else here is in the shot as it was taken),
  * aspect (w/h or null = as shot), zoom (>= 1), centre ({x,y}), every (use all frames once: photo sets)
  *
  * The output views stand on a straight line in equal steps, all looking the same way, shifted so that the
@@ -90,7 +92,7 @@ export function plan(a, opts = {}) {
 function layOut(a, opts) {
   if (!a.ok) return planFlat(a, opts);
   const { count = 4, spot = null, aspect = null, zoom = 1 } = opts, { F, w, h, N, ref, C } = a, hx = w / 2 / F, hy = h / 2 / F, toWidth = F / Math.min(w, h);
-  const rho0 = pivotDepth(a, spot), depth = Math.max(1e-6, a.near - a.far), usable = [...Array(N).keys()].filter(i => a.cams[i] && a.err[i] < Math.max(4 * a.rms, 5 * a.noise));
+  const rho0 = pivotDepth(a, spot, opts.turn), depth = Math.max(1e-6, a.near - a.far), usable = [...Array(N).keys()].filter(i => a.cams[i] && a.err[i] < Math.max(4 * a.rms, 5 * a.noise));
   const lo = Math.min(...usable.map(i => a.s[i])), hi = Math.max(...usable.map(i => a.s[i])), full = (hi - lo) * depth * toWidth, want = Math.min(opts.strength ?? .055, full);
   const B = full > 1e-9 ? (hi - lo) * want / full : 0, top = percentile(usable.map(i => a.sharp[i]), .85) + 1e-6, K = Math.max(2, count), step = B / (K - 1), unit = toWidth * depth / .0025, dull = a.sharp.map(s => Math.max(0, 1 - (s / top) ** 4)); // cost unit: a quarter percent of the width
   let best = null, used = want;
@@ -179,6 +181,11 @@ function fitLine(cs, fallback) {
   if (Math.abs(d[1]) < .05) d = [Math.sign(d[0]), 0]; else if (Math.abs(d[0]) < .05) d = [0, Math.sign(d[1])];
   return { c, d, off: p => { const x = p[0] - c[0], y = p[1] - c[1]; return [x * d[0] + y * d[1], y * d[0] - x * d[1], p[2] - c[2]]; } };
 }
+
+/** Which virtual ray stands at a place of the print, -1..1 to the right and down. plan.turn: the shot lies turned in its print, by so many degrees clockwise (0, 90, 180, 270); all else in a plan is as the shot was taken. */
+export const rayAt = ({ crop: c, turn = 0 }, a, b) => turn === 90 ? [c.cx + b * c.hw, c.cy - a * c.hh] : turn === 180 ? [c.cx - a * c.hw, c.cy - b * c.hh] : turn === 270 ? [c.cx - b * c.hw, c.cy + a * c.hh] : [c.cx + a * c.hw, c.cy + b * c.hh];
+/** A place of a picture (0..1 from its top left) after the picture has been turned. */
+export const place = ({ x, y, ...more }, turn = 0) => ({ ...more, ...[{ x, y }, { x: 1 - y, y: x }, { x: 1 - x, y: 1 - y }, { x: y, y: 1 - x }][turn / 90 & 3] });
 
 /** Virtual ray -> source ray for one view (what the shader does too), into m. */
 export function mapRay({ hx, hy, margin, gw, gh }, { H, grid: g, shift }, x, y, m = [0, 0]) {

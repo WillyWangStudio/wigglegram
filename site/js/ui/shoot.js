@@ -11,11 +11,12 @@ import { settings, works, trace, tray as shelved } from '../store.js';
 import { canLive, cameraState, ios, appView, facts, inClaude, insideOf, DEVICE, PHONE, HAND, HELD, MAKE } from '../env.js';
 import { privacySheet } from './privacy.js';
 import { pick, isVideo, keepBytes, letGo } from '../media/pick.js';
-import { developClip, developSingle, developShots, PhotoSet, verdict } from '../develop.js';
+import { developClip, developSingle, developShots, PhotoSet, seen as front, verdict } from '../develop.js';
 import { planOptions } from './stage.js';
 import { warm, cool } from '../depth/single.js';
 import { part } from '../part.js';
 import { pace } from '../pace.js';
+import * as install from '../install.js';
 const HINT = { // one line above the modes until each has been used once
   sweep: '按快門打開相機', rest: '放著沒用，相機先關了。按快門再打開', live: `按快門，${HAND}跟著光點往旁邊平移`, one: '拍一張，自動算出前後景再晃動', many: `拍 2～4 張，${HAND}每次往旁邊移一點，第二張就會動`, clip: '選一段邊拍邊往旁邊平移的影片'
 };
@@ -32,7 +33,8 @@ export function shootScreen({ open, roll, come }) {
   const finder = h('div.finder', { onclick: e => { if (!e.target.closest('button,.note,.busy')) look(); } }, chip, tray, guide, modeBar, cover);
   const box = filmBox({ edit: () => app.next, onpick: take, onkeep: () => keepSheet(app.next, { onsaved: it => it && take(it) }), onown: it => keepSheet(app.next, { own: it, onsaved: n => { const on = n && trial; take(n || films()[1]); if (!on) { trial = null; label(); if (!live && work) stage.update(viewEdit()); } } }) }); // the shot in the finder keeps its look when its film is renamed or thrown away
   const glyph = h('b'), shutter = h('button.shutter', { type: 'button', onclick: press }, glyph), pile = h('span.pic', { 'aria-hidden': 'true' });
-  const el = h('section.screen.shoot', { 'aria-label': '拍攝' }, h('header.bar', h('h1.mark', '晃片'), h('span.lens', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), tool('help', '怎麼拍、怎麼存', () => helpSheet())), finder, box,
+  const get = h('button.get', { type: 'button', onclick: () => { cover.querySelector('.note.app')?.remove(); /* it asks the same */ install.go(); } }, ico('phone'), h('span')), give = tool('code', '傳給朋友', () => install.pass()), offer = () => { const k = install.how(); get.hidden = !k; get.classList.toggle('calm', !!settings.get('seen.install')); get.ariaLabel = get.lastChild.textContent = k === 'phone' ? '裝到手機' : '裝成 App'; give.hidden = !install.there(); if (!k) cover.querySelector('.note.app')?.remove(); }; offer(); install.watch(offer); // who has it can hand it on
+  const el = h('section.screen.shoot', { 'aria-label': '拍攝' }, h('header.bar', h('h1.mark', '晃片'), h('span.lens', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), get, give, tool('help', '怎麼拍、怎麼存', () => helpSheet())), finder, box,
     h('footer.deck', h('button.side', { type: 'button', onclick: album }, ico('images'), '相簿'), shutter, h('button.side', { type: 'button', onclick: roll }, pile, '底片匣')));
 
   /** On top of what is set, which another open page may have changed meanwhile. taps: before the account has answered they are put on top once more, see reload. */
@@ -71,7 +73,8 @@ export function shootScreen({ open, roll, come }) {
   /** iOS copies or converts the video before it gives it to us, and shows nothing meanwhile. */
   function library(what) { phone(what, async f => { idle(); await home(!(mode === 'many' && shots.length)); return any(f); }); if (ios) hint.textContent = `選好影片後 ${MAKE} 會先轉檔，等幾秒，別重按`; }
   function any(files) { const clips = files.filter(isVideo), pics = files.filter(f => !isVideo(f)); settings.set('seen.clip', 1); if (clips.length && files.length > 1) toast('一次做一支影片，先做第一支。', 5000); if (clips.length) return clip(clips[0]); if (mode === 'many' && shots.length) return add(pics).catch(fail); if (pics.length > MOST) toast(`一組最多 ${MOST} 張，先用前 ${MOST} 張。`, 5000); if (pics.length > 1) return develop(photos(pics.slice(0, MOST))); return one(pics[0]); }
-  const clip = f => develop(async o => { const { openClip } = await part('media/clip'); return developClip(async () => { let c; const t = performance.now(); try { c = await openClip(f, { signal: o.signal }); facts['最近的影片'] = `${c.codec} ${c.width}×${c.height} ${(c.frameTimes.length / Math.max(.1, c.duration)).toFixed(0)} fps ${c.duration.toFixed(1)} 秒 ${(f.size / 1e6).toFixed(1)} MB${c.hdr ? ' HDR' : ''}，${c.kind}，打開 ${Math.round(performance.now() - t)} ms`; } catch (e) { throw e.name === 'AbortError' || e.code === 'read' ? e : Object.assign(e, { code: 'codec' }); } return c; }, app.engine, { ...o, first: firstOf }); });
+  /** lie: for a film of the finder, which may not say how the phone was held */
+  const clip = (f, lie) => develop(async o => { const { openClip } = await part('media/clip'); let turn = lie ? null : 0; return developClip(async () => { let c; const t = performance.now(), open = turn => openClip(f, { signal: o.signal, turn }); try { c = await open(turn || 0); if (turn === null) { for (let k = 0; turn === null; k++) try { turn = await lie(c); } catch (e) { console.warn(e); /* a call or the lock may have stopped the decoder: once more, with the film opened anew */ await front(); const n = !k && !o.signal.aborted && await open(0).catch(() => null); if (n) { c.close(); c = n; } else turn = 0; } if (turn) { c.close(); c = await open(turn); } } facts['最近的影片'] = `${c.codec} ${c.width}×${c.height} ${(c.frameTimes.length / Math.max(.1, c.duration)).toFixed(0)} fps ${c.duration.toFixed(1)} 秒 ${(f.size / 1e6).toFixed(1)} MB${c.hdr ? ' HDR' : ''}${turn ? `，轉了 ${turn} 度` : ''}，${c.kind}，打開 ${Math.round(performance.now() - t)} ms`; } catch (e) { throw e.name === 'AbortError' || e.code === 'read' ? e : Object.assign(e, { code: 'codec' }); } return c; }, app.engine, { ...o, first: firstOf }); });
   /** The frames that the first picture of a clip needs: the plan with what is loaded in the camera. */
   const firstOf = async w => { const p = await app.engine.plan(w.id, planOptions(w, app.startEdit(w, aimed)), w.analysis); return p ? p.views.map(v => v.frame) : w.frames.map((_, i) => i); };
   const set = new PhotoSet(app.engine), photos = files => o => new PhotoSet(app.engine).work(files, o), wash = auto => { if (auto !== true) pace.came(); /* a tap: the person waits from here, not from the last photo */ const all = [...shots]; return develop(o => set.work(all, o), all); };
@@ -106,7 +109,7 @@ export function shootScreen({ open, roll, come }) {
     const c = new AbortController(), b = busy(() => { c.abort(); app.engine.reset(); }); callOff(); stop = c; aimed = !!live; const held = live?.still(); endLive(!!held); modeBar.hidden = tray.hidden = true; cover.replaceChildren(b.el); b.step('準備中', 0); let t = 0; const see = () => { b.el.classList.add('see'); chip.hidden = true; }; if (held) { seen = { w: held.width, h: held.height, created: Date.now() }; stage.proof(held, app.startEdit(seen, aimed)); } if (held || used.length > 1 && proof) { see(); pace.seen(); } // the sweep ends on its last picture, not on the shot before it
     let w = null; try {
       w = await run({ signal: c.signal, onSight: (image, w, h) => { if (c.signal.aborted || proof || held || !el.isConnected) return; seen = { w, h, created: Date.now() }; stage.proof(image, app.startEdit(seen, aimed)); see(); pace.seen(); }, onStep: (s, p, small) => { const [text, a, k] = STEPS[s] || [s, 0, 1]; t = Math.max(t, a + k * p); b.step(text, t, small); } }); if (c.signal.aborted) return void (w = null);
-      for (const f of used) if (f.url) URL.revokeObjectURL(f.url); shots = shots.filter(f => !used.includes(f)); if (used.length > 1) { set.clear(); proof = null; } w.edit = app.startEdit(w, aimed); works.save(w, fleeting).then(ok => { if (ok) shelved.keep(shots); else toast(say({ code: 'storage' })); }); // iOS may end the page at any moment: the photos stay on their shelf until the work is written
+      for (const f of used) if (f.url) URL.revokeObjectURL(f.url); shots = shots.filter(f => !used.includes(f)); if (used.length > 1) { set.clear(); proof = null; } w.edit = app.startEdit(w, aimed); works.save(w, fleeting).then(ok => { if (ok) shelved.keep(shots); else toast(say({ code: 'storage' })); if (ok && works.brief && !warned) { warned = true; toast(`這個視窗一關，拍的就不見了。喜歡的先存到${PHONE}。`, 7000); } }); // iOS may end the page at any moment: the photos stay on their shelf until the work is written
     } catch (e) { w = null; if (!c.signal.aborted) { pace.bad('沖洗', e); fail(e, () => develop(run, used, from)); } } finally { over(); stop = null; for (const f of used) washing.delete(f); if (!w) cool(); b.el.remove(); modeBar.hidden = false; chip.hidden = false; showTray(); }
     const here = el.isConnected; seen = null; if (w) here ? (await open(w, { fresh: true }), stage.work === w && stage.plan && pace.moves(w, stage.plan.views.length)) : (toast('剛拍的那張沖好了，在底片匣裡。', 5000), works.known().then(() => works.upload(w)).catch(e => toast(say(e), 6000))); else if (here) show(); // meanwhile another work may lie on the light table: it stays there
     return !!w;
@@ -137,7 +140,7 @@ export function shootScreen({ open, roll, come }) {
     const l = live, dot = guide.firstChild; if (l.since) return void (performance.now() - l.since > 600 && l.recording?.finish()); l.since = performance.now(); /* a second tap ends it, a double tap does not */ guide.hidden = false; modeBar.hidden = true; shutter.classList.add('rec'); shutter.setAttribute('aria-label', '提早結束');
     try {
       const got = await l.sweep(p => { dot.style.left = clamp(p, 0, 1) * 100 + '%'; }).finally(() => { l.since = 0; }); pace.came(); guide.hidden = true; shutter.classList.remove('rec'); modeBar.hidden = false; settings.set('seen.sweep', 1);
-      if (got.file) await clip(got.file); else await develop(o => developShots(got.shots, app.engine, o));
+      if (got.file) await clip(got.file, got.lie); else await develop(o => developShots(got.shots, app.engine, o));
     } catch (e) { guide.hidden = true; shutter.classList.remove('rec'); modeBar.hidden = false; if (e?.empty) { l.shy = true; return void cover.replaceChildren(note('沒有錄到畫面', '再按一次快門，我換一種方式拍。', [['好']])); } fail(e); }
   }
 
@@ -146,15 +149,21 @@ export function shootScreen({ open, roll, come }) {
   async function show() { // the last work, or the sample, in the film that is loaded
     seat(); if (!work) return; if (stage.work?.id !== work.id) await stage.open(work, viewEdit()).catch(() => {}); else { await stage.update(viewEdit()); if (stage.plan) stage.play(); /* else it is just being opened */ }
   }
-  let begun, told = false, guest = insideOf !== null; /* a link that was opened inside another app: said once */ /** kept: the film that was tapped or asked for by a link stays on the shot. dark: the camera does not open by itself. straight: something is developed in a moment. */
+  let begun, warned = false, told = false, guest = insideOf !== null; /* a link that was opened inside another app: said once */ /** kept: the film that was tapped or asked for by a link stays on the shot. dark: the camera does not open by itself. straight: something is developed in a moment. */
   el.enter = async (w, { kept = false, dark = false, straight = false } = {}) => {
-    if (!kept) trial = null; last = w; work = proof || last; if (stop && !finder.contains(stage.el)) return show(); if (live || stop) return; /* the camera stays on, the shot is there when it goes off */ box.start(); setMode(mode, false); if (straight) tray.hidden = true; begun ||= shelved.load().then(found, () => {}); const p = straight || stage.asleep ? seat() : show(); /* the camera is open: its memory first, goOn() shows what has come */ up = true; if (guest) { guest = false; cover.replaceChildren(outside()); } Promise.race([begun, new Promise(r => setTimeout(r, 600))]).then(() => { looked = true; if (!dark) wake(); }); await p; // first the photos that still wait, then the camera
+    if (!kept) trial = null; last = w; work = proof || last; if (stop && !finder.contains(stage.el)) return show(); if (live || stop) return; /* the camera stays on, the shot is there when it goes off */ box.start(); setMode(mode, false); if (straight) tray.hidden = true; begun ||= shelved.load().then(found, () => {}); const p = straight || stage.asleep ? seat() : show(); /* the camera is open: its memory first, goOn() shows what has come */ up = true; if (guest) { guest = false; cover.replaceChildren(outside()); } Promise.race([begun, new Promise(r => setTimeout(r, 600))]).then(() => { looked = true; if (!dark) wake(); invite(); }); await p; // first the photos that still wait, then the camera
   };
   /** Photos of an earlier visit that have not been developed. What has been taken meanwhile comes after them: storing that alone would throw them away. */
   function found(f) {
     if (!f.length) return; const calm = !shots.length && !stop && !live; shots = [...f, ...shots]; if (calm && !told && (f.length > 1 || mode !== 'one')) el.mode('many'); if (!stop) showTray(); if (calm) lay(); else shelved.keep(shots);
     toast(mode === 'many' || mode === 'one' && calm ? '上次拍的照片還在，可以接著拍或直接沖洗。' : '上次拍的照片還在，在「多張」裡。', 5000);
   }
+  /** Said once, before anything has been touched: the page can be an app. What is taken in Safari does not go along to the Home Screen, so there this comes before the first photo. */
+  const invite = () => {
+    const k = install.how(); if (!/ask|way/.test(k) || settings.get('seen.install') || touched || !up || !looked || live || coming || stop || more || !el.isConnected || cover.childElementCount || shots.length || !work?.sample || document.hidden || document.querySelector('dialog[open]')) return;
+    settings.set('seen.install', 1); offer(); const n = note('裝成 App 更好用', `主畫面點一下就開，全螢幕，沒網路也能拍。照片不會上傳。${ios ? '先裝再拍，作品才會都在裡面。' : ''}`, [['安裝', () => install.go()], ['先用用看', null, true]]); n.classList.add('app'); n.style.pointerEvents = 'none'; setTimeout(() => { n.style.pointerEvents = ''; }, 600); /* it lies down where the modes are: a finger that is on its way to one of them still gets there */ n.prepend(h('img', { src: install.ICON, alt: '', width: 56, height: 56 })); cover.replaceChildren(n);
+  };
+  install.watch(invite);
   /** Something else needs the memory. */
   el.leave = () => { callOff(); endLive(); clearTimeout(soon); cool(); };
   el.film = item => take(item);

@@ -4,6 +4,7 @@ import { fileName } from './media/save.js';
 import { canvasOf } from './develop.js';
 import { stripSize, paintStrip } from './film/frame.js';
 import { part } from './part.js';
+import { ios } from './env.js';
 let gifWorker = null;
 /** The worker for GIFs as soon as its scripts are there; null when they do not come within some seconds: then the page does the work itself. */
 const helper = () => gifWorker ||= new Promise(yes => {
@@ -18,17 +19,25 @@ function canvasFrom({ rgba, width, height, flipY }) {
 const breath = () => new Promise(r => setTimeout(r));
 const jpeg = async c => c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: .93 }) : new Promise(r => c.toBlob(r, 'image/jpeg', .93));
 
+const did = new Set(); let most = Infinity; // the shorter sides of films that this phone has written, and the largest one it is asked for since a larger one was too much for it
 /**
  * opt: { format: 'mp4' | 'gif' | 'strip' | 'still', short: px of the shorter side, seconds (mp4) }
- * -> { file, width, height, seconds?, info?, edition }   edition: of the picture that it shows
+ * -> { file, width, height, seconds?, info?, edition, instead }   edition: of the picture that it shows, instead: the size that was asked for when the phone could only do a smaller one
+ * The encoder of some Android phones takes no film of this size, or none that stands upright: then the next smaller one is made. Every iPhone writes them all, and when it fails there, it was put to sleep: no smaller film for that.
  */
-export async function makeFile(stage, opt, { signal, onProgress = () => {} } = {}) {
+export async function makeFile(stage, opt, how) {
+  if (opt.format !== 'mp4') return develop(stage, opt, how);
+  for (let short = Math.min(opt.short, most); ;) try {
+    const r = await develop(stage, { ...opt, short }, how); did.add(short); if (short < opt.short) { r.instead = opt.short; if (!did.has(opt.short)) most = short; } return r;
+  } catch (e) { const less = [1080, 720].find(s => s < short); if (e?.code !== 'encode' || ios || !less) throw e; console.warn(e); short = less; }
+}
+async function develop(stage, opt, { signal, onProgress = () => {} } = {}) {
   const room = await stage.darkroom(opt.short, { bare: opt.format === 'strip' }), { motion, edition } = room, loop = loopOf(room.count, motion), stop = () => { if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError'); };
   try {
     const { width, height, count } = room; stop();
     if (opt.format === 'mp4') {
       const { encodeMp4, suggestBitrate } = await part('media/mp4'), n = clipLength(loop, opt.seconds), best = suggestBitrate(width, height), bitrate = opt.short <= 1080 && n <= 200 ? Math.min(best, SMALL * 240 / n) : best, at = i => loop[i % loop.length], all = new Set(loop).size, seen = new Set(); let info = null, coded = 0; const tell = () => onProgress(.5 * seen.size / all + .5 * coded);
-      const blob = await encodeMp4({ width, height, fps: 30, frameCount: n, frames: async i => { const v = await room.view(at(i)); seen.add(at(i)); tell(); await breath(); return v; }, keyOf: at, turn: turnOf(loop), bitrate, signal, onProgress: p => { coded = p; tell(); }, onInfo: i => { info = i; } }).catch(e => { throw e?.name === 'AbortError' || e?.code ? e : Object.assign(e, { code: 'encode' }); });
+      const blob = await encodeMp4({ width, height, fps: 30, frameCount: n, frames: async i => { const v = await room.view(at(i)); seen.add(at(i)); tell(); await breath(); return v; }, keyOf: at, turn: turnOf(loop), bitrate, signal, onProgress: p => { coded = p; tell(); }, onInfo: i => { info = i; } }).catch(e => { throw e?.name === 'AbortError' || typeof e?.code === 'string' ? e : Object.assign(new Error(String(e?.message || e), { cause: e }), { code: 'encode' }); }); // what a recorder throws takes no code: its own one is a number that nobody can write over
       return { file: new File([blob], fileName('mp4'), { type: 'video/mp4' }), width, height, seconds: n / 30, info, edition };
     }
     if (opt.format === 'gif') {

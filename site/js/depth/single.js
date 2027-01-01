@@ -1,5 +1,5 @@
 // One photo: how far away everything is comes from a small network (25 MB of numbers), the other viewpoints are painted. Both in workers that can be made ready ahead of time.
-import { identityPlan, cropFor, pivotDepth } from '../engine/plan.js';
+import { identityPlan, cropFor, pivotDepth, place } from '../engine/plan.js';
 import { percentile } from '../engine/image.js';
 import { SMOOTH } from '../motion.js';
 import { decode, canvasOf } from '../develop.js';
@@ -78,17 +78,29 @@ function subjectOf(d, dw, dh) {
 }
 const known = new WeakMap(); // depth map -> what follows from it. Not kept in the work: it would be stored with it, a megabyte for nothing
 function facts({ disp, dw, dh }) { let s = known.get(disp); if (!s) { const n = Float32Array.from(disp, v => v / 65535), d = normalise(n); known.set(disp, s = { n, d, auto: subjectOf(d, dw, dh) }); } return s; }
+const lain = new WeakMap(); // depth map -> the same, turned
+/** A photo that was turned in its edit (layout.turn, degrees clockwise), as a work of its own: the camera goes from side to side all the same, so the photo and its depth are turned before that. */
+export function laid(work, turn = 0) {
+  if (!turn) return work; const { disp, dw, dh } = work.extra, flat = turn % 180, W = flat ? dh : dw, H = flat ? dw : dh; let m = lain.get(disp); if (!m) lain.set(disp, m = {});
+  if (!m[turn]) { const d = m[turn] = new Uint16Array(dw * dh); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++) d[i++] = disp[turn === 90 ? (dh - 1 - x) * dw + y : turn === 180 ? (dh - 1 - y) * dw + dw - 1 - x : x * dw + dw - 1 - y]; }
+  return { ...work, turn, w: flat ? work.h : work.w, h: flat ? work.w : work.h, extra: { ...work.extra, disp: m[turn], dw: W, dh: H } };
+}
+/** The photo of such a work, no larger than max on its long side. */
+export async function photoOf({ frames, w, h, turn = 0 }, max) {
+  const flat = turn % 180, b = await decode(frames[0].blob, flat ? h : w, flat ? w : h, max); if (!turn) return b;
+  const c = canvasOf(flat ? b.height : b.width, flat ? b.width : b.height), g = c.getContext('2d', { alpha: false }); g.translate(c.width / 2, c.height / 2); g.rotate(turn * Math.PI / 180); g.drawImage(b, -b.width / 2, -b.height / 2); b.close(); c.close = () => { c.width = c.height = 1; }; return c;
+}
 /** How near everything in a photo is, 0..1: { d, dw, dh } */
 export const nearness = work => ({ d: facts(work.extra).d, dw: work.extra.dw, dh: work.extra.dh });
 /** What the views of a photo need: which depth stands still, how far the camera goes, what stays in the picture. */
 function setup(work, motion) {
-  const s = facts(work.extra), { dw, dh } = work.extra; let pivot = s.auto;
-  if (motion.spot) { const v = [], X = motion.spot.x * dw, Y = motion.spot.y * dh, r = Math.max(2, dw * .02); for (let y = Math.max(0, Y - r | 0); y < Math.min(dh, Y + r); y++) for (let x = Math.max(0, X - r | 0); x < Math.min(dw, X + r); x++) v.push(s.n[y * dw + x]); v.sort((a, b) => a - b); if (v.length) pivot = v[v.length * .6 | 0]; }
+  const s = facts(work.extra), { dw, dh } = work.extra, spot = motion.spot && place(motion.spot, work.turn) /* what was tapped is kept as a place of the photo as it was taken */; let pivot = s.auto;
+  if (spot) { const v = [], X = spot.x * dw, Y = spot.y * dh, r = Math.max(2, dw * .02); for (let y = Math.max(0, Y - r | 0); y < Math.min(dh, Y + r); y++) for (let x = Math.max(0, X - r | 0); x < Math.min(dw, X + r); x++) v.push(s.n[y * dw + x]); v.sort((a, b) => a - b); if (v.length) pivot = v[v.length * .6 | 0]; }
   const want = Math.min(TIERS[1], (motion.strength ?? .055) * .55), tier = want > TIERS[0] ? TIERS[1] : TIERS[0], amount = want / tier, gain = Math.min(tier / Math.max(s.auto, .12), tier * 2.2) * amount; return { pivot, auto: s.auto, tier, amount, gain, edge: Math.min(.12, .5 * gain * Math.max(pivot, 1 - pivot)) };
 }
 /** A plan like the one for real sweeps, but every view is a picture of its own that needs no warping. frame: its place on the graphics card, key: what is painted there. */
 export function singlePlan(work, motion, opts) {
-  const n = motion.count >= SMOOTH ? 12 : Math.max(2, motion.count), { pivot, auto, tier, amount, gain, edge } = setup(work, motion), p = identityPlan(work.w, work.h, opts); p.crop = cropFor({ ...p, hx: p.hx * (1 - 2 * edge), full: p.hx }, opts);
+  if (opts.centre) opts = { ...opts, centre: place(opts.centre, work.turn) }; const n = motion.count >= SMOOTH ? 12 : Math.max(2, motion.count), { pivot, auto, tier, amount, gain, edge } = setup(work, motion), p = identityPlan(work.w, work.h, opts); p.crop = cropFor({ ...p, hx: p.hx * (1 - 2 * edge), full: p.hx }, opts);
   p.views = Array.from({ length: n }, (_, i) => { const t = i / (n - 1) * 2 - 1; return { ...p.views[0], t, frame: 'v' + i, key: [t.toFixed(4), pivot.toFixed(3), tier, amount.toFixed(3)].join() }; }); return Object.assign(p, { pivot, auto, tier, amount, gain, edge, available: TIERS[1] / .55, single: true });
 }
 /** Paints the views of a plan and puts them on the graphics card. Newest request wins. */
@@ -102,7 +114,7 @@ export class SingleViews {
   /** A painter of our own, with the photo as it is kept, at the size the views get. */
   async wake() {
     const { work } = this, { dw, dh } = work.extra, s = facts(work.extra), p = take('easel'); this.hand = p; const [e, pic] = await Promise.all([p, (async () => {
-      const b = await decode(work.frames[0].blob, work.w, work.h, SIDE), c = canvasOf(b.width, b.height), g = c.getContext('2d', { alpha: false, willReadFrequently: true }); g.drawImage(b, 0, 0); b.close(); const d = g.getImageData(0, 0, c.width, c.height); c.width = c.height = 1; return d;
+      const b = await photoOf(work, SIDE), c = canvasOf(b.width, b.height), g = c.getContext('2d', { alpha: false, willReadFrequently: true }); g.drawImage(b, 0, 0); b.close(); const d = g.getImageData(0, 0, c.width, c.height); c.width = c.height = 1; return d;
     })()]), { width: w, height: h, data } = pic; e.size = { w, h };
     await e.ask('photo', { rgba: data, w0: w, h0: h, w, h, dw, dh }, [data.buffer]); await e.ask('map', { disp: s.d, tier: TIERS[1], auto: s.auto }); return e;
   }

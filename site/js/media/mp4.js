@@ -259,13 +259,13 @@ async function recordOnce(job, { width, height, fps, bitrate, signal, onProgress
   const stream = canvas.captureStream(fps), track = stream.getVideoTracks()[0], parts = [];
   const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bitrate });
   const stopped = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = e => no(e.error ?? new EncodeError('MediaRecorder failed')); });
-  rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); }; stopped.catch(() => {}); // it can fail long before somebody waits for it
   let i = 0; const total = job.frameCount;
   try {
     rec.start(); const t0 = performance.now();
     for (i = 1; total === undefined || i < total; i++) {
       const wait = t0 + i * 1000 / fps - performance.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
-      throwIfAborted(signal); if (!(await paint(i))) break; track.requestFrame?.(); onProgress?.(total ? i / total : 0.5);
+      throwIfAborted(signal); if (rec.state === 'inactive') { await stopped; throw new EncodeError('MediaRecorder stopped by itself'); } if (!(await paint(i))) break; track.requestFrame?.(); onProgress?.(total ? i / total : 0.5);
     }
     await new Promise(r => setTimeout(r, 1000 / fps + 60)); rec.stop(); await stopped;
   } finally { track.stop(); if (rec.state !== 'inactive') rec.stop(); }

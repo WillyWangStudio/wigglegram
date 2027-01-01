@@ -3,7 +3,7 @@
 # What belongs to one person is not in this repository, which is public: the address of the artifact, and the ids under which it keeps the numbers of the depth network. They stand in claude/ids.json (see ids.example.json), and git leaves that file alone. Without it the page works all the same, but cannot lead from the Claude app to Safari.
 # What goes into the artifact are the files of <new folder>/site, except the ones that only a public address has: LEAVE.
 import json, os, re, shutil, subprocess, sys
-here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here); out = os.path.abspath(sys.argv[1]); LEAVE = ['404.html', 'app.webmanifest', 'share.jpg', 'sw.js', 'icons/']
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here); out = os.path.abspath(sys.argv[1]); LEAVE = ['404.html', 'app.webmanifest', 'share.jpg', 'sw.js', 'icons/', 'store/']
 if os.path.exists(out) and os.listdir(out): sys.exit(out + ' is not empty')
 if (out + os.sep).startswith(root + os.sep): sys.exit('not inside of this project: it is public')
 ids = os.path.join(here, 'ids.json'); ids = json.load(open(ids, encoding='utf-8')) if os.path.exists(ids) else {'home': '', 'parts': []}
@@ -19,7 +19,7 @@ change('site/index.html', (line('http-equiv', 'Content-Security-Policy'), ''),  
     (r'(?<=</title>\n)', '<meta name="claude:search" content="用 iPhone 拍照，做成會左右晃動的立體 wigglegram。拍前或拍後都能換底片風格，顆粒、漏光、色調、晃動速度都能細調，調好可以存成自己的底片。照片上可以放中文或英文字，有雜誌封面、直書、週刊、書腰、字幕、手寫等版型，字體、顏色、大小、位置都能改。完成後輸出 MP4 影片、GIF 或底片條，存進手機相簿。">\n'),
     *((line('name', n), '') for n in ('robots', 'referrer')), *((rf'<meta property="{p}" [^>]*>\n', '') for p in ('og:url', 'og:image', 'og:image:width', 'og:image:height')))
 change('site/js/home.js', (r"HOME = ''", f"HOME = '{ids['home']}'")); change('site/js/depth/numbers.js', (r'const PARTS = \[\]', 'const PARTS = [' + ', '.join(f"'{i}'" for i in ids['parts']) + ']'))
-change('site/404.html', (r'href="/[^"]*css/app\.css"', 'href="/css/app.css"'), (r'href="/[\w-]+/">', 'href="/">')); change('vercel.json', (r'intent://[^#]+/#Intent', 'intent://*.vercel.app/#Intent'))
+change('site/404.html', (r'href="/[^"]*css/app\.css"', 'href="/css/app.css"'), (r'href="/[\w-]+/">', 'href="/">')); change('vercel.json', *((rf'intent://[^#]+/#Intent;scheme=https;{e}', f'intent://*.vercel.app/#Intent;scheme=https;{e}') for e in ('end', 'package')))
 change('ARCHITECTURE.md', (r'## The account inside claude\.ai\n.*?(?=\n## )', open(os.path.join(here, 'account.md'), encoding='utf-8').read().rstrip('\n') + '\n'))
 for f in ('tests/links.mjs', 'widget/widget.js'): change(f, ('@HOME@', ids['home']))
 for f in ('preload.py', 'public.py'): subprocess.run([sys.executable, '-I', os.path.join(out, 'tests', f)], check=True)

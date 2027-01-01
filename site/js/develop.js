@@ -49,7 +49,9 @@ export async function developClip(open, engine, o = {}) {
     try { done = await sweepOf(clip, engine, o); return done.work; } catch (e) { if (again || o.signal?.aborted || !AWAY.test(e?.code)) throw e; } finally { if (done) done.work.rest = finish(done, clip, open); else clip.close(); }
   }
 }
-const AWAY = /^(decode|timeout)$/, seen = () => new Promise(r => { if (!document.hidden) return r(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
+const AWAY = /^(decode|timeout)$/;
+/** Resolves when the page is in front of somebody: iOS stops every decoder while it is not. */
+export const seen = () => new Promise(r => { if (!document.hidden) return r(); const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); });
 /** The other frames of a clip whose first picture is on screen already. Never fails: a frame that could not be read stays empty. */
 async function finish({ work, print }, clip, open) {
   const left = () => work.frames.flatMap((f, i) => f.blob ? [] : [i]); let c = clip; if (left().length) await new Promise(r => setTimeout(r, 400)); // the first picture comes first
@@ -119,6 +121,7 @@ export async function developSingle(file, { onStep = () => {}, onSight, signal, 
 
 /** Pictures the live camera caught: [{ image (ImageBitmap or canvas) | blob, w, h, t }] in time order. */
 export async function developShots(shots, engine, { onStep = () => {}, onSight, signal } = {}) {
+  shots = await Promise.race([shots, new Promise((_, no) => signal?.addEventListener('abort', () => no(signal.reason), { once: true }))]); stop(signal); // from the finder they come while the last ones are still being packed
   if (shots.length < 3) throw new DevelopError('few'); const id = newId(), pick = spread(shots.length, LOOK_AT), [w, h] = fit(shots[0].w, shots[0].h, FULL); let k = 0;
   for (const i of pick) { stop(signal); const s = shots[i], [sw, sh] = fit(w, h, SMALL), b = s.blob ? await decode(s.blob, s.w, s.h, SMALL) : await shrink(s.image, sw, sh); if (!k) onSight?.(b, b.width, b.height); await engine.feed(id, k++, b, pick.length); onStep('read', k / pick.length); }
   const a = await engine.analyse(id, { kind: 'video', onProgress: p => onStep('align', p) }); stop(signal); const keep = worthKeeping(a, KEEP), frames = []; await engine.subset(id, keep);

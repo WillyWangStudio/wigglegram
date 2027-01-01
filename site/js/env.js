@@ -4,6 +4,10 @@ export const facts = {};
 /** The same in numbers, for the stopwatch (pace.js). */
 export const times = {};
 const ua = navigator.userAgent, touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+/** An iPad calls itself a Mac. So does an iPhone that asks for the pages of a computer (切換為電腦版網站), and only its glass is smaller: 744 points is the least of an iPad, 466 the most of a phone. */
+const small = Math.min(globalThis.screen?.width, globalThis.screen?.height), pad = /iPad/.test(ua) || touchMac && small > 700;
+/** Android. Chrome asks for the pages of a computer on its large tablets by itself, and on a phone when somebody wants that: then it says "X11; Linux" and nothing of Android. */
+export const droid = /Android/.test(ua) || /X11; Linux.*Chrome\//.test(ua) && navigator.maxTouchPoints > 1; const slab = droid && small >= 600;
 export const ios = /iPhone|iPad|iPod/.test(ua) || touchMac;
 export const webkit = ios || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua));
 export const framed = (() => { try { return self !== top; } catch { return true; } })();
@@ -16,16 +20,22 @@ export const appView = ios && !/Safari\//.test(ua) && !standalone;          // a
 export const insideOf = inClaude || standalone ? null : [['LINE', /\bLine\//], ['Messenger', /MessengerForiOS|FB_IAB\/(MESSENGER|Orca)/i], ['Threads', /Barcelona/], ['Instagram', /Instagram/], ['Facebook', /FBA[NV]|FB_IAB|FBIOS/], ['X', /Twitter/], ['TikTok', /musical_ly|Bytedance|TikTok/i], ['LinkedIn', /LinkedInApp/], ['Snapchat', /Snapchat/], ['微信', /MicroMessenger/], ['', /; wv\)/]].find(a => a[1].test(ua))?.[0] ?? (appView ? '' : null);
 /** The address of the page, without what hangs onto it. */
 export const plain = () => location.origin + location.pathname;
-/** Out of the small browser of another app into the phone's own. LINE has a documented way, the others are known from trying (github.com/shalanah/inapp-debugger). '': there is none, only the app's own menu.
- *  offline.js lets the page go nowhere else, and vercel.json (Connection-Allowlist) names the one for Android: there it must be the address of this page. */
+/** Browsers that make no proper app of a page: of what Samsung's builds the phone warns as if it were dangerous, and on an iPhone the others but Chrome lose the icon or have no entry for it. Safari or Chrome on the same phone can. */
+export const poor = ios ? /FxiOS|EdgiOS|GSA\/|OPT\/|DuckDuckGo|Ddg\//.test(ua) : /SamsungBrowser\//.test(ua);
+/** Out of the small browser of another app into the phone's own; out of a real browser into Safari or Chrome. LINE has a documented way, the others are known from trying (github.com/shalanah/inapp-debugger). '': there is none, only the app's own menu.
+ *  offline.js lets the page go nowhere else, and vercel.json (Connection-Allowlist) names the two for Android: there it must be the address of this page. */
 export function wayOut(url = plain()) {
-  if (insideOf === 'LINE') return url + '?openExternalBrowser=1'; if (/^(X|TikTok|Snapchat|微信)$/.test(insideOf)) return ''; if (!ios) return `intent://${url.replace(/^\w+:\/\//, '')}#Intent;scheme=https;end`;
+  if (insideOf === 'LINE') return url + '?openExternalBrowser=1'; if (/^(X|TikTok|Snapchat|微信)$/.test(insideOf)) return ''; if (!ios) return `intent://${url.replace(/^\w+:\/\//, '')}#Intent;scheme=https;${insideOf === null ? 'package=com.android.chrome;' : ''}end`;
   const own = { Instagram: 'instagram', Threads: 'barcelona', Messenger: 'fb-messenger' }[insideOf]; return own ? `${own}://extbrowser/?url=${encodeURIComponent(url)}` : 'x-safari-' + url;
 }
 /** What the person calls the thing in front of them. */
-export const DEVICE = /iPad/.test(ua) || touchMac ? '這台 iPad ' : ios ? '這支 iPhone ' : /Android/.test(ua) ? '這支手機' : '這台電腦';
+export const DEVICE = pad ? '這台 iPad ' : ios ? '這支 iPhone ' : slab ? '這台平板' : droid ? '這支手機' : '這台電腦';
 /** The same as a bare noun: what is saved goes to the … */
-export const PHONE = /iPad/.test(ua) || touchMac ? '平板' : ios || /Android/.test(ua) ? '手機' : '電腦';
+export const PHONE = pad || slab ? '平板' : ios || droid ? '手機' : '電腦';
+/** Where the works lie. Never "this phone": what is meant to last is saved to the phone. An app on an iPhone has a storage of its own, which goes with it. The one on Android shares that of the browser, and the roll says so (`about` in store.js). */
+export const HERE = standalone ? '這個 App ' : '這個瀏覽器';
+/** How a visit ends, and with it what is kept in the page only. */
+export const END = standalone ? '關掉 App' : '關掉網頁';
 /** What is moved sideways while shooting: whoever sits at a computer does that with a phone. */
 export const HAND = PHONE === '平板' ? '平板' : '手機', HELD = PHONE === '平板' ? '整台平板' : '整支手機';
 /** For sentences about what Apple's system does. Only where `ios` is true. */

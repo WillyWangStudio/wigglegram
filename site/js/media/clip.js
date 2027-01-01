@@ -1,7 +1,7 @@
 // clip.js - reads a sweep video (iPhone MOV/MP4, MediaRecorder MP4) and hands out upright frames.
 //
-//   const clip = await openClip(file, { signal });
-//   clip.width, clip.height      display size (rotation and pixel aspect already applied)
+//   const clip = await openClip(file, { signal, turn });                     turn: 90, 180 or 270, clockwise, for a file that does not say how its pictures lie (media/live.js)
+//   clip.width, clip.height      display size (rotation, turn and pixel aspect already applied)
 //   clip.duration                seconds
 //   clip.frameTimes              presentation time of every visible frame, ascending, seconds
 //   clip.codec, clip.hdr, clip.rotation, clip.kind ('webcodecs' | 'video')
@@ -33,20 +33,20 @@ async function film(blob) {
   if (!webm && !/^(ftyp|moov|mdat|wide|free|skip|pnot|uuid)$/.test(box)) throw new ClipError('read', 'Not a film');
 }
 
-export async function openClip(blob, { signal, prefer = 'webcodecs', inMemoryLimit = IN_MEMORY } = {}) {
+export async function openClip(blob, { signal, turn = 0, prefer = 'webcodecs', inMemoryLimit = IN_MEMORY } = {}) {
   throwIfAborted(signal); await film(blob); await tools();
   let info = null, why = null;
   try { info = await demux(blob, inMemoryLimit); } catch (e) { if (e.code === 'read') throw e; why = e; }
   throwIfAborted(signal);
   if (info && prefer !== 'video' && typeof VideoDecoder !== 'undefined') {
     try {
-      const clip = await openWebCodecs(info, signal);
+      const clip = await openWebCodecs(info, turn, signal);
       if (clip) return clip;
       why = new ClipError('codec', `VideoDecoder does not support ${info.codec}`);
     } catch (e) { if (e.name === 'AbortError') throw e; why = e; }
   }
   if (typeof document === 'undefined') { info?.input.dispose(); throw why ?? new ClipError('codec', 'No VideoDecoder and no <video> element here'); }
-  try { return await openVideoElement(blob, info, signal); } catch (e) {
+  try { return await openVideoElement(blob, info, turn, signal); } catch (e) {
     info?.input.dispose();
     if (e.name === 'AbortError') throw e;
     throw new ClipError(info ? 'codec' : 'not-video', info ? `Cannot decode ${info.codec} in this browser` : 'Not a readable video', why ?? e);
@@ -137,7 +137,7 @@ async function withoutEditLists(blob, limit) {
 }
 
 // ------------------------------------------------------------------------------------------------ WebCodecs
-async function openWebCodecs(info, signal) {
+async function openWebCodecs(info, turn, signal) {
   const { track, config, frameTimes, mediaTimes } = info;
   if (!config) return null;
   if (!(await track.canDecode())) return null;
@@ -145,7 +145,7 @@ async function openWebCodecs(info, signal) {
   const N = frameTimes.length;
   // ask for a point inside the frame, not its exact start, so rounding can never pick the neighbour
   const probe = i => mediaTimes[i] + 0.25 * ((mediaTimes[i + 1] ?? mediaTimes[i] + info.typical) - mediaTimes[i]);
-  const painter = makePainter(info.width, info.height); let fix;                                // HDR correction, chosen by the label of the first decoded frame
+  const painter = makePainter(info, turn); let fix;                                            // HDR correction, chosen by the label of the first decoded frame
 
   async function* framesAt(indices, { maxSize, as = 'bitmap', signal: s = signal } = {}) {
     const order = indices.map((v, k) => [v, k]).sort((a, b) => a[0] - b[0]);
@@ -157,7 +157,7 @@ async function openWebCodecs(info, signal) {
         const { value: sample, done } = await it.next();
         if (done || !sample) { sample?.close(); throw new ClipError('decode', `Frame ${index} could not be decoded`); }
         if (fix === undefined) fix = info.hdr ? hdrToSdr(info.colorSpace, sample.colorSpace) : null;
-        let out; try { out = await painter((g, w, h) => { sample.draw(g, 0, 0, w, h); fix?.(g, w, h); }, maxSize, as); } finally { sample.close(); }
+        let out; try { out = await painter((g, w, h) => sample.draw(g, 0, 0, w, h), maxSize, as, fix); } finally { sample.close(); }
         yield Object.assign(out, { index, position, time: frameTimes[index], exact: true });
       }
     } catch (e) { throw e.name === 'AbortError' || e instanceof ClipError || e instanceof RangeError ? e : new ClipError('decode', 'Decoding failed: ' + e.message, e); }
@@ -170,7 +170,7 @@ async function openWebCodecs(info, signal) {
 }
 
 // ------------------------------------------------------------------------------------------------ <video> fallback
-async function openVideoElement(blob, info, signal) {
+async function openVideoElement(blob, info, turn, signal) {
   // A File from iOS can come without a type, so label the copy by its own header and try the other label if the first is refused
   const brand = String.fromCharCode(...new Uint8Array(await blob.slice(8, 12).arrayBuffer()));
   const types = brand === 'qt  ' ? ['video/quicktime', 'video/mp4'] : ['video/mp4', 'video/quicktime'];
@@ -198,7 +198,7 @@ async function openVideoElement(blob, info, signal) {
     const meta = info ?? { rotation: 0, flip: false, hdr: false, colorSpace: null, codec: 'unknown', typical: 1 / 30, approximate: true,
       frameTimes: Float64Array.from({ length: Math.max(1, Math.floor(duration * 30 + 1e-3)) }, (_, i) => i / 30) };
     Object.assign(meta, { width: v.videoWidth, height: v.videoHeight, duration: info?.duration ?? duration });
-    const { frameTimes } = meta, painter = makePainter(meta.width, meta.height), end = Math.max(0, duration - 1e-3);
+    const { frameTimes } = meta, painter = makePainter(meta, turn), end = Math.max(0, duration - 1e-3);
     /** Brings the picture that covers [from, to) into the element. false: it may be another one, `shown` says which if the browser told. */
     const show = async (from, to) => {
       const right = () => shown >= from - 2e-3 && shown < to - 2e-3;
@@ -237,16 +237,18 @@ function publicClip(info, kind, framesAt, close) {
   };
 }
 
-function makePainter(W, H) {
-  let canvas = null, g = null;
-  return async (draw, maxSize, as) => {
+/** of: { width, height } as the file says it; turned on its side the other way round from here on. draw(g, w, h): into a box of that size that lies as the file says. after(g, w, h): on the finished picture. */
+function makePainter(of, turn) {
+  const side = turn % 180 !== 0, [W, H] = side ? [of.height, of.width] : [of.width, of.height]; Object.assign(of, { width: W, height: H }); let canvas = null, g = null;
+  return async (draw, maxSize, as, after) => {
     const k = maxSize ? Math.min(1, maxSize / Math.max(W, H)) : 1, w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
     if (!canvas || canvas.width !== w || canvas.height !== h) {
       canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
       g = canvas.getContext('2d', { alpha: false });
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    draw(g, w, h);
+    if (turn) { const [a, b] = side ? [h, w] : [w, h]; g.save(); g.translate(w / 2, h / 2); g.rotate(turn * Math.PI / 180); g.translate(-a / 2, -b / 2); draw(g, a, b); g.restore(); } else draw(g, w, h);
+    after?.(g, w, h);
     if (as === 'canvas') return { image: canvas, width: w, height: h, close() {} };
     const image = canvas.transferToImageBitmap ? canvas.transferToImageBitmap() : await createImageBitmap(canvas);
     return { image, width: w, height: h, close: () => image.close() };

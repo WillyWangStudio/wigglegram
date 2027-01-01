@@ -1,19 +1,20 @@
 // The light table: everything about a finished shot can still be changed here.
-import { h, ico, tool, toast, segment, clamp, later, enter } from './dom.js';
+import { h, ico, tool, toast, segment, later, enter } from './dom.js';
 import { dial } from './dial.js';
-import { app, load, VERDICTS, say as sorry } from '../app.js';
+import { app, load, turnTo, VERDICTS, say as sorry } from '../app.js';
 import { filmBox } from './films.js';
 import { keepSheet } from './keep.js';
 import { note } from './busy.js';
 import { quiet } from './stage.js';
 import { saveButton } from './export.js';
 import { ADJ, dialFor, lookById, resolve } from '../film/looks.js';
-import { ASPECTS, dateText, cleanDate, oddDate } from '../film/frame.js';
+import { ASPECTS, shapeOf, dateText, cleanDate, oddDate } from '../film/frame.js';
 import { settings, works } from '../store.js';
 import { SMOOTH } from '../motion.js';
 import { verdict } from '../develop.js';
 import { pace } from '../pace.js';
 import { part } from '../part.js';
+import { droid } from '../env.js';
 
 const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v * 100)), share = v => String(Math.round(v * 100)), words = (less, more = '') => v => sign(v) + (v < 0 ? less && `　${less}` : v > 0 ? more && `　${more}` : ''); // what a side does, where its name does not say it
 const TONE = [['ev', 'sun', '曝光', v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace(/\.?0+$/, '')], ['contrast', 'contrast', '對比'], ['highlights', 'bright', '亮部'], ['shadows', 'dark', '暗部'], ['fade', 'fade', '褪色', words('黑色更深')], ['temp', 'temp', '色溫', words('偏冷', '偏暖')], ['tint', 'tint', '色調', words('偏綠', '偏洋紅')], ['sat', 'sat', '飽和'], ['strength', 'strength', '濃度', share]];
@@ -21,6 +22,7 @@ const FEEL = [['grain', 'grain', '顆粒', share], ['grainSize', 'grainSize', '�
 const LEAKS = [1, 2, 24, 13, 6, 4, 60, 9, 11, 21, 26, 16]; // right, left, below, above in turn, orange and pink
 const COUNTS = [[2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8'], [SMOOTH, '滑順']];
 const SHAPES = [['shot', '原比例'], ['3:4', '3:4'], ['4:5', '4:5'], ['1:1', '1:1'], ['9:16', '9:16'], ['4:3', '4:3'], ['3:2', '3:2'], ['16:9', '16:9'], ['5:4', '5:4'], ['2:3', '2:3']];
+const TURNS = [[0, '不轉'], [90, '右轉'], [180, '倒過來'], [270, '左轉']];
 const FRAMES = [['none', '無'], ['white', '白邊'], ['black', '黑邊'], ['instant', '相紙'], ['rebate', '齒孔']];
 
 export function editScreen({ back, again }) {
@@ -85,10 +87,11 @@ export function editScreen({ back, again }) {
   }
   function framePanel() {
     return railOf([
-      { id: 'aspect', icon: 'aspect', label: '比例', control: () => { const same = SHAPES.find(([k]) => k !== 'shot' && Math.abs(ASPECTS[k] / (work.w / work.h) - 1) < .01)?.[0], { aspect } = app.edit.layout; return segment(same ? SHAPES.filter(([k]) => k !== same) : SHAPES, aspect === same ? 'shot' : aspect, v => { change(e => { e.layout.aspect = v; }); loose(); }, '比例'); } }, // the shape that the shot has anyway is not offered twice
+      { id: 'aspect', icon: 'aspect', label: '比例', control: () => { const same = SHAPES.find(([k]) => k !== 'shot' && Math.abs(ASPECTS[k] / shape() - 1) < .01)?.[0], { aspect } = app.edit.layout; return segment(same ? SHAPES.filter(([k]) => k !== same) : SHAPES, aspect === same ? 'shot' : aspect, v => { change(e => { e.layout.aspect = v; }); loose(); }, '比例'); } }, // the shape that the shot has anyway is not offered twice
       { id: 'border', icon: 'border', label: '邊框', moved: () => app.edit.layout.border !== 'none', control: () => segment(FRAMES, app.edit.layout.border, v => { change(e => { e.layout.border = v; }); railOf.touch(); }, '邊框') },
       { id: 'date', icon: 'date', label: '日期', moved: () => app.edit.layout.date.on, control: dateControl },
-      { id: 'zoom', icon: 'zoom', label: '縮放', moved: () => app.edit.layout.zoom > 1, control: () => { const d = dial({ min: 1, max: 2.5, step: .05, value: app.edit.layout.zoom, base: 1, label: '縮放', format: v => v === 1 ? plan?.crop.loose ? '拖畫面可移動' : '不裁切' : `${v.toFixed(2).replace(/0$/, '')}×　拖畫面可移動`, oninput: v => change(e => { e.layout.zoom = v; }, { draft: true }), onchange: v => { change(e => { e.layout.zoom = v; }); railOf.touch(); said(); } }), said = () => stage.calm().then(d.again, () => {}); /* only the new plan knows whether there is room to move it */ said(); return d; } }
+      { id: 'zoom', icon: 'zoom', label: '縮放', moved: () => app.edit.layout.zoom > 1, control: () => { const d = dial({ min: 1, max: 2.5, step: .05, value: app.edit.layout.zoom, base: 1, label: '縮放', format: v => v === 1 ? plan?.crop.loose ? '拖畫面可移動' : '不裁切' : `${v.toFixed(2).replace(/0$/, '')}×　拖畫面可移動`, oninput: v => change(e => { e.layout.zoom = v; }, { draft: true }), onchange: v => { change(e => { e.layout.zoom = v; }); railOf.touch(); said(); } }), said = () => stage.calm().then(d.again, () => {}); /* only the new plan knows whether there is room to move it */ said(); return d; } },
+      { id: 'turn', icon: 'turn', label: '轉向', moved: () => !!app.edit.layout.turn, control: () => segment(TURNS, app.edit.layout.turn || 0, v => { change(e => turnTo(e, v)); railOf.touch(); }, '轉向') }
     ], 'frame');
   }
   function dateControl() {
@@ -101,14 +104,14 @@ export function editScreen({ back, again }) {
   const at = e => { const b = stage.canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
   let down = null, hold = 0;
   const bare = on => { if (stage.player.bare === on) return; stage.player.bare = on; stage.player.redraw(); if (on) say('原片'); else cap.classList.remove('on'); };
-  finder.addEventListener('pointerdown', e => { if (e.button || (down && !e.isPrimary) /* a second finger */ || !stage.el.contains(e.target) || !el.isConnected) return; clearTimeout(hold); stage.el.setPointerCapture?.(e.pointerId); down = { id: e.pointerId, x: e.clientX, y: e.clientY, c: centreNow(), moved: false }; hold = setTimeout(() => { if (down && !down.moved) { down.long = true; bare(true); } }, 330); });
+  finder.addEventListener('pointerdown', e => { if (e.button || (down && !e.isPrimary) /* a second finger */ || !stage.el.contains(e.target) || !el.isConnected) return; clearTimeout(hold); stage.el.setPointerCapture?.(e.pointerId); down = { id: e.pointerId, x: e.clientX, y: e.clientY, c: stage.centre(), moved: false }; hold = setTimeout(() => { if (down && !down.moved) { down.long = true; bare(true); } }, 330); });
   finder.addEventListener('pointermove', e => {
     if (!down || down.long || e.pointerId !== down.id) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; if (!down.moved && Math.hypot(dx, dy) < 9) return; down.moved = true; clearTimeout(hold); if (!(down.can ??= movable())) return; /* for the whole way, whatever each plan on it says */
-    const b = stage.canvas.getBoundingClientRect(), k = plan.crop; change(q => { q.layout.centre = { x: clamp(down.c.x - dx / b.width * k.hw / plan.hx, 0, 1), y: clamp(down.c.y - dy / b.height * k.hh / plan.hy, 0, 1), wide: 1 }; }, { draft: true });
+    const b = stage.canvas.getBoundingClientRect(); change(q => { q.layout.centre = stage.drag(down.c, dx / b.width, dy / b.height); }, { draft: true });
   });
   /** The shape or the zoom leaves out a part of the picture: a finger brings it back. */
-  const movable = () => !!plan && (app.edit.layout.zoom > 1 || plan.crop.loose), loose = () => stage.calm().then(() => { const a = ASPECTS[app.edit.layout.aspect]; if (el.isConnected && a && Math.abs(a / (work.w / work.h) - 1) > .05 && plan?.crop.loose) say('拖一下畫面', '選要留下的部分'); }).catch(() => { /* said elsewhere */ });
-  const centreNow = () => plan ? { x: plan.crop.cx / plan.hx / 2 + .5, y: plan.crop.cy / plan.hy / 2 + .5 } : { x: .5, y: .5 };
+  const movable = () => !!plan && (app.edit.layout.zoom > 1 || plan.crop.loose), loose = () => stage.calm().then(() => { const a = ASPECTS[app.edit.layout.aspect]; if (el.isConnected && a && Math.abs(a / shape() - 1) > .05 && plan?.crop.loose) say('拖一下畫面', '選要留下的部分'); }).catch(() => { /* said elsewhere */ });
+  const shape = () => shapeOf(app.edit.layout, work.w / work.h);
   for (const t of ['pointerup', 'pointercancel']) finder.addEventListener(t, e => {
     if (!down || e.pointerId !== down.id) return; clearTimeout(hold); const d = down; down = null; if (d.long) return bare(false); if (d.moved) { if (d.can) change(() => {}); return; } if (t === 'pointercancel') return;
     const [u, v] = at(e), choosing = tab === 'motion' && chosen.motion === 'spot'; if (tab === 'text') return void pen?.clear(); if (!choosing) { const id = stage.wordAt(u, v); if (id) return show('text', id); } const s = stage.spotAt(u, v); if (!s) return; const f = finder.getBoundingClientRect(); ring.style.left = e.clientX - f.left + 'px'; ring.style.top = e.clientY - f.top + 'px'; ring.classList.add('on'); setTimeout(() => ring.classList.remove('on'), 900);
@@ -117,17 +120,19 @@ export function editScreen({ back, again }) {
   addEventListener('keydown', e => { if (!el.isConnected || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); step(...(e.shiftKey ? [future, past] : [past, future])); } else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); toggle(); } });
 
   /* ---------- coming and going ---------- */
+  /** Android's "back" (the gesture or the key): out of the writing, then to the camera, and only from there out of the app. A sheet that is open comes first: it listens for itself, but this one is asked before it when the picture was done behind it. */
+  let way = null; const listen = on => { way?.destroy(); way = null; if (!on || !droid || !globalThis.CloseWatcher) return; way = new CloseWatcher(); way.onclose = () => { way = null; if (!el.isConnected) return; const top = [...document.querySelectorAll('dialog[open]')].pop(); if (top) { top.shut?.(); return listen(true); } if (!el.classList.contains('writing')) return void back(); pen?.clear(); listen(true); }; };
   stage.ongone = w => { if (w === work && el.isConnected) el.enter(w); }; // says that the picture could not be painted
   works.watch(() => { saving.hidden = !work || !works.saving(work.id); });
   el.enter = async (w, { fresh = false, rescue, film = null } = {}) => {
-    work = w; app.work = w; app.edit = structuredClone(w.edit); base = structuredClone(app.edit); past = []; future = []; if (film) { app.edit = load(app.edit, film, { shot: w }); if (JSON.stringify(app.edit) !== JSON.stringify(base)) { past.push(base); w.edit = app.edit; base = structuredClone(app.edit); store(); picture(); } } marks(); finder.prepend(stage.el); stage.player.bare = false; cover.replaceChildren(); stage.onplan = p => { plan = p; if (tab === 'motion' && !moving && work.kind !== 'photos' && Math.abs(deepest() - room) > .001) show('motion'); }; show(tab === 'film' || fresh ? 'film' : tab); toggle(!quiet);
+    listen(true); work = w; app.work = w; app.edit = structuredClone(w.edit); base = structuredClone(app.edit); past = []; future = []; if (film) { app.edit = load(app.edit, film, { shot: w }); if (JSON.stringify(app.edit) !== JSON.stringify(base)) { past.push(base); w.edit = app.edit; base = structuredClone(app.edit); store(); picture(); } } marks(); finder.prepend(stage.el); stage.player.bare = false; cover.replaceChildren(); stage.onplan = p => { plan = p; if (tab === 'motion' && !moving && work.kind !== 'photos' && Math.abs(deepest() - room) > .001) show('motion'); }; show(tab === 'film' || fresh ? 'film' : tab); toggle(!quiet);
     try { if (stage.work?.id === w.id && (stage.pending || stage.plan?.views.length > 1)) await stage.update(app.edit); else await stage.open(w, app.edit); } catch (e) { if (work === w && e?.name !== 'AbortError') { console.warn(e); pace.bad('畫面', e); cover.replaceChildren(note('畫面沒有畫完', sorry(e), [['再試一次', () => { stage.work = null; el.enter(w); }], ['知道了', null, true]])); } return; } if (work !== w) return; plan = stage.plan; save.start(); saving.hidden = !works.saving(w.id); if (!w.thumb || w.still) picture();
     const bad = verdict(w); if (fresh && bad) { const [title, text] = VERDICTS[bad === 'small' && w.kind !== 'video' ? 'tiny' : bad]; cover.replaceChildren(note(title, text, [bad !== 'small' && w.kind !== 'single' && ['改用單張立體', () => rescue?.(w)], ['就這樣', null, true]].filter(Boolean))); } else {
       const first = !settings.get('seen.edit'), shots = w.kind === 'photos' ? w.frames.length : 0; if (first) { settings.set('seen.edit', 1); setTimeout(() => say('點畫面選主體', '長按看原片'), 700); }
       if (fresh) setTimeout(() => stage.calm().then(() => { if (work !== w) return; loose(); if (plan?.views.length > 1 && plan.views.length < shots) toast(leftOut(shots), 6000); }).catch(() => { /* said elsewhere */ }), first ? 2700 : 700);
     }
   };
-  el.leave = async () => { if (!work) return; pen?.leave(); save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if (!work.thumb && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none */ else { if (stage.pending) await Promise.race([stage.calm(), new Promise(r => setTimeout(r, 1200))]); /* letters on their way: the small picture is to have them, too */ await picture.now(); } stage.onplan = null; app.work = null; };
+  el.leave = async () => { listen(false); if (!work) return; pen?.leave(); save.stop(); work.edit = structuredClone(app.edit); moving = false; stage.player.stay(null); stage.player.bare = false; stage.paused = quiet; store.now(); if ((!work.thumb || stage.single && stage.plan?.views.length === 1 /* the flat photo in a new shape */) && !work.sample && stage.work?.id === work.id && !stage.wait.hidden) { await snap(true); picture(); } /* its views are still being painted: one still picture is better than none, or than one in the shape of before */ else { if (stage.pending) await Promise.race([stage.calm(), new Promise(r => setTimeout(r, 1200))]); /* letters on their way: the small picture is to have them, too */ await picture.now(); } stage.onplan = null; app.work = null; };
   /** A question about the work on the table: it goes when another one comes. False when something else is being said. */
   el.ask = q => { if (cover.childElementCount) return false; cover.append(q); return true; };
   /** The page goes out of sight: what was changed in the last moment is written now. */

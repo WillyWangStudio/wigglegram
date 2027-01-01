@@ -70,13 +70,16 @@ const K = {
   'person far off, small, in a street': () => { const h = eye(), z = R(4, 6), a = R(2.5, 4); return [far(), ['X', (x, y) => { const q = Math.abs(x) > .02 ? a / Math.abs(x) : 99; return q < 30 && y * q < h ? q : 0; }, .85], ['fl', plane(h, 40), .8], ['S', body(z, R(-.08, .08) * z, h - 1.7)]]; },
 };
 
-let sum = 0, low = 1, bad = 0; const kinds = Object.entries(K), t0 = performance.now(); let calls = 0;
+/** The same shot as it lies when it has to be turned by t to stand: whoever stands still must be the same one then. */
+const lay = (a, t) => ({ ...a, w: t % 180 ? a.h : a.w, h: t % 180 ? a.w : a.h, pts: a.pts.map(({ x, y }) => t === 90 ? { x: y, y: -x } : t === 180 ? { x: -x, y: -y } : { x: -y, y: x }) });
+
+let lain = 0, other = 0, sum = 0, low = 1, bad = 0; const kinds = Object.entries(K), t0 = performance.now(); let calls = 0;
 for (const [name, make] of kinds) {
-  s = SEED; let n = 0, ok = 0; for (let i = 0; i < N; i++) { const a = shoot(make(), { portrait: rnd() < .7, tilt: R(-.06, .1) }), sub = a.rho.filter((_, j) => a.lab[j] === 'S'); if (sub.length < 12) continue; n++; calls++; if (Math.abs(pivotDepth(a, null) - pct(sub, .5)) < .1 * (a.near - a.far)) ok++; }
+  s = SEED; let n = 0, ok = 0; for (let i = 0; i < N; i++) { const a = shoot(make(), { portrait: rnd() < .7, tilt: R(-.06, .1) }), sub = a.rho.filter((_, j) => a.lab[j] === 'S'); if (sub.length < 12) continue; n++; calls++; const d = a.near - a.far, r = pivotDepth(a, null); if (Math.abs(r - pct(sub, .5)) < .1 * d) ok++; if (i < 6) for (const t of [90, 180, 270]) { lain++; if (Math.abs(pivotDepth(lay(a, t), null, t) - r) > .002 * d) other++; } }
   const q = ok / n; sum += q; low = Math.min(low, q); if (q < .85) bad++; console.log((q < .85 ? 'BAD ' : 'ok  ') + name.padEnd(58) + Math.round(100 * q) + ' %');
 }
 const mean = sum / kinds.length; console.log(`${kinds.length} kinds, mean ${(100 * mean).toFixed(1)} %, lowest ${Math.round(100 * low)} %, ${((performance.now() - t0) / calls).toFixed(1)} ms each with drawing`);
 // The same rule on the depth map of a single photo: a friend, low in the picture, before a tower
 const dw = 364, dh = 484, f = [far(), ['w', wall(20, -3, 4, -16, 1.5)], ['fl', plane(1.5, 70)], ['S', body(2.3, .1, .05)]], map = new Float32Array(dw * dh), mine = []; for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) { let z = 90, n = ''; for (const [name, g] of f) { const q = g((x - dw / 2) / 460, (y - dh / 2) / 460); if (q) { z = q; n = name; } } map[y * dw + x] = 1 / z; if (n === 'S') mine.push(1 / z); }
 const hi = map.reduce((a, v) => Math.max(a, v)), lo = map.reduce((a, v) => Math.min(a, v)), P = singlePlan({ w: 1200, h: 1596, extra: { disp: Uint16Array.from(map, v => (v - lo) / (hi - lo) * 65535), dw, dh } }, { count: 4, strength: .055 }, {}), want = (pct(mine, .5) - lo) / (hi - lo), one = Math.abs(P.pivot - want) < .1; console.log((one ? 'ok  ' : 'BAD ') + `single photo: stands still at ${P.pivot.toFixed(2)}, the friend is at ${want.toFixed(2)}`);
-process.exit(bad || !one || mean < .97 ? 1 : 0);
+console.log((other ? 'BAD ' : 'ok  ') + `put upright with 轉向: another subject in ${other} of ${lain}`); process.exit(bad || !one || other || mean < .97 ? 1 : 0);

@@ -1,7 +1,7 @@
 // What stays: settings and own films (localStorage plus a private document), works (IndexedDB, and the artifact's private storage
 // when the person wants that, because an iPhone clears what a page inside claude.ai keeps in the browser).
 import { connect, docs, cloudWorks, canKeepWorks } from './cloud.js';
-import { webkit, framed, inClaude, PHONE, DEVICE, hanging, limit } from './env.js';
+import { webkit, ios, framed, standalone, inClaude, PHONE, DEVICE, HERE, END, hanging, limit } from './env.js';
 const mem = new Map(), stuck = new Set(); let shut = false; // stuck: the browser would not take the newest value, so the one in the page counts. shut: all has been cleared, nothing is written any more
 const local = {
   get(k, d) { if (stuck.has(k)) return mem.get(k); try { const v = localStorage.getItem('hp.' + k); return v == null ? (mem.has(k) ? mem.get(k) : d) : JSON.parse(v); } catch { return mem.has(k) ? mem.get(k) : d; } },
@@ -144,6 +144,8 @@ const wants = () => settings.get('cloud', null); // null: not asked yet
 const printed = async w => { await w.rest; return sofar(w); };
 async function sofar(w) { const have = w.frames.flatMap((f, i) => f.blob ? [i] : []); return have.length === w.frames.length ? w : { ...w, frames: have.map(i => w.frames[i]), analysis: (await import('./engine/plan.js')).subset(w.analysis, have) }; }
 
+/** An iPhone keeps nothing of a private window, nor of the small one that a scanned code can open in. A page there gets 1 GB of room, and elsewhere more than half of what the whole phone has. */
+let brief = false; if (ios && !framed && !standalone) globalThis.navigator?.storage?.estimate?.().then(e => { brief = e.quota < 1.5e9; }, () => {});
 let making = 0; const chores = new Set(); // what another visit has left to be deleted, and this one has taken on. Once: settle() tries it again by itself, and the roll reads the list again after each try
 export const works = {
   /** Something is being developed: -> to be called when that is over. */
@@ -151,7 +153,9 @@ export const works = {
   /** Does the page hold a shot that is nowhere else yet? Of 不留底 nothing counts: that may go at any moment. */
   only: () => !trace.none() && (making > 0 || [...volatile.keys()].some(id => !trace.holds(id))),
   /** Will a work still be there next time without the cloud? */
-  get lasting() { return !(framed && webkit) && !trace.none(); },
+  get lasting() { return !(framed && webkit) && !brief && !trace.none(); },
+  /** Is this a window that forgets everything, and nobody may have noticed? */
+  get brief() { return brief; },
   canAsk: () => canKeepWorks() && wants() === null && !works.lasting,
   keeps: () => canKeepWorks() && wants() === true,
   can: canKeepWorks,
@@ -233,7 +237,7 @@ export const works = {
   stored: id => cloudWorks.has(id),
   /** A work that was read a while ago, with what has been changed on it since then, here or in another visit. */
   fresh(w) { const c = cloudWorks.row(w.id); return fresh(c && newer(c, w) ? { ...w, edit: structuredClone(c.edit), at: c.at } : w); },
-  about: () => joining ? '' : away ? `現在連不到你的 Claude 帳號，先看得到${DEVICE}裡的。網路好了會自己補上。` : works.keeps() ? '作品存在你的 Claude 帳號裡，跟著這個網頁。只要不分享網頁，就只有你看得到；刪掉網頁，作品也會一起刪掉。' : works.lasting ? inClaude ? `作品存在這個瀏覽器裡，清除網站資料就會不見。喜歡的記得存到${PHONE}。` : `作品只存在這個瀏覽器裡，沒有上傳，別人看不到。很久沒打開或清除網站資料，就會不見，喜歡的記得存到${PHONE}。` : `作品只留到關掉這個網頁為止。喜歡的記得存到${PHONE}。`
+  about: () => joining ? '' : away ? `現在連不到你的 Claude 帳號，先看得到${DEVICE}裡的。網路好了會自己補上。` : works.keeps() ? '作品存在你的 Claude 帳號裡，跟著這個網頁。只要不分享網頁，就只有你看得到；刪掉網頁，作品也會一起刪掉。' : works.lasting ? inClaude ? `作品存在這個瀏覽器裡，清除網站資料就會不見。喜歡的記得存到${PHONE}。` : `作品只存在${HERE}裡，沒有上傳，別人看不到。${!standalone ? '很久沒打開或清除網站資料，就會不見' : ios ? '刪掉 App，作品也會一起刪掉' : '清除瀏覽器的資料，這裡的也會不見'}，喜歡的記得存到${PHONE}。` : `作品只留到${END}為止。喜歡的記得存到${PHONE}。`
 };
 /** These were deleted in another tab. works.ongone(is): what the page shows of them goes too (main.js). */
 const lose = (ids, is = id => ids.includes(id)) => { for (const id of ids) { dead.add(id); volatile.delete(id); newest.delete(id); laid.delete(id); } tell(true); return works.ongone?.(is); };

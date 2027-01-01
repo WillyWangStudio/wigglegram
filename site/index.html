@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/nC/lhBLGr7/8yaq5K4inYHKEvsm+RG9arQ5d0VQbzk=' 'sha256-XTzUKd8RwykJunrKNlKhSVPsiQfVjXBjMRkBCP8nx8A=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-j6tHTdJPS9HmAniV5qsN3QjEXfE+FrcqKJCyfUtz35o=' 'sha256-S9JtJgpAhQTB2qwFjc9XTKEmYkVFohGkmtH9FX5bCs0=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>晃片底片相機</title>
 <meta name="description" content="拍一張，晃起來。底片風格、細調、輸出影片或 GIF。照片只在你的手機裡處理，不會上傳。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,8 +11,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="晃片">
-<meta name="rules" content="f0b9d17795d9">
-<meta name="version" content="5edbaf69dd77">
+<meta name="rules" content="9503b917e597">
+<meta name="version" content="a43f47c87c5f">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
@@ -46,6 +46,8 @@ function broken() {
 addEventListener('error', function (e) {
   var t = e.target, n; if (t.tagName === 'SCRIPT' || e.error instanceof SyntaxError /* it has come, and asks another one for a name that is not in there */) broken(); else if (t.tagName === 'LINK' && t.rel === 'stylesheet') { n = t.n = (t.n || 0) + 1; setTimeout(function () { t.href = t.href.split('?')[0] + '?' + n; }, 500 * Math.min(n, 8)); }
 }, true);
+/* A browser that can make an app of the page says so, perhaps before the rest is here: js/install.js. */
+var offer = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; dispatchEvent(new Event('offer')); });
 /* Nor does the net always say so: nothing has come for a while. */
 var got = 0, still = 0, watch = setInterval(function () { var n = performance.getEntriesByType('resource').length; if (here()) return clearInterval(watch); still = n === got ? still + 1 : 0; got = n; if (still === 20) broken(); }, 1000);
 </script>
@@ -87,6 +89,7 @@ import './js/ui/keep.js';
 import './js/ui/sheet.js';
 import './js/ui/busy.js';
 import './js/ui/help.js';
+import './js/install.js';
 import './js/pace.js';
 import './js/home.js';
 import './js/ui/privacy.js';

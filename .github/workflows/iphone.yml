@@ -71,22 +71,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: # the smallest one with an old iOS, and what is sold now with the newest
+        include: # the smallest one with an old iOS, and the two that Safari's menus differ in
           - { os: macos-15, ios: '18', model: 'iPhone SE (3rd generation)' }
-          - { os: macos-26, ios: '', model: 'iPhone 17' }
+          - { os: macos-26, ios: '26', model: 'iPhone 17' }
+          - { os: xcode-27, ios: '27', model: 'iPhone 17' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: A finger, the photos of the phone, its keyboard and its share sheet
+      - name: Onto the Home Screen, the way the page says it # the first, since only a phone that has never been there gets the card
         continue-on-error: true
         run: |
           set +e; mkdir -p out
           for i in $(seq 90); do curl -sf "https://willywangstudio.github.io/wigglegram/" | grep -q "$(grep -o 'name="version" content="[0-9a-f]*"' site/index.html)" && break; sleep 10; done; echo "online after $((i * 10)) s"
+          TEST=testInstall bash tests/touch/run.sh out/install "https://willywangstudio.github.io/wigglegram/" '${{ matrix.ios }}' '${{ matrix.model }}'
+      - name: A finger, the photos of the phone, its keyboard and its share sheet
+        continue-on-error: true
+        run: |
+          set +e; mkdir -p out
           bash tests/touch/run.sh out "https://willywangstudio.github.io/wigglegram/" '${{ matrix.ios }}' '${{ matrix.model }}'
       - name: What is worth keeping
         if: always()
-        run: rm -f out/*-library.jpg out/*-chosen.jpg out/*.MP4; ! grep -q 'all right' out/touch.txt || rm -f out/*.tree.txt out/run.txt # not the photos that Apple puts into a simulator
+        run: rm -f out/*-library.jpg out/*-chosen.jpg out/*.MP4 out/install/*.MP4; for d in out out/install; do ! grep -q 'all right' $d/touch.txt || rm -f $d/*.tree.txt $d/run.txt; done # not the photos that Apple puts into a simulator
       - uses: actions/upload-artifact@v4
         if: always()
         with:

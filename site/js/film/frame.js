@@ -7,9 +7,11 @@ const MARGIN = { none: [0, 0, 0, 0], white: [.055, .055, .055, .055], black: [.0
 const PAPER = { none: '#000000', white: '#f7f5ef', black: '#0b0a0a', instant: '#f4f1e8', rebate: '#120c09' };
 const even = v => Math.max(2, 2 * Math.round(v / 2));
 
-/** Size of the finished picture for a given width, and where the photo sits in it. */
+/** The shape of a shot as it lies in its print: layout.turn may have turned it, by so many degrees clockwise. */
+export const shapeOf = (layout, shotAspect) => layout.turn % 180 ? 1 / shotAspect : shotAspect;
+/** Size of the finished picture for a given width, and where the photo sits in it. shotAspect: of the shot as it was taken */
 export function geometry(layout, shotAspect, width) {
-  const kind = MARGIN[layout.border] ? layout.border : 'none', want = ASPECTS[layout.aspect] || 0; let m = MARGIN[kind];
+  shotAspect = shapeOf(layout, shotAspect); const kind = MARGIN[layout.border] ? layout.border : 'none', want = ASPECTS[layout.aspect] || 0; let m = MARGIN[kind];
   const turn = (want || shotAspect) > 1; if (kind === 'rebate' && turn) m = [m[1], m[0], m[3], m[2]]; // the film runs along the longer side
   let H, W = even(width), s;                            // s: shorter side of the photo
   if (want) { H = even(W / want); s = Math.min(W / (Math.max(1, shapeIn(want, m)) + m[0] + m[2]), H / (Math.max(1, 1 / shapeIn(want, m)) + m[1] + m[3])); }

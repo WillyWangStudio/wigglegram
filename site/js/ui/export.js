@@ -93,9 +93,9 @@ export function exportSheet(work, { onclose } = {}) {
   const part = p => { fill.style.transform = `scaleX(${1 - p})`; text.textContent = p ? `顯影中 ${Math.round(p * 100)}%` : '顯影中'; };
   async function bring() {
     if (shut) return; const o = orderOf(opt, opt.format, view); let got = lying(o); r = null; if (!got) making(o.format); const turn = mine = {};
-    if (!got) try { const job = make(o); job.tell = p => { if (turn === mine) part(p); }; got = await job.done; } catch (e) { if (turn !== mine || shut || given(e)) return; console.warn(e); pace.bad('出片', e); info.textContent = say(e); text.textContent = '再試一次'; go.disabled = false; fill.style.transform = 'scaleX(0)'; return; }
+    if (!got) try { const job = make(o); job.tell = p => { if (turn === mine) part(p); }; got = await job.done; } catch (e) { if (turn !== mine || shut) return; if (given(e)) return void setTimeout(() => { if (turn === mine && !shut) bring(); }, 60); /* somebody else has called it off: it is still wanted here */ console.warn(e); pace.bad('出片', e); info.textContent = say(e); text.textContent = '再試一次'; go.disabled = false; fill.style.transform = 'scaleX(0)'; return; }
     if (turn !== mine || shut) return; r = got; drop(); url = URL.createObjectURL(fresh(r)); if (o.format === 'mp4') watch(url); else show.replaceChildren(h('img', { src: url, alt: '成品' }));
-    info.textContent = [`${r.width} × ${r.height}`, o.format === 'mp4' && `${r.seconds.toFixed(1)} 秒`, mb(r.file.size)].filter(Boolean).join('・'); text.textContent = ios || inClaude ? `存到${PHONE}` : '下載'; go.disabled = pass.disabled = false; fill.style.transform = 'scaleX(0)';
+    info.textContent = [`${r.width} × ${r.height}`, o.format === 'mp4' && `${r.seconds.toFixed(1)} 秒`, mb(r.file.size), r.instead && `${r.instead} 做不出來`].filter(Boolean).join('・'); text.textContent = ios || inClaude ? `存到${PHONE}` : '下載'; go.disabled = pass.disabled = false; fill.style.transform = 'scaleX(0)';
   }
   /** The finished video, behind the still picture until it plays. In Low Power Mode iOS plays nothing without a tap, and with 減少動態效果 nothing should: then there is a button. */
   function watch(src) {
@@ -105,5 +105,5 @@ export function exportSheet(work, { onclose } = {}) {
   const drop = () => { if (url) URL.revokeObjectURL(url); url = ''; };
   async function save() { if (!r) return bring(); const f = r, was = text.textContent; go.disabled = true; text.textContent = `正在交給${PHONE}`; pace.tap(work); pace.file(f); await give(f, () => !shut); if (r === f) { go.disabled = false; text.textContent = was; } }
   try { const c = app.stage.still(), k = h('canvas', { width: c.width, height: c.height }); k.getContext('2d', { alpha: false }).drawImage(c, 0, 0); wait.src = k.toDataURL('image/jpeg', .85); } catch { /* an empty frame then */ }
-  shown = { again: bring }; sheet(`存到${PHONE}`, () => { lines(); bring(); return [show, segment(FORMATS, opt.format, v => { opt.format = v; lines(); picked(); }, '格式'), sizes, secs, hint, info, h('div.foot', SHARE && pass, go)]; }, { onclose: () => { shut = true; shown = null; done.now(); if (now && now.name !== nameOf(clip())) now.c.abort(); drop(); onclose?.(); } });
+  const self = shown = { again: bring }; sheet(`存到${PHONE}`, () => { lines(); bring(); return [show, segment(FORMATS, opt.format, v => { opt.format = v; lines(); picked(); }, '格式'), sizes, secs, hint, info, h('div.foot', SHARE && pass, go)]; }, { onclose: () => { shut = true; if (shown === self) shown = null; /* it goes a fifth of a second after it was closed, and another one may have come */ done.now(); if (!shown && now && now.name !== nameOf(clip())) now.c.abort(); drop(); onclose?.(); } });
 }

@@ -6,7 +6,7 @@ import { app, findItem, loaded } from '../app.js';
 import { presets } from '../store.js';
 import { lookById } from '../film/looks.js';
 import { toast } from './dom.js';
-import { PHONE } from '../env.js';
+import { PHONE, END } from '../env.js';
 const PAINTS = [['#d9822b', '橘'], ['#b8322a', '紅'], ['#e7b93c', '黃'], ['#2f6b52', '綠'], ['#24557a', '藍'], ['#5d4478', '紫'], ['#efe9dc', '米白'], ['#1f1d1b', '黑']];
 /** Without the invisible signs that turn the direction of writing. */
 const clean = s => s.replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
@@ -35,7 +35,7 @@ export function keepSheet(edit, { own = null, onsaved } = {}) {
     const save = () => {
       const label = clean(name.value) || '我的底片'; let p;
       if (own) { const src = flags.now ? free(edit, base) : { look: own.look, adj: own.adj, motion: { ...app.next.motion, ...edit.motion, ...own.motion }, layout: { ...edit.layout, ...own.layout } }; p = { ...pick(src, flags.motion, flags.layout), id: own.id, made: own.made, name: label, can }; } else p = { ...pick(free(edit, base), flags.motion, flags.layout), name: label, can };
-      const q = presets.save(p); close(); toast(!presets.lasting() ? `「${label}」先放在「我的」。${PHONE}空間不夠，關掉網頁就會不見。` : own ? `「${label}」改好了` : `「${label}」存好了，在底片列的「我的」`, presets.lasting() ? undefined : 6000); presets.landed().then(ok => ok || toast(`「${label}」還沒記進你的 Claude 帳號。網路好了會自動補上，先別關掉網頁。`, 6500)); onsaved?.(findItem(q.id));
+      const q = presets.save(p); close(); toast(!presets.lasting() ? `「${label}」先放在「我的」。${PHONE}空間不夠，${END}就會不見。` : own ? `「${label}」改好了` : `「${label}」存好了，在底片列的「我的」`, presets.lasting() ? undefined : 6000); presets.landed().then(ok => ok || toast(`「${label}」還沒記進你的 Claude 帳號。網路好了會自動補上，先別關掉網頁。`, 6500)); onsaved?.(findItem(q.id));
     };
     return [h('div.design', art, h('div', h('label', h('p.dim', '名稱'), name), h('label', h('p.dim', '罐身上的字'), mark))), paints, wrap,
       h('div', own && check('now', '換成目前畫面的調整'), check('motion', '連晃動一起記（鏡頭數、速度、立體感）'), check('layout', '連版面一起記（比例、邊框、日期）')),
