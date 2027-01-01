@@ -45,6 +45,6 @@ GitHub Pages 的規定：個人用，不做生意；每個月約 100 GB 流量�
 
 `bash tests/all.sh` 跑全部的測試（要很久；後面加名字就只跑那幾個），照片保護的是名字以 `private`、`offline`、`gone` 開頭的那些。前面加 `PAGES=/wigglegram` 就照 GitHub Pages 的樣子測。怎麼運作寫在 `ARCHITECTURE.md`，查過的資料在 `research/notes/`。
 
-`claude/` 是放在 Claude 裡自己用的版本和 iPhone widget，從這裡的檔案產生。私人的連結不在這個公開的地方。
+`claude/` 是放在 Claude 裡自己用的版本，從這裡的檔案產生；`claude/widget/` 是 iPhone widget，點了用瀏覽器打開上面的公開網址。私人的連結不在這個公開的地方。
 
 用到的別人的作品和授權：`site/licenses.txt`。

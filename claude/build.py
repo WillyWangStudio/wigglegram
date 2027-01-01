@@ -21,6 +21,6 @@ change('site/index.html', (line('http-equiv', 'Content-Security-Policy'), ''),  
 change('site/js/home.js', (r"HOME = ''", f"HOME = '{ids['home']}'")); change('site/js/depth/numbers.js', (r'const PARTS = \[\]', 'const PARTS = [' + ', '.join(f"'{i}'" for i in ids['parts']) + ']'))
 change('site/404.html', (r'href="/[^"]*css/app\.css"', 'href="/css/app.css"'), (r'href="/[\w-]+/">', 'href="/">')); change('vercel.json', *((rf'intent://[^#]+/#Intent;scheme=https;{e}', f'intent://*.vercel.app/#Intent;scheme=https;{e}') for e in ('end', 'package')))
 change('ARCHITECTURE.md', (r'## The account inside claude\.ai\n.*?(?=\n## )', open(os.path.join(here, 'account.md'), encoding='utf-8').read().rstrip('\n') + '\n'))
-for f in ('tests/links.mjs', 'widget/widget.js'): change(f, ('@HOME@', ids['home']))
+change('tests/links.mjs', ('@HOME@', ids['home']))
 for f in ('preload.py', 'public.py'): subprocess.run([sys.executable, '-I', os.path.join(out, 'tests', f)], check=True)
 files = sorted(os.path.relpath(os.path.join(d, n), os.path.join(out, 'site')).replace(os.sep, '/') for d, _, ns in os.walk(os.path.join(out, 'site')) for n in ns); print(len([f for f in files if not f.startswith(tuple(LEAVE))]), 'files for the artifact, out of', os.path.join(out, 'site'))

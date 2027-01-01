@@ -20,6 +20,7 @@ kernels tests/kernels.mjs
 fails tests/fails.mjs $O/fails
 first tests/first.mjs $O/first
 open tests/open.mjs $F
+widget tests/widget.mjs $O/widget
 own tests/own.mjs $O/own $C
 walk tests/walk.mjs $O/walk $C
 single tests/single.mjs $O/single $F

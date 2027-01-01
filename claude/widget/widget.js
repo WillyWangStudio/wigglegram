@@ -1,5 +1,5 @@
-// 晃片: the film that suits this hour, one tap to the camera page with that film loaded, and every other film one tap away.
-const SITE = "@HOME@"; // the camera page. It reads only a plain #name
+// 晃片: the film that suits this hour, one tap to the camera page on the web with that film loaded, and every other film one tap away.
+const SITE = "https://willywangstudio.github.io/wigglegram/"; // the camera page. No app owns this address, so the phone's browser opens it. It reads only a plain #name
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const box = (x, y, w, h, ...kids) => ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading", offset: { x, y } }, kids);
 const mix = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
@@ -32,7 +32,7 @@ const FILMS = [
 const SETS = [["set-four", "四鏡頭", "#D9822B", "#2B1705"], ["set-party", "派對", "#C9203E", "#FFFFFF"], ["set-print", "相紙", "#E4DDC8", "#35555A"], ["set-sprocket", "齒孔", "#1B1512", "#F0A04A", "#4A3A30", "#FFC27D"],
   ["set-night", "夜街", "#101A30", "#FFFFFF", "#33497F", "#FFFFFF"], ["set-zine", "小誌", "#DAD7CF", "#161616"], ["set-drawer", "舊片", "#A98D68", "#2A1410"], ["set-y2k", "千禧", "#B9C7D2", "#1E3A52"],
 ].map(([id, name, k, kt, kd = k, ktd = kt]) => ({ id, name, fill: { light: k, dark: kd }, on: { light: kt, dark: ktd } }));
-const WAYS = [["mode-one", "單張", "camera"], ["mode-many", "多張", "images"], ["mode-clip", "影片", "video-camera"]];
+const WAYS = [["mode-one", "單張", "camera"], ["mode-many", "多張", "images"], ["mode-clip", "影片", "video-camera"]].map(([id, name, icon]) => ({ id, name, icon }));
 
 // The light of the hour and its film. The last one began the evening before.
 const SLOTS = [[5, "清晨", "mint"], [9, "白天", "holiday"], [15, "午後", "noon"], [18, "晚上", "lamp"], [23, "深夜", "push"]];
@@ -65,21 +65,28 @@ function canister(f, x, y, k, font, pull) {
 }
 
 /* ---------- controls ---------- */
+// The keys leave no gap: the room around each one is part of it, up to the rim of 8 that no key may take. A tap beside them all would open Claude, not the web page.
 const url = id => SITE + "#" + id;
-const shoot = (f, o) => Link(url(f.id), { label: "用" + f.name + "拍攝" }, HStack({ spacing: 8, height: 36, padding: { horizontal: 14 }, clip: "capsule", background: f.ink, ...o }, Circle({ fill: "#FF4F2E", width: 12, height: 12 }), Text("拍攝", { font: 15, weight: "semibold", color: f.ground, lineLimit: 1 })));
-const quiet = (id, text, f, icon) => Link(url(id), HStack({ spacing: 4, height: 36, fixedSize: true, padding: { horizontal: 14 }, clip: "capsule", border: { color: { color: f.ink, opacity: 0.28 }, width: 1 } }, Text(text, { font: 15, weight: "semibold", color: f.ink, lineLimit: 1 }), icon ? Icon(icon, { font: 17, color: f.ink }) : null));
-const next = f => Button({ action: "next", label: "換一捲底片" }, Icon("caret-right", { font: 17, weight: "semibold", color: f.ink, width: 36, height: 36, border: { color: { color: f.ink, opacity: 0.28 }, width: 1 }, clip: "circle" }));
-const keys = (items, columns, height, font = 13) => VStack({ spacing: 8 }, Array.from({ length: Math.ceil(items.length / columns) }, (_, r) => HStack({ spacing: 8 }, items.slice(r * columns, r * columns + columns).map(f => Link(url(f.id), HStack({ height, maxWidth: "infinity", background: f.fill, cornerRadius: 10 }, Text(f.name, { font, weight: "semibold", color: f.on, lineLimit: 1 })))))));
+const pad = (top, trailing, bottom, leading) => ({ top, trailing, bottom, leading });
+const shoot = (f, below) => Link(url(f.id), { label: "用" + f.name + "拍攝", padding: pad(4, 4, below, 8) }, HStack({ spacing: 8, height: 36, maxWidth: "infinity", padding: { horizontal: 14 }, clip: "capsule", background: f.ink }, Circle({ fill: "#FF4F2E", width: 12, height: 12 }), Text("拍攝", { font: 15, weight: "semibold", color: f.ground, lineLimit: 1 })));
+const quiet = (id, text, f, right) => Link(url(id), { padding: pad(4, right, 16, 4) }, HStack({ height: 36, fixedSize: true, padding: { horizontal: 14 }, clip: "capsule", border: { color: { color: f.ink, opacity: 0.28 }, width: 1 } }, Text(text, { font: 15, weight: "semibold", color: f.ink, lineLimit: 1 })));
+const next = (f, right) => Button({ action: "next", label: "換一捲底片", padding: pad(4, right, 8, 4) }, Icon("caret-right", { font: 17, weight: "semibold", color: f.ink, width: 36, height: 36, border: { color: { color: f.ink, opacity: 0.28 }, width: 1 }, clip: "circle" }));
+/** The words and the canister are a key too: it opens the page with that film. */
+const face = (f, w, h, ...kids) => box(8, 8, w, h, Link(url(f.id), ZStack({ align: "topLeading", width: w, height: h, frameAlign: "topLeading" }, kids)));
+/** [t, r, b, l]: the room around the grid. Two keys are 8 apart, and each has half of that. */
+const grid = (items, columns, w, [t, r, b, l], key) => { const rows = Math.ceil(items.length / columns), width = (w - l - r - 8 * (columns - 1)) / columns;
+  return VStack({ spacing: 0 }, Array.from({ length: rows }, (_, y) => HStack({ spacing: 0 }, items.slice(y * columns, y * columns + columns).map((it, x) => Link(url(it.id), { padding: pad(y ? 4 : t, x < columns - 1 ? 4 : r, y < rows - 1 ? 4 : b, x ? 4 : l) }, key(it, width)))))); };
+const keys = (items, columns, w, height, room, font = 13) => grid(items, columns, w, room, (f, width) => HStack({ width, height, background: f.fill, cornerRadius: 10 }, Text(f.name, { font, weight: "semibold", color: f.on, lineLimit: 1 })));
 const words = (f, label, font, spacing) => VStack({ align: "leading", spacing }, Text(label, { font: 15, color: f.soft, lineLimit: 1 }), Text(f.name, { font: font > 20 || f.name.length < 4 ? font : 17, weight: "bold", color: f.ink, lineLimit: 1, accentable: true }), Text(f.use, { font: 15, color: f.soft, lineLimit: 1 }));
 
 const INK = { light: "#1A1A1A", dark: "#EFEFEF" }, SOFT = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, PAPER = { light: "#FFFFFF", dark: "#1F1F1F" }, WELL = { light: "#F1F1F1", dark: "#2F2F2F" };
 /** Words, canister and buttons: all of small, the left of medium. */
-const side = (f, w, can, text) => [can, box(20, 20, w - 60, 82, text), box(16, 110, w - 32, 36, HStack({ spacing: 8, width: w - 32 }, shoot(f, { maxWidth: "infinity" }), next(f)))];
+const side = (f, w, right, can, text) => [face(f, w, 98, can, box(12, 12, w - 44, 82, text)), box(8, 106, w, 48, HStack({ spacing: 0, width: w }, shoot(f, 8), next(f, right)))];
 /** The colored top of the tall and wide sizes. */
-const top = (f, label, w, h, k) => [Rectangle({ fill: f.ground, width: w, height: h }), canister(f, w - 58 * k - 48, 14, k, k > 1.5 ? 28 : 20, 48 + 8 * k), box(20, 20, w - 140, 92, words(f, label, 34, 6)),
-  box(16, h - 52, w - 32, 36, HStack({ spacing: 8, width: w - 32 }, shoot(f, { maxWidth: "infinity" }), quiet("no_universal_links", "即時取景", f, "arrow-up-right"), quiet("roll", "底片匣", f)))];
-const ways = (w, h) => HStack({ spacing: 8, width: w }, WAYS.map(([id, text, icon]) => Link(url(id), VStack({ spacing: 6, height: h, maxWidth: "infinity", background: WELL, cornerRadius: 16 }, Icon(icon, { font: 17, color: INK }), Text(text, { font: 13, weight: "semibold", color: INK, lineLimit: 1 })))));
-const head = (text, x, y) => box(x, y, 200, 18, Text(text, { font: 13, color: SOFT, lineLimit: 1 }));
+const top = (f, label, w, h, k, right) => [Rectangle({ fill: f.ground, width: w, height: h }), face(f, w - 24 + right, h - 64, canister(f, w - 58 * k - 56, 6, k, k > 1.5 ? 28 : 20, 48 + 8 * k), box(12, 12, w - 140, 92, words(f, label, 34, 6))),
+  box(8, h - 56, w - 24 + right, 56, HStack({ spacing: 0, width: w - 24 + right }, shoot(f, 16), quiet("mode-sweep", "掃拍", f, 4), quiet("roll", "底片匣", f, right)))];
+const ways = (w, room) => grid(WAYS, 3, w, room, (m, width) => VStack({ spacing: 6, width, height: 64, background: WELL, cornerRadius: 16 }, Icon(m.icon, { font: 17, color: INK }), Text(m.name, { font: 13, weight: "semibold", color: INK, lineLimit: 1 })));
+const head = (text, x, y, w, left) => box(x, y, w, 32, Link(url("shoot"), ZStack({ align: "topLeading", width: w, height: 32, frameAlign: "topLeading" }, Text(text, { font: 13, color: SOFT, lineLimit: 1, offset: { x: left, y: 10 } }))));
 
 widget = {
   layout: 2,
@@ -92,12 +99,12 @@ widget = {
   render(ctx) {
     const { film: f, label } = now(ctx), w = ctx.width, h = ctx.height, small = ctx.family === "small", paper = small ? f.ground : PAPER;
     const root = (...kids) => ZStack({ align: "topLeading", ...FULL, frameAlign: "topLeading", fullBleed: true, padding: 0, containerBackground: { linear: [paper, paper] }, tint: small ? f.ink : INK, color: small ? f.ink : INK }, kids);
-    if (small) return root(side(f, w, canister(f, 90, 16, 0.94, 15, 25), words(f, label.replace("用這捲", "這捲"), 20, 4)));
-    if (ctx.family === "medium") return root(Rectangle({ fill: f.ground, width: 200, height: h }), side(f, 200, canister(f, 134, 18, 0.94, 15, 19), words(f, label, 28, 6)),
-      box(212, 16, w - 228, h - 32, keys([["skin", "拍人"], ["vivid", "風景"], ["flash", "派對"]].map(([id, what]) => { const x = FILMS.find(x => x.id === "film-" + id); return { ...x, name: what + "・" + x.name }; }), 1, (h - 48) / 3, 15)));
-    if (ctx.family === "large") return root(top(f, label, w, 174, 1.16), box(16, 186, w - 32, h - 202, keys(FILMS, 4, (h - 226) / 4)));
-    if (ctx.family === "extraLarge") return root(top(f, label, w, 174, 1.16), box(16, 186, w - 32, 164, keys(FILMS, 4, 35)), head("套版", 20, 360), box(16, 381, w - 32, 78, keys(SETS, 4, 35)), box(16, 474, w - 32, 64, ways(w - 32, 64)));
+    if (small) return root(side(f, w - 16, 8, canister(f, 82, 8, 0.94, 15, 25), words(f, label.replace("用這捲", "這捲"), 20, 4)));
+    if (ctx.family === "medium") return root(Rectangle({ fill: f.ground, width: 200, height: h }), side(f, 192, 16, canister(f, 126, 10, 0.94, 15, 19), words(f, label, 28, 6)),
+      box(200, 8, w - 208, h - 16, keys([["skin", "拍人"], ["vivid", "風景"], ["flash", "派對"]].map(([id, what]) => { const x = FILMS.find(x => x.id === "film-" + id); return { ...x, name: what + "・" + x.name }; }), 1, w - 208, (h - 48) / 3, [8, 8, 8, 12], 15)));
+    if (ctx.family === "large") return root(top(f, label, w, 174, 1.16, 8), box(8, 174, w - 16, h - 182, keys(FILMS, 4, w - 16, (h - 226) / 4, [12, 8, 8, 8])));
+    if (ctx.family === "extraLarge") return root(top(f, label, w, 174, 1.16, 8), box(8, 174, w - 16, 176, keys(FILMS, 4, w - 16, 35, [12, 8, 0, 8])), head("套版", 8, 350, w - 16, 12), box(8, 382, w - 16, 85, keys(SETS, 4, w - 16, 35, [0, 8, 7, 8])), box(8, 467, w - 16, h - 475, ways(w - 16, [7, 8, h - 546, 8])));
     const half = w / 2; // extraWide
-    return root(top(f, label, half, 262, 2), box(16, 278, half - 32, 64, ways(half - 32, 64)), box(half + 16, 16, half - 32, 208, keys(FILMS, 4, 46, 15)), head("套版", half + 20, 234), box(half + 16, 256, half - 32, 86, keys(SETS, 4, 39, 15)));
+    return root(top(f, label, half, 262, 2, 16), box(8, 262, half - 8, h - 270, ways(half - 8, [16, 16, h - 350, 8])), box(half, 8, half - 8, 216, keys(FILMS, 4, half - 8, 46, [8, 8, 0, 16], 15)), head("套版", half, 224, half - 8, 20), box(half, 256, half - 8, h - 264, keys(SETS, 4, half - 8, 39, [0, 8, h - 350, 16], 15)));
   },
 };
