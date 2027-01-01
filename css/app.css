@@ -24,7 +24,7 @@ h1,h2,h3,p{margin:0}
 .screen{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;max-width:600px;margin:auto}
 .bar{display:flex;align-items:center;gap:2px;padding:0 10px 4px 18px;min-height:48px}
 .edit .bar{padding-left:6px}
-.mark{font-size:23px;line-height:1;font-weight:800;letter-spacing:.04em}
+.mark{flex:none;white-space:nowrap;font-size:23px;line-height:1;font-weight:800;letter-spacing:.04em}
 .lens{display:inline-flex;gap:4px;margin:0 auto 0 10px}.lens i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7f8b99 0 12%,#1d2126 34%,#050506 70%);box-shadow:0 0 0 1.5px var(--line)}
 .tool{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
 .grow{margin-left:auto}
@@ -93,7 +93,7 @@ h1,h2,h3,p{margin:0}
 .busy.see{background:linear-gradient(#0b0b0c00 25%,#0b0b0cd9 78%);align-content:end;gap:6px;padding-bottom:18px;text-shadow:0 1px 4px #000}.busy.see svg{width:64px;height:64px}
 .busy strong{font-size:18px}.busy p{font-size:15px;color:#d6d2cb;max-width:19em}
 .note{position:absolute;left:10px;right:10px;bottom:10px;background:#1b1a19;border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1px #fff2}
-.finder .note{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}@media (max-height:560px){.finder .note{position:fixed;z-index:9;bottom:calc(10px + env(safe-area-inset-bottom))}}
+.finder .note{max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}@media (max-height:560px){.finder .note:not(.app){position:fixed;z-index:9;bottom:calc(10px + env(safe-area-inset-bottom))}}.finder .note.app{max-height:calc(100% - 20px)}
 .note h3{font-size:17px}.note p{font-size:15px;color:#d6d2cb;margin:2px 0 10px}.note .row{display:flex;gap:8px;flex-wrap:wrap}
 
 /* buttons */
@@ -136,7 +136,7 @@ h1,h2,h3,p{margin:0}
 .sheet::backdrop{background:#0008}
 .sheet header{display:flex;align-items:center;gap:4px;padding:10px 8px 4px 20px;flex:none}.sheet h2{font-size:20px;margin-right:auto}
 .sheet .body{overflow-y:auto;padding:4px 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
-.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row .btn{flex:1}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row .btn{flex:1}.sheet .row .btn.small{flex:1 0 auto;white-space:nowrap}
 .sheet h3{font-size:16px;margin-top:4px}.sheet p{font-size:15px}.sheet .dim{color:var(--ink-2);font-size:14px}
 .sheet p.big{font-size:18px;font-weight:700;line-height:1.4}
 .sheet a{color:var(--fire-text)}.sheet a.btn:not(.main){color:var(--ink)}.sheet a.btn.main{color:#fff}
@@ -172,13 +172,29 @@ pre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,
 .toast{position:fixed;inset:calc(58px + env(safe-area-inset-top)) auto auto 50%;margin:0;border:0;width:max-content;transform:translate(-50%,-12px);max-width:min(88vw,460px);background:#161514f2;color:#fff;border-radius:16px;padding:11px 18px;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* the page as an app */
+.get{position:relative;display:flex;align-items:center;gap:4px;min-height:32px;padding:0 13px 0 10px;margin-right:2px;border-radius:99px;background:var(--fire);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}.get .i{width:18px;height:18px}.get::after{content:"";position:absolute;inset:-7px -2px}.get.calm{background:var(--card);color:var(--ink)}.get.calm .i{color:var(--fire-text)}
+@media (display-mode:standalone){body{touch-action:pan-x pan-y}} /* an app is not zoomed as a page is */
+.note.app{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:13px;align-items:center}.note.app img{grid-row:1/3;border-radius:13px}.note.app .row{grid-column:1/-1}.note.app .btn{flex:1}
+@media (max-height:500px),(max-width:330px){.note.app{display:block;padding:10px 12px}.note.app img{display:none}.note.app p{font-size:14px;line-height:1.4;margin-bottom:8px}}
+@media (max-width:300px){.get span,.lens{display:none}.mark{margin-right:auto}.get{padding:0 10px;margin:0}}
+.sheet .steps{list-style:none;padding:0;counter-reset:s;display:grid;gap:6px}.steps li{counter-increment:s;margin:0;display:grid;grid-template-columns:28px minmax(1.2em,1fr) auto;gap:0 10px;align-items:center;min-height:52px;padding:4px 10px;border-radius:16px;background:var(--card);font-size:17px}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:15px;font-weight:700}.steps li.two::before,.steps li.two .key{grid-row:1/3}.steps li.two span:not(.key){align-self:end}.steps small{grid-column:2;grid-row:2;align-self:start;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:13px;background:#fff;color:#111;box-shadow:0 0 0 1px #0002,0 1px 4px #0003;font-size:16px;font-weight:600;line-height:1.25}.key.round{width:44px;height:44px;padding:0;border-radius:50%}.key.blue{background:#0a7aff;color:#fff;border-radius:99px;box-shadow:none}
+@media (max-width:340px){.steps li{grid-template-columns:28px minmax(0,1fr);gap:4px 10px}.steps li .key{grid-column:2;justify-self:start}.steps li.two::before{grid-row:1}.steps li.two .key,.steps small{grid-row:auto}}
+.sheet.way h2{display:flex;align-items:center;gap:12px}.way h2 img{border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+/* from the top: the menus of an iPhone come from below */
+.sheet.top{margin:0 auto auto;border-radius:0 0 24px 24px;box-shadow:0 8px 40px #0006;transform:translateY(-100%)}.sheet.top.on{transform:none}.sheet.top .body{padding-bottom:16px}
+.aim{position:fixed;bottom:10px;width:46px;height:46px;border-radius:50%;background:var(--fire);color:#fff;display:grid;place-items:center;animation:nod .7s ease-in-out infinite alternate}.aim .i{width:26px;height:26px}.aim.corner{right:calc(14.4% - 23px)}.aim.middle{left:calc(50% - 23px)}.aim.left{left:calc(28% - 23px)}@keyframes nod{to{transform:translateY(7px)}}@media (max-height:500px),(orientation:landscape){.aim{display:none}}
+.code{justify-self:center;background:#fff;border-radius:18px;padding:6px;box-shadow:0 0 0 1px var(--line)}.code svg{display:block;width:min(240px,62vw,38dvh);height:auto}.sheet .mid{text-align:center}
+
 /* short and wide screens */
 @media (max-height:640px){.film svg{height:56px}.shelf{min-height:88px}.shutter{width:66px;height:66px}.bar{min-height:44px;padding-bottom:0}}
 @media (min-width:900px) and (min-height:600px){.screen{max-width:760px}}
 @media (orientation:landscape) and (max-height:520px) and (min-width:540px){
 .screen{max-width:none;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 .screen .finder{grid-column:1;grid-row:1/-1;margin:6px 0 6px 10px}.screen>:not(.finder){grid-column:2}.shoot .films{align-self:end}.edit .panel{align-self:center}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.flip{animation:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.flip,.aim{animation:none}}
 .lost{display:grid;place-content:center;justify-items:center;gap:14px;min-height:100dvh;padding:24px;text-align:center}.lost h1{font-size:22px}.lost .btn{text-decoration:none}
 
 /* words on the picture */
