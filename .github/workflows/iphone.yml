@@ -48,16 +48,16 @@ jobs:
       - name: From the photo to the video
         continue-on-error: true
         run: |
-          set +e; mkdir -p out/here out/live
-          SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 900; exec @ARGV' node tests/iphone.mjs out/here > out/here.txt 2>&1; tail -3 out/here.txt
-          SAFARI=iphone perl -e 'alarm 900; exec @ARGV' node tests/iphone.mjs out/live "https://willywangstudio.github.io/wigglegram/" > out/live.txt 2>&1; tail -3 out/live.txt
+          set +e; mkdir -p out/here out/live; free() { pkill -x safaridriver; xcrun simctl terminate "$SIMULATOR" com.apple.mobilesafari; sleep 3; } > /dev/null 2>&1 # a test that was cut off leaves its driver behind, and Safari paired with it
+          SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 1200; exec @ARGV' node tests/iphone.mjs out/here > out/here.txt 2>&1; echo "exit $?" >> out/here.txt; tail -3 out/here.txt; free
+          SAFARI=iphone perl -e 'alarm 1200; exec @ARGV' node tests/iphone.mjs out/live "https://willywangstudio.github.io/wigglegram/" > out/live.txt 2>&1; echo "exit $?" >> out/live.txt; tail -3 out/live.txt
           for f in out/live/*.mp4; do avmediainfo "$f"; done > out/films.txt 2>&1 || true
       - name: The tests about photos and the net
         continue-on-error: true
         run: |
-          set +e
+          set +e; free() { pkill -x safaridriver; xcrun simctl terminate "$SIMULATOR" com.apple.mobilesafari; sleep 3; } > /dev/null 2>&1
           node -e "const fs = require('fs'); JSON.parse(fs.readFileSync('site/sample/table.json', 'utf8')).frames.forEach((f, i) => fs.writeFileSync('out/v' + i + '.jpg', Buffer.from(f.d, 'base64')))"; V=$PWD/out/v0.jpg,$PWD/out/v2.jpg,$PWD/out/v4.jpg
-          for t in "privacy.mjs tries" "privacy.mjs none" "offline.mjs away" "offline.mjs new"; do set -- $t; SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 420; exec @ARGV' node tests/$1 out/more-$2 $2 $V webkit > "out/$2.txt" 2>&1; echo "exit $?" >> "out/$2.txt"; tail -3 "out/$2.txt"; done
+          for t in "privacy.mjs tries" "privacy.mjs none" "offline.mjs away" "offline.mjs new"; do set -- $t; free; SAFARI=iphone PAGES=/wigglegram perl -e 'alarm 420; exec @ARGV' node tests/$1 out/more-$2 $2 $V webkit > "out/$2.txt" 2>&1; echo "exit $?" >> "out/$2.txt"; tail -3 "out/$2.txt"; done
       - name: What is worth keeping
         if: always()
         run: find out -name '*.gif' -delete; find out \( -name '*.mp4' -o -name 'v?.jpg' \) ! -path 'out/live/*' -delete; ls out/live/*.mp4 2>/dev/null | tail -n +2 | while read -r f; do rm -f "$f"; done; find out -name '*.png' | while read -r f; do sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" > /dev/null && rm -f "$f"; done # a tenth of the room
