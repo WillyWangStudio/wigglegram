@@ -263,7 +263,7 @@ An icon on the Home Screen, no address bar, no net needed. What `can()` says, an
 - **No `share_target`** in the manifest, though it would put 晃片 among the apps that a photo can be sent to: the photo would be posted to the address of the page, and when the phone has thrown the worker away, that is the host. The promise is worth more.
 - **Which phone it is** (env.js): a large Android tablet calls itself "X11; Linux" (`droid`), an iPhone that asks for the pages of a computer calls itself a Mac. Both are told apart by touch and by the size of the glass.
 - No `id` either: it would be taken from the top of the host, which belongs to all pages of the account. Without one the address of the page is its name.
-- `tests/install.mjs` tries every row of the table; `tests/touch` does it with a finger on the glass of simulated iPhones.
+- `tests/install.mjs` tries every row of the table; `tests/touch` does it with a finger on the glass of simulated iPhones, `tests/android` on that of an Android phone (`bash tests/android/phone.sh <folder>` starts one on a Linux with KVM, then `node tests/android/flow.mjs <folder> <address>`, `back.mjs`). Both run by themselves after every update (`.github/workflows/iphone.yml`). A new Android phone updates its Play services some minutes after the first start and ends every app that uses them, Chrome too: an app that goes away by itself there is not ours (`quiet()` in hand.mjs).
 
 ## The public page: photos stay in the phone
 What is promised on the page (ui/privacy.js), and what holds it:

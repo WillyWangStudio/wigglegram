@@ -1,11 +1,11 @@
-# The page as a friend opens it, in the Safari of an iPhone (Xcode's simulator). `safari`: a driver, first with the files of this branch, then with what is online. `touch`: a finger on the glass, from the phone's library back into it, with what is online. After every change of the site, or by hand (Actions → iphone → Run workflow).
+# The page as a friend opens it, in the Safari of an iPhone (Xcode's simulator) and in the Chrome of an Android phone (`android`: installed as an app, a sweep, a photo, the key "back"). On the iPhone: `safari`: a driver, first with the files of this branch, then with what is online. `touch`: a finger on the glass, from the phone's library back into it, with what is online. After every change of the site, or by hand (Actions → iphone → Run workflow).
 # It never ends in red, since that would only send mail: what came out lies in the branch `checks`, always only the last time.
 name: iphone
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/touch/**', '.github/workflows/iphone.yml']
+    paths: ['site/**', 'tests/touch/**', 'tests/android/**', '.github/workflows/iphone.yml']
 permissions:
   contents: write
 concurrency:
@@ -99,8 +99,37 @@ jobs:
           name: touch-${{ matrix.os }}
           path: out
           retention-days: 1
+  android:
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [flow, back] # from the card to the app, and with it a sweep and a photo into the phone; and the key "back"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: An Android phone, and a finger on it
+        continue-on-error: true
+        timeout-minutes: 50
+        run: |
+          set +e; mkdir -p out; sudo apt-get update -q > /dev/null 2>&1; sudo apt-get install -y -q ffmpeg imagemagick > /dev/null 2>&1; bash tests/pictures.sh "$RUNNER_TEMP/pics" | tail -2
+          for i in $(seq 90); do curl -sf "https://willywangstudio.github.io/wigglegram/" | grep -q "$(grep -o 'name="version" content="[0-9a-f]*"' site/index.html)" && break; sleep 10; done; echo "online after $((i * 10)) s"
+          bash tests/android/phone.sh out "$RUNNER_TEMP/pics/s1.jpg" "$RUNNER_TEMP/pics/v3.jpg"
+          export PATH=$ANDROID_HOME/platform-tools:$PATH; timeout 1500 node tests/android/${{ matrix.what }}.mjs out "https://willywangstudio.github.io/wigglegram/" 2>&1 | tail -60
+      - name: What is worth keeping
+        if: always()
+        run: rm -f out/sdk.txt out/images.txt; for f in out/*.mp4; do [ -e "$f" ] || continue; ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration,bit_rate:format=size -of compact "$f" >> out/films.txt; ffmpeg -nostdin -y -v error -i "$f" -vf scale=540:-2 -crf 28 "${f%.mp4}-small.mp4" && rm -f "$f"; done; for f in out/*.png; do convert "$f" -resize 540x -quality 80 "${f%.png}.jpg" && rm -f "$f"; done; ls out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-${{ matrix.what }}
+          path: out
+          retention-days: 1
   keep:
-    needs: [safari, touch]
+    needs: [safari, touch, android]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -110,5 +139,5 @@ jobs:
           path: ${{ runner.temp }}/checks
       - run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -q --orphan checks; git rm -rfq .; cp -R "$RUNNER_TEMP/checks/." .; git add -A; git commit -qm 'What the iPhones showed the last time'; git push -qf origin checks
+          git checkout -q --orphan checks; git rm -rfq .; cp -R "$RUNNER_TEMP/checks/." .; git add -A; git commit -qm 'What the phones showed the last time'; git push -qf origin checks
           for b in check-macos-15 check-macos-26; do git push -q origin --delete $b || true; done # as this was kept before
