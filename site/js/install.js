@@ -23,7 +23,8 @@ export async function go() {
 }
 /** Chrome says "installed" as soon as it has asked for the package; until that is on the phone it can take a minute, and some phones put it only into the list of apps. */
 function soon() { if (done) return; if (PHONE === '電腦') return void toast('裝好了。', 4000); /* the phone has nothing yet: that button stays */ done = true; globalThis.offer = null; tell(); toast(`安裝中，最久要一分鐘。裝好後從主畫面或 App 清單點「晃片」打開${works.lasting && !trace.held() ? '，這裡拍的也在裡面' : ''}。`, 9000); }
-let opening = false; const open = async what => { opening = true; try { await (await part('ui/install'))[what](); } catch (e) { toast(say(Object.assign(e, { code: 'part' })), 6000); } finally { opening = false; } };
+/** When the part behind the button takes its time, the tap is answered all the same. */
+let opening = false; const open = async what => { opening = true; let said = false; const wait = setTimeout(() => { said = true; toast('準備中…', 30000); }, 900); try { await (await part('ui/install'))[what](); if (said) toast(''); } catch (e) { toast(say(Object.assign(e, { code: 'part' })), 6000); } finally { clearTimeout(wait); opening = false; } };
 /** The address, for somebody else. */
 export const pass = () => opening || open('pass');
 /** It is there, whoever says so: the person, or the browser. */

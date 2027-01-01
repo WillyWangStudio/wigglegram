@@ -36,6 +36,8 @@ turn-set tests/turn.mjs $O/turn3 $P4
 turn-set-wk tests/turn.mjs $O/turn4 $P4 webkit
 lowpower tests/lowpower.mjs $O/lowpower
 tray tests/tray.mjs $O/tray $P4
+tabs tests/tabs.mjs $O/tabs $P
+tabs-wk tests/tabs.mjs $O/tabsw $P webkit
 manners tests/manners.mjs $O/manners $C $P4
 export tests/export.mjs $O/export $C
 exportset tests/flow.mjs $O/flow 多張 $P4

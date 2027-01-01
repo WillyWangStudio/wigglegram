@@ -11,7 +11,7 @@ const FILES = {
   'icons/512.png': 'f5d57c7d4a6747119752ef5cb193e619e671e81c53441435a866be765ddaaac9',
   'icons/icon.svg': 'c44d03eeca4dd2cf3deadce903067b10d709e75f4b7becaeda4bd59d9bf170f9',
   'icons/mask.png': 'b352b1e3eefb510a1f27a8ad9f843a64ba0e3fb87c7e1dffe27f64cd6759bff3',
-  'index.html': '64b41af78bd1ddfba831aa8f6791c7c6ae6914bdc1983122d314733e33e31200',
+  'index.html': 'cb13b2af964cb907f0416ec6680aafe6074026d58269c654b14aa65aff9ab708',
   'js/app.js': '25fe851461866e812fd293c8a04aac7445d2b8e94f0d39ca6703d9f1c186c09b',
   'js/cloud.js': '5cb8cad484cf41ef2fcd9835e939fe1464bede7e7fa283c9f80dace6d77e2612',
   'js/depth/dav2s-relaxed.wasm': 'a5e18910cfae145008073fa5721493c81b7e0ea8d5c3bc08c6fdcb13f7625b8b',
@@ -44,8 +44,8 @@ const FILES = {
   'js/film/type.js': '73690960518b1eb8b213746f4f96c4c71e00442753ba617a743f31807c3e9278',
   'js/film/words.js': 'c0fcaa65bc19f12df612760d91d53c8f3991a3d2a99b561f5822975769774b90',
   'js/home.js': 'd25191e6766b548926ee286389ed9831bc004deeb9372bf3ed4875c6f838d5fe',
-  'js/install.js': '14b00e34c94049fd981ab95c88274318c7ce406e09dbcdd585fe666e53ecbbcd',
-  'js/main.js': '3bbf069834490e6c8ae17d4d95896be9d3fb7dce0f89cec8d21c7c704f053ddb',
+  'js/install.js': '0263b1e94a967019fa7a64024c14639f7314d83ea20db11150ff519ac61ec601',
+  'js/main.js': '79d7b3ad1c60f05a76b2c8d8924455249e26563a2c166f221e3603166d60a92d',
   'js/media/bare.js': 'a0d35b4fd5fd47f83b752dab81083bec83bb23ae55ebab1d1fc209ebe9ad5e74',
   'js/media/clip.js': 'b8fe5c24bc4b3b7bd23a6b9040e4ae81266a73f29dcbca8ae3eb44e6fc7884cc',
   'js/media/gif.js': '754cddebbb1add72a62c8ae37a132f5bacdb130be5ac4bc8240dfa03428f29e7',
@@ -65,14 +65,14 @@ const FILES = {
   'js/part.js': 'ed898df81ae2d33f8a723908a46ee59e0005d9c4a0e1fa71dfee35d8cde1cead',
   'js/player.js': '6bdac0236d0392287671c896a243f627328d6ea740f959bef7e8cf07848e69b2',
   'js/sample.js': '59b46c1e5c06c85e9562b1b83751687a79fe65d64e2f41058c32a20c992583b6',
-  'js/store.js': '3f3266ac35aaba855111707a5038b297976ad6c52995ebf0fba5923ebc0dbeac',
+  'js/store.js': '3dabd554262064883a7ca1e94cdbc2fae7d4a1dd6133e41ef144cd18ee37a748',
   'js/ui/busy.js': '912b71beb2c08a5690e02866bfc9f7f8a1e8b6e12e67089c2766c307854a9d19',
   'js/ui/canister.js': '60b3ec30bd44fc8915517b779269726f8eea67b83d4bac4c3c70f025156c61a6',
   'js/ui/dial.js': '7875e142ffba8d68a5e2ddef11b2f63637623e55b9cf3c301f7de9e46a89e1e3',
   'js/ui/dom.js': '5ba50b093be0d50514d44ff7707904b5c1e7e72605f8e97871f78ff4ebabd907',
   'js/ui/edit.js': 'fa1cc5271599f29dd964889d0e0f6e00274a2db55f58ef9784d422ac41353a29',
   'js/ui/export.js': 'cede334921289716ff7110704d1d6214440ae2158415b2b03c522c399dbf6300',
-  'js/ui/films.js': '3b236d7e6781aa6b16e67ff3da2cc5a322d4ef8baa030ee78718c91e3389f913',
+  'js/ui/films.js': '5a624aca6f62df3f1db0aad20048d2200cf9c5652f53229e2d954e9a2cbe2749',
   'js/ui/help.js': '6b1e42151a8a391677e229565de37a53bdee3b935c1dcdef740b72e65a2a90d9',
   'js/ui/icons.js': '6ee5c65c22e5da75a5d0b6c793fa441c96bbbbb7940ceb0c2acffd50154ebc46',
   'js/ui/install.js': '4073010588bd984b740aaa7ffcff18f824fbcbb2b99a3d8c26f99c201c09cb11',
@@ -82,7 +82,7 @@ const FILES = {
   'js/ui/roll.js': '34432c1340163cc86f8416f01aeb503ffba510d6ed90ed8074bd48852917fc6d',
   'js/ui/sheet.js': '7733350ed1357619f211403a53974567eede65bd959364dc6ca56b523d25bb2e',
   'js/ui/shelf.js': 'c2218f22c4e26ad78521fb12df0a966ea503fc29c906cfeed3b9cd841ffa866a',
-  'js/ui/shoot.js': 'f417549ac3c3e4ff0480be56430e86377bb24af4af3ca0bbb130d09a7389b776',
+  'js/ui/shoot.js': '6e4355cfc85a67c8db41c597f59e6f3fbec69cdc968a8e56878d152dba430fac',
   'js/ui/stage.js': '1953da7485a02a3eeb339fb54550c03d2f0d447d0857cde4a2099865eaaa1008',
   'js/ui/words.js': '6ae3fe48b6bf650aaf267f21ae40eaf35ab40ca19c69f11d176393faeeacacf0',
   'sample/table.json': '88acffc72d0f0ddb0807f54896c5b83bc1677f2d8685d9e154901d6aef5105b4',
@@ -103,7 +103,7 @@ const FILES = {
   'type/serif.woff2': 'caf5c4602ff75a00fe715f1e4bf1b8e18c5b667e272fd93f5a7315a0cd9ed463',
 };
 const HEAD = {"Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-j6tHTdJPS9HmAniV5qsN3QjEXfE+FrcqKJCyfUtz35o=' 'sha256-S9JtJgpAhQTB2qwFjc9XTKEmYkVFohGkmtH9FX5bCs0=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'", "Connection-Allowlist": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\" \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;package=com.android.chrome;end\")", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin"};
-const RULES = '9503b917e597', V = '841898a69dce'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
+const RULES = '9503b917e597', V = 'af6d6298d74a'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
 const NET = ['js/depth/dav2s-weights.wasm', 'licenses.txt', 'type/ming-m-1-95a50048.woff2', 'type/ming-h-1-4374cb75.woff2', 'type/goth-m-1-188e8652.woff2', 'type/goth-b-1-ed2f0e7f.woff2', 'type/goth-h-1-48e5ae36.woff2', 'type/round-1-d9a4703e.woff2', 'type/hand-1-84a2d216.woff2', 'store/1.jpg', 'store/2.jpg', 'store/3.jpg', 'store/4.jpg', 'store/one.png', 'store/clip.png', 'store/roll.png']; // too big to fetch before somebody needs it (js/depth/numbers.js keeps it), and seldom read. Those in store/ Chrome on Android asks for while it looks at the page, before it offers to install it, and nobody else ever
 const AT = ''; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
 const BOX = 'page', ROOT = self.registration.scope, LIST = Object.fromEntries(Object.entries(FILES).map(([n, h]) => [n, `${ROOT}${n}?${h}-${RULES}`])), listAt = v => `${ROOT}v/${v}`; // LIST: under which address each file lies in the box
@@ -133,8 +133,9 @@ async function front() {
   return new Response(page.replace(start, () => own).replace(was, now) /* the same rules stand in the page */.replace('href="css/', `href="v/${V}/css/`), { headers });
 }
 
-/** The phone has thrown the page away, and the net has a newer one by now: nothing here fits it. So this worker goes, and the page is asked for once more, from the net itself. By an address of its own: for the same one with a # in it the browser would only look for that place on the page. */
-async function leave(x) { if (!x.other) throw x; await self.registration.unregister(); return new Response('<!doctype html><meta http-equiv="refresh" content="0;url=./?">', { headers: { ...HEAD, 'content-type': 'text/html; charset=utf-8' } }); }
+/** The phone has thrown the page away, and the net has a newer one by now: nothing here fits it. So this worker goes, and the page is asked for once more, from the net itself. By an address of its own: for the same one with a # in it the browser would only look for that place on the page.
+ *  at: what was asked for. The name behind its # (a key of the widget) goes along. */
+async function leave(x, at) { if (!x.other) throw x; await self.registration.unregister(); const [name = ''] = /#[\w-]+$/.exec(at) || []; return new Response(`<!doctype html><meta http-equiv="refresh" content="0;url=./?${name}">`, { headers: { ...HEAD, 'content-type': 'text/html; charset=utf-8' } }); }
 
 /** Which versions have a page open: each page holds a lock with the name of its version (js/offline.js), one that asks for its parts by their plain names holds 'plain'. null: an old browser, it cannot tell. */
 const held = async () => navigator.locks ? (await navigator.locks.query()).held.map(l => l.name) : null, windows = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).length;
@@ -169,6 +170,6 @@ self.addEventListener('fetch', e => {
   if (NET.includes(path) && url === ROOT + path) return plain(e.request) ? undefined : answer(fetch(url, { headers: rangeOf(e.request), cache: e.request.cache, credentials: 'omit' })); // the browser does that itself. With words of its own hung onto it the question is asked anew, without them
   if (mode === 'navigate' && name !== path && path) return e.respondWith(Response.redirect(ROOT)); // the folder of a version is no address of the page
   if (v !== V) return answer(other(v, name));
-  if (mode === 'navigate' && (name === 'index.html' || !Object.hasOwn(FILES, name))) return e.respondWith(name === 'index.html' ? front().catch(leave) : Response.redirect(ROOT));
+  if (mode === 'navigate' && (name === 'index.html' || !Object.hasOwn(FILES, name))) return e.respondWith(name === 'index.html' ? front().catch(x => leave(x, url)) : Response.redirect(ROOT));
   answer(Object.hasOwn(FILES, name) ? give(name) : Promise.resolve(new Response('', { status: 404 })));
 });

@@ -49,14 +49,14 @@ async function keep(work) {
 }
 
 /* ---------- links ---------- */
-/** What the address asks for: { film } | { mode } | { live } | { roll } | { shoot }, or null. It is taken out, so that the same key of the widget works twice. */
+/** What the address asks for: { film } | { mode } | { live } | { roll } | { sets } | { shoot }, or null. It is taken out, so that the same key of the widget works twice. */
 function wish() {
   let name = location.hash.slice(1); if (!name) return null; try { name = decodeURIComponent(name); } catch { /* as it is */ }
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* the address is not ours to change */ }
-  const film = findItem(/^film-/.test(name) ? name.slice(5) : name), mode = /^mode-(\w+)$/.exec(name)?.[1]; return film ? { film } : mode ? { mode } : name === 'no_universal_links' ? { live: true } : /^(roll|shoot)$/.test(name) ? { [name]: true } : null;
+  const film = findItem(/^film-/.test(name) ? name.slice(5) : name), mode = /^mode-(\w+)$/.exec(name)?.[1]; return film ? { film } : mode ? { mode } : name === 'no_universal_links' ? { live: true } : /^(roll|sets|shoot)$/.test(name) ? { [name]: true } : null;
 }
 async function route(w = wish()) {
-  if (!w) return; for (const d of document.querySelectorAll('dialog[open]')) d.shut?.(); if (root.contains(edit)) await showShoot(); if (w.roll) roll(); else if (w.film) shoot.film(w.film); else if (w.mode) shoot.mode(w.mode); else if (w.live) shoot.finder();
+  if (!w) return; for (const d of document.querySelectorAll('dialog[open]')) d.shut?.(); if (root.contains(edit)) await showShoot(); if (w.roll) roll(); else if (w.film) shoot.film(w.film); else if (w.mode) shoot.mode(w.mode); else if (w.sets) shoot.sets(); else if (w.live) shoot.finder();
 }
 
 /** What a later tap needs, while the net is there: first what comes next (photos are followed by a file to save, a clip has to be read before that), then the rest, each time all files at once.
@@ -76,7 +76,7 @@ async function start(state) {
   if (!FilmRenderer.ok()) { root.replaceChildren(h('p.empty', { style: { padding: '30px' } }, say({ code: 'webgl' }))); return; }
   fonts(); app.stage = new Stage(app.engine); shoot = shootScreen({ open: showEdit, roll, come: showShoot }); edit = editScreen({ back: () => showShoot(), again: () => shoot.again() }); edit.onthumb = t => { if (edit.work() === last) { last.thumb = t; shoot.pile(last); } works.changed(); };
   if (ios && standalone) root.before(h('div.lid')); /* the bar with the clock takes its colour from what is fixed at the top; without that, iOS 26 and 27 are reported to blur the upper edge */ root.replaceChildren(shoot); pace.up(); connectCloud(changed => { if (changed) { app.next = nextOf(settings.get('next', null)); shoot.reload(changed === 'later'); } if (!busy && root.contains(shoot)) shoot.refresh(); if (!last && (works.can() || early)) { early = false; first(true); } works.sync().catch(() => {}); }); setTimeout(() => { if (early) { early = false; if (!last) first(true); } }, 2500); works.onlate = () => toast('剛才沒存到的，現在存進帳號了。');
-  const w = state?.work ? null : wish(); if (w?.film) shoot.film(w.film); if (w?.mode) shoot.mode(w.mode); // before anything is shown
+  const w = state?.work ? null : wish(); if (w?.film) shoot.film(w.film); if (w?.mode) shoot.mode(w.mode); if (w?.sets) shoot.sets(); // before anything is shown
   setTimeout(stock, 1500); // the first picture has the net for itself, but not for ever
   settleIn(new Promise(r => setTimeout(r, 5000)));
   const id = state?.work, again = id && await works.load(id).catch(() => null); if (again?.frames?.length) { const e = whole(state.edit || again.edit); if (JSON.stringify(e) !== JSON.stringify(whole(again.edit))) works.update(id, { edit: e }); again.thumb = null; await showEdit(again); } else await first(true);

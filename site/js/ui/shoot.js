@@ -97,7 +97,7 @@ export function shootScreen({ open, roll, come }) {
   }
 
   /** Photos for the set that is being collected, from the camera or the library. */
-  async function add(files) { const room = MOST - shots.length; if (files.length > room) toast(room ? `一組最多 ${MOST} 張，多的 ${files.length - room} 張沒有放進來。` : `一組最多 ${MOST} 張。先沖洗，或拿掉幾張再加。`, 5000); let lost = null; more++; /* one is still on its way: the set is not developed without it */ for (const f of files.slice(0, room)) try { const p = await keepBytes(f); shots.push(p); /* not in one: while it is read, shots may have become another list */ } catch (e) { lost = e; } more--; shelved.keep(shots); await home(); showTray(); lay(shots.length >= LENSES); if (lost) fail(lost); /* the others are there */ }
+  async function add(files) { const room = Math.max(0, MOST - shots.length); if (files.length > room) toast(room ? `一組最多 ${MOST} 張，多的 ${files.length - room} 張沒有放進來。` : `一組最多 ${MOST} 張。先沖洗，或拿掉幾張再加。`, 5000); let lost = null; more++; /* one is still on its way: the set is not developed without it */ for (const f of files.slice(0, room)) try { const p = await keepBytes(f); shots.push(p); /* not in one: while it is read, shots may have become another list */ } catch (e) { lost = e; } more--; shelved.keep(shots); await home(); showTray(); lay(shots.length >= LENSES); if (lost) fail(lost); /* the others are there */ }
   /** The page holds the only copy of these photos, so it asks first, and shows which one it is. */
   async function drop(f) { more++; const yes = await confirm('拿掉這張？', '剛拍的照片沒有存進相簿，拿掉就找不回來了。', '拿掉', true, h('img.look', { src: f.url, alt: '' })); more--; if (!yes || !shots.includes(f)) return void lay(due); shots.splice(shots.indexOf(f), 1); URL.revokeObjectURL(f.url); shelved.keep(shots); showTray(); lay(); }
 
@@ -151,13 +151,15 @@ export function shootScreen({ open, roll, come }) {
   }
   let begun, warned = false, told = false, guest = insideOf !== null; /* a link that was opened inside another app: said once */ /** kept: the film that was tapped or asked for by a link stays on the shot. dark: the camera does not open by itself. straight: something is developed in a moment. */
   el.enter = async (w, { kept = false, dark = false, straight = false } = {}) => {
-    if (!kept) trial = null; last = w; work = proof || last; if (stop && !finder.contains(stage.el)) return show(); if (live || stop) return; /* the camera stays on, the shot is there when it goes off */ box.start(); setMode(mode, false); if (straight) tray.hidden = true; begun ||= shelved.load().then(found, () => {}); const p = straight || stage.asleep ? seat() : show(); /* the camera is open: its memory first, goOn() shows what has come */ up = true; if (guest) { guest = false; cover.replaceChildren(outside()); } Promise.race([begun, new Promise(r => setTimeout(r, 600))]).then(() => { looked = true; if (!dark) wake(); invite(); }); await p; // first the photos that still wait, then the camera
+    if (!kept) trial = null; last = w; work = proof || last; if (stop && !finder.contains(stage.el)) return show(); if (live || stop) return; /* the camera stays on, the shot is there when it goes off */ box.start(); setMode(mode, false); if (straight) tray.hidden = true; begun ||= shelved.load(MOST).then(found, () => {}); const p = straight || stage.asleep ? seat() : show(); /* the camera is open: its memory first, goOn() shows what has come */ up = true; if (guest) { guest = false; cover.replaceChildren(outside()); } Promise.race([begun, new Promise(r => setTimeout(r, 600))]).then(() => { looked = true; if (!dark) wake(); invite(); }); await p; // first the photos that still wait, then the camera
   };
   /** Photos of an earlier visit that have not been developed. What has been taken meanwhile comes after them: storing that alone would throw them away. */
   function found(f) {
-    if (!f.length) return; const calm = !shots.length && !stop && !live; shots = [...f, ...shots]; if (calm && !told && (f.length > 1 || mode !== 'one')) el.mode('many'); if (!stop) showTray(); if (calm) lay(); else shelved.keep(shots);
+    if (!f.length) return; const calm = !shots.length && !stop && !live; shots = [...f, ...shots]; if (calm && !told && (f.length > 1 || mode !== 'one')) el.mode('many'); if (!stop) showTray(); if (calm) lay(); shelved.keep(shots);
     toast(mode === 'many' || mode === 'one' && calm ? '上次拍的照片還在，可以接著拍或直接沖洗。' : '上次拍的照片還在，在「多張」裡。', 5000);
   }
+  /** Another tab has developed or dropped these: they do not wait here either. What is just being developed here goes on. */
+  shelved.ongone = names => { const out = shots.filter(f => names.includes(shelved.name(f)) && !washing.has(f)); if (!out.length) return; for (const f of out) if (f.url) URL.revokeObjectURL(f.url); shots = shots.filter(f => !out.includes(f)); shelved.keep(shots); if (!stop) { showTray(); lay(); } };
   /** Said once, before anything has been touched: the page can be an app. What is taken in Safari does not go along to the Home Screen, so there this comes before the first photo. */
   const invite = () => {
     const k = install.how(); if (!/ask|way/.test(k) || settings.get('seen.install') || touched || !up || !looked || live || coming || stop || more || !el.isConnected || cover.childElementCount || shots.length || !work?.sample || document.hidden || document.querySelector('dialog[open]')) return;
@@ -165,8 +167,9 @@ export function shootScreen({ open, roll, come }) {
   };
   install.watch(invite);
   /** Something else needs the memory. */
-  el.leave = () => { callOff(); endLive(); clearTimeout(soon); cool(); };
-  el.film = item => take(item);
+  el.leave = () => { callOff(); endLive(); clearTimeout(soon); cool(); box.ask(null); };
+  el.film = item => { box.ask(null); take(item); };
+  el.sets = () => box.ask('set');
   el.single = blob => { const f = new File([blob], 'photo.jpg', { type: 'image/jpeg' }); if (trace.holds(blob)) trace.hold(f); one(f); };
   /** app.next is now what the account knows: the film that was asked for before it had answered comes on top. */
   el.reload = later => { if (!later && taps.length) app.keepNext(taps.reduce(loadNext, app.next)); taps = []; if (!el.isConnected) return; if (document.querySelector('dialog[open]')) { box.follow(); label(); } else dress(); };

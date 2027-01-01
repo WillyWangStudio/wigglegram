@@ -12,7 +12,7 @@ const local = {
 // The public page may be open in several tabs. What is deleted in one of them goes from the others too, and is not written back by them. After 全部清掉 a new mark lies in the browser: a tab that knows another one, or none, holds what
 // has been cleared, so it writes nothing more and loads itself anew, also when it was asleep and hears of it late. (In Claude the account tells the pages about each other.)
 const markNow = () => { try { return localStorage.getItem('hp.mark'); } catch { return mark; } }, stale = () => !framed && !shut && markNow() !== mark, leave = () => { shut = true; location.reload(); }; let mark = null; mark = markNow();
-const wire = (() => { try { return framed ? null : new BroadcastChannel('hp'); } catch { return null; } })(); // the other tabs. ['gone', ids], or null for all that is written down in this browser
+const wire = (() => { try { return framed ? null : new BroadcastChannel('hp'); } catch { return null; } })(); // the other tabs. ['gone', ids], or null for all that is written down in this browser. ['tray', names]: photos that do not wait any longer
 // Safari keeps a page in its memory for the back button, just as it stood. What has been deleted since would be on the screen again, and a write that was under way would keep the database locked for every other page of ours. So there such a page gives its
 // writes up when it is put away, and begins anew when it comes back. Unless it holds a shot that is nowhere else yet (works.only): then it goes on with that, as soon as it has looked what was deleted meanwhile (recall).
 const live = new Set(), underway = t => { live.add(t); for (const k of ['complete', 'abort']) t.addEventListener(k, () => live.delete(t)); return t; };
@@ -241,7 +241,7 @@ export const works = {
 };
 /** These were deleted in another tab. works.ongone(is): what the page shows of them goes too (main.js). */
 const lose = (ids, is = id => ids.includes(id)) => { for (const id of ids) { dead.add(id); volatile.delete(id); newest.delete(id); laid.delete(id); } tell(true); return works.ongone?.(is); };
-if (wire) wire.onmessage = ({ data: [, ids] }) => { const old = [...volatile.keys()]; ids ? lose(ids) : lose([], id => !old.includes(id)); };
+if (wire) wire.onmessage = ({ data: [what, ids] }) => { if (what === 'tray') { for (const n of ids) { had.delete(n); over.add(n); } return tray.ongone?.(ids); } const old = [...volatile.keys()]; ids ? lose(ids) : lose([], id => !old.includes(id)); };
 /** The page was put away: the back button shows it again as it stood, and iOS puts tabs to sleep. Nobody has told it what was deleted meanwhile, so it looks when it comes back. laid: the works that it has seen in this browser. -> could it look? */
 let looking = null; const recall = works.recall = () => looking ||= (async () => { if (!laid.size) return true; const ids = await store(db => ask(db.transaction('works').objectStore('works').getAllKeys())).catch(() => null), lost = ids ? [...laid].filter(id => !ids.includes(id) && !trace.holds(id)) : []; if (lost.length) await lose(lost); return !!ids; })().finally(() => { looking = null; });
 if (!framed) { addEventListener('pageshow', e => { if (e.persisted) recall(); }); globalThis.document?.addEventListener('visibilitychange', () => { if (!document.hidden) recall(); }); }
@@ -265,10 +265,27 @@ let misses = 0; const owe = (id, p, soon = 10000) => { late.set(id, { ...late.ge
 addEventListener('online', () => { if (late.size || cloudWorks.untidy()) works.settle(); });
 const late = new Map(), saving = new Set(), eyes = new Set(), tell = all => eyes.forEach(f => f(all));
 
-/** Photos of the camera that are not developed yet. iOS may end the page while its camera is open, and nobody else has these pictures. */
+/** Photos of the camera that are not developed yet. iOS may end the page while its camera is open, and nobody else has these pictures. The page may be open several times (each tap on a widget opens one more tab), and there is one shelf for all: every photo lies there by a name of its own,
+ *  and a page takes away only what it has had in its hands. Who comes later finds the photos of the others too, so what is developed or dropped in one tab goes from the others as well (ongone). Names begin with the time, so the oldest comes first. */
+const called = new WeakMap(), had = new Set(), over = new Set() /* another tab has said so */, SHELF = () => IDBKeyRange.bound(['tray', ''], ['tray', '\uffff']); let taken = 0;
 export const tray = {
-  last: Promise.resolve(), all: [], keep(files) { tray.all = files; if (trace.none()) files.forEach(trace.hold); const stay = files.filter(f => !trace.holds(f)); return tray.last = tray.last.then(async () => { try { const shots = await Promise.all(stay.map(raw)); await store(async db => { if (trace.none() || stale()) return; const t = db.transaction('parts', 'readwrite'), s = t.objectStore('parts'); shots.length ? s.put({ at: Date.now(), shots }, ['tray', 'a']) : s.delete(['tray', 'a']); await done(t); }); } catch { /* no room: they stay in the page */ } }); },
-  async load() { const v = await store(db => ask(db.transaction('parts').objectStore('parts').get(['tray', 'a']))).catch(() => null); if (v && Date.now() - v.at >= 6 * 3600e3) { tray.keep([]); /* nobody came back for them: they do not lie here for ever */ return []; } return v ? v.shots.map(s => new File([s.buf], 'photo.jpg', { type: s.type || 'image/jpeg' })) : []; }
+  last: Promise.resolve(), all: [], name: f => called.get(f) || (called.set(f, `${Date.now().toString(36)}-${String(++taken).padStart(5, '0')}-${Math.random().toString(36).slice(2, 7)}`), called.get(f)),
+  keep(files) {
+    tray.all = files; if (trace.none()) files.forEach(trace.hold); const names = files.map(tray.name), stay = files.filter(f => !trace.holds(f));
+    return tray.last = tray.last.then(async () => {
+      const gone = [...had].filter(n => !names.includes(n)); for (const n of names) had.add(n);
+      try {
+        const there = (await store(db => ask(db.transaction('parts').objectStore('parts').getAllKeys(SHELF())))) || [], more = stay.filter(f => !there.some(k => k[1] === tray.name(f))), rows = await Promise.all(more.map(raw));
+        if (rows.length || gone.length) await store(async db => { if (stale()) return; const t = db.transaction('parts', 'readwrite'), s = t.objectStore('parts'); if (!trace.none()) rows.forEach((r, i) => s.put({ at: Date.now(), ...r }, ['tray', tray.name(more[i])])); for (const n of gone) s.delete(['tray', n]); await done(t); }); for (const n of gone) had.delete(n);
+      } catch { /* no room: they stay in the page */ } if (gone.length) wire?.postMessage(['tray', gone]);
+    });
+  },
+  /** What waits there, not more than `most`, the newest of it; the rest stays for the next visit. */
+  async load(most) {
+    const [keys, rows] = await store(db => { const s = db.transaction('parts').objectStore('parts'); return Promise.all([ask(s.getAllKeys(SHELF())), ask(s.getAll(SHELF()))]); }).catch(() => null) || [[]]; if (!keys.length) return [];
+    if (Date.now() - Math.max(...rows.map(r => r.at)) >= 6 * 3600e3) { await store(async db => { if (stale()) return; const t = db.transaction('parts', 'readwrite'), s = t.objectStore('parts'); for (const k of keys) s.delete(k); await done(t); }).catch(() => {}); return []; } // nobody came back for them: they do not lie here for ever. A tab that is still open has its own in its hands, and puts them back with the next one
+    const file = s => new File([s.buf], 'photo.jpg', { type: s.type || 'image/jpeg' }); return rows.flatMap((r, i) => { const n = keys[i][1]; if (!r.shots) { const f = file(r); called.set(f, n); return [[n, f]]; } /* all in one row: as the version before has put them there */ return r.shots.map(s => [n, file(s)]); }).filter(([n]) => !over.has(n)).slice(-most).map(([n, f]) => { had.add(n); return f; });
+  }
 };
 /** What of all this stays in the browser. Only the public page has the switch and the button for it (ui/privacy.js): in Claude the works are the business of the account. */
 const passing = new WeakSet(), fleet = new Set(), within = x => typeof x === 'string' ? fleet : passing; // photos (File, Blob) and works (by their ids) that belong to 不留底
