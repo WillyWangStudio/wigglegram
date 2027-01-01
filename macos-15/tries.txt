@@ -1,0 +1,13 @@
+ok    24 the page does not come from the phone yet 
+ok    25 nothing gets out, and its own host takes nothing 
+ok    25 the other site has heard nothing 
+ok    25 the host refused what was sent to it 
+ok    30 from then on nothing even reaches its own host 
+ok    30 the other site has heard nothing 
+ok    30 its host has not heard of it either 
+ok    30 calls from browser to browser, which no rule covers, are taken out 
+ok    30 only its own files were asked for, and nothing was sent 
+ok    30 and no other site 
+ok    30 no cookie, and no word of where the visitor came from 
+all right 31 s
+exit 0

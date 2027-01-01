@@ -1,0 +1,9 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Xcode 16.4
+Build version 16F6
+v22.24.0
+06ad38c2c7c5ebb673475d0ec56d5d04c89a9905
+('26-2', 'iPhone 16 Plus', 'DA06DE67-9433-47C5-A674-C5A8905E0123')
+online after 10 s

@@ -1,0 +1,60 @@
+   49 tap on 單張 at 175 490
+   54 tap on 相簿 at 89 722
+   60 tap on 照片圖庫 at 133 651
+   71 ok    the list of photos comes after 11.3 s
+   73 photos: 8, the newest: 照片, 1月01日, 下午1:08
+   77 tap on 完成
+   95 ok    a photo out of the library moves after 17.3 s
+  101 tap on 文字 at 363 743
+  106 tap on 封面 at 114 659
+  111   a cover: 改字：WIGGLE 54,134 294x64
+  111   a cover: 改字：2027.01 55,194 43x16
+  111   a cover: 改字：NO. 36 307,194 40x16
+  111   a cover: 改字：光線、頭髮、心情，都… 54,512 172x23
+  111   a cover: 改字：今天不修圖 52,454 248x58
+  111   a cover: 改字：THE LAST T… 238,410 110x38
+  112   a cover: 改字：THE COAT 穿… 54,376 98x38
+  121 ok    one tap on the title, and the keyboard comes 0,585 402x231
+  121   the field 12,118 378x46
+  121 ok    the field stands above the keyboard
+  122   with the keyboard: 改字：WIGGLE 115,188 172x40
+  122   with the keyboard: 改字：2027.01 116,221 29x14
+  122   with the keyboard: 改字：NO. 36 259,221 27x14
+  122   with the keyboard: 改字：光線、頭髮、心情，都… 115,401 103x18
+  122   with the keyboard: 改字：今天不修圖 114,368 145x38
+  122   with the keyboard: 改字：THE LAST T… 219,343 68x27
+  122   with the keyboard: 改字：THE COAT 穿… 115,324 61x26
+  123 ok    and so does every line on the picture
+  149   in the field: ㄋㄧˇ ㄏㄠˇ
+  149   while composing: 改字：WIGGLE 115,188 172x40
+  149   while composing: 改字：2027.01 116,221 29x14
+  149   while composing: 改字：NO. 36 259,221 27x14
+  149   while composing: 改字：光線、頭髮、心情，都… 115,401 103x18
+  149   while composing: 改字：ㄋㄧˇ ㄏㄠˇ 114,368 159x38
+  150   while composing: 改字：THE LAST T… 219,343 68x27
+  150   while composing: 改字：THE COAT 穿… 115,324 61x26
+  151 candidate 你好 11,544 39x45
+  156   in the field: 你好
+  161   in the field: 你好 Hi
+  163 tap on 完成 at 361 89
+  167   written: 改字：WIGGLE 54,134 294x64
+  167   written: 改字：2027.01 55,194 43x16
+  167   written: 改字：NO. 36 307,194 40x16
+  167   written: 改字：光線、頭髮、心情，都… 54,512 172x23
+  167   written: 改字：你好 Hi 52,454 185x58
+  167   written: 改字：THE LAST T… 238,410 110x38
+  168   written: 改字：THE COAT 穿… 54,376 98x38
+  168 ok    the keyboard goes away
+  168 ok    what was typed stands on the picture 你好 Hi
+  181 ok    a finger drags the words 52,454 185x58 -> 82,334 185x58
+  186 ok    two fingers make them smaller 82,334 185x58 -> 114,342 121x41
+  187 ok    the page itself stays as it is
+  189 tap on 存影片 at 246,66 105x44
+  196 ok    the share sheet offers to keep the video with the photos
+  200 tap on 儲存影片 at 69 797
+  215 tap on 選格式 at 372 88
+  222 tap on GIF at 150 478
+  238 tap on 存到手機 at 20,706 362x54
+  243 ok    the share sheet offers to keep the gif with the photos
+  247 tap on 儲存影像 at 157 797
+  261 all right

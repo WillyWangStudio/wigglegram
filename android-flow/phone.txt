@@ -1,0 +1,5 @@
+image system-images;android-37.2;google_apis_playstore;x86_64
+up after 14 s, Android 17
+    versionName=149.0.7827.5
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+136}}]
+Result: Bundle[{android.intent.extra.STREAM=Supplier{VAL_PARCELABLE@64+136}}]

@@ -1,0 +1,13 @@
+ok    25 all of its files are there, and their list 
+      the first visit took 3.4 MB in 188 requests
+      the second visit asks for GET /sw.js 200
+ok    34 and only whether there is a new version 
+ok    38 it opens without a net 
+ok    52 one photo, to a video 
+ok    59 and to a GIF 
+ok    74 several photos, to a video 
+ok    74 the pages too 
+ok    75 no rule was broken 
+ok    75 nothing was sent 
+all right 76 s
+exit 0

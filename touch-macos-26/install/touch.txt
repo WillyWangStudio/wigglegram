@@ -1,0 +1,24 @@
+   66 closed a lesson of Safari's
+   70 ok    the card comes by itself
+   86 tap on 安裝 at 116 482
+   99 ok    the steps come
+  101 Safari's first button: 更多 320,792 48x48, its middle at 85 of 100 from the left
+  101 ok    the page names it so 更多
+  118 then 分享 118,521 250x42
+  118 ok    the page names it so 分享
+  239 the phone's own share sheet is empty
+  284 then 加入主畫面 16,615 370x50
+  284 ok    the page names it so 加入主畫面
+  286 ok    the line is found
+  303 a switch: 打開為網頁App 1
+  338 then 加入 324,92 58x36
+  338 ok    the page names it so 加入
+  384 ok    the page stands on the Home Screen
+  399 ok    first: it opens as an app of its own after 2.1 s more
+  419 ok    again: it opens as an app of its own after 1.5 s more
+  424 ok    there it says nothing of installing
+  426 tap on 傳給朋友 at 324 96
+  430 ok    the code for a friend
+  432 tap on 傳連結 at 108 742
+  460 ok    dark: it opens as an app of its own after 3.5 s more
+  466 all right

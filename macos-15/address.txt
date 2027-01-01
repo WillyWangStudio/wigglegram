@@ -1,0 +1,10 @@
+ok     5 all 123 files are the ones that lie here 
+ok     5 the page bears the rules itself 
+ok     5 and stays out of search engines 
+ok     5 no cookie 
+ok     5 an unknown address: 404, with the same rules 
+ok     6 nothing but the page is served 
+ok     6 it takes nothing in 
+ok     6 a broken download can be taken up again 
+ok     6 HEAD 
+all right 6 s

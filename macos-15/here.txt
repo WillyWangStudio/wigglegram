@@ -1,0 +1,12 @@
+file:///Users/runner/work/wigglegram/wigglegram/tests/wk.mjs:11
+  if (!ses?.sessionId) throw new Error('no WebKit session: ' + String(ses?.message || JSON.stringify(ses)).slice(0, 300)); const B = '/session/' + ses.sessionId; await call('POST', B + '/window/rect', { width, height: height + 40 });
+                             ^
+
+Error: no WebKit session: Could not create a session: The session timed out while connecting to a Safari instance. The following asynchronous operation timed out: Finding or launching a compatible remote Safari and waiting for its RWIApplication to appear.
+    at webkit (file:///Users/runner/work/wigglegram/wigglegram/tests/wk.mjs:11:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async visit (file:///Users/runner/work/wigglegram/wigglegram/tests/page.mjs:13:106)
+    at async file:///Users/runner/work/wigglegram/wigglegram/tests/iphone.mjs:4:193
+
+Node.js v22.24.0
+exit 1

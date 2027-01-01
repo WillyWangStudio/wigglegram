@@ -1,0 +1,9 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+v24.24.0
+06ad38c2c7c5ebb673475d0ec56d5d04c89a9905
+('26-5', 'iPhone 17', '2842ADE0-EA39-4B18-B79F-3874B9EB5ECE')
+online after 10 s

@@ -1,0 +1,4 @@
+stream|codec_name=h264|width=1080|height=1440|duration=6.000000|bit_rate=45589853|nb_frames=180
+format|size=34193906
+stream|codec_name=h264|width=1080|height=1440|duration=6.000000|bit_rate=39605253|nb_frames=180
+format|size=29705456

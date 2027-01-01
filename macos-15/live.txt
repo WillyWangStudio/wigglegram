@@ -1,0 +1,36 @@
+      opening the link: 3.2 s
+      {"screen":[430,775,3],"browser":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1","cores":4,"canvas":true,"home":"af6d6298d74a","encoder":"function"}
+      one photo until it moves, the first time: 6.8 s
+      one photo until all is done: 0.1 s
+      making and handing out: 影片: 6.1 s (the page 0.3 s, bringing it here 2.9 s)
+ok    98 影片: huangpian-20270101-131235.mp4, 15.2 MB 
+      making and handing out: GIF: 6.2 s (the page 3.8 s, bringing it here 0.3 s)
+ok   104 GIF: huangpian-20270101-131253.gif, 1.8 MB 
+      a tap at 186 473: pointerdown 186 473 CANVAS 72208 | touchstart 186 473 CANVAS 72212 | pointerup 0 0 CANVAS 72527 | touchend 186 473 CANVAS 72527 | mousedown 186 473 CANVAS 72574 | click 186 473 CANVAS 72576 | focusin NaN NaN field 72598
+ok   127 one tap on the words, and they can be written anew 
+      {"before":{"seen":[775,0,1],"picture":[62,548],"scrolled":0,"field":null,"page":775},"now":{"seen":[775,0,1],"picture":[181,701],"scrolled":0,"field":[56,102],"page":775}}
+ok   145 while somebody writes the page is neither moved nor larger 
+ok   145 the field and the whole picture can be seen 
+      the keys of the driver do not arrive: null
+ok   148 what is typed stands on the picture 
+      a tap at 389 27: pointerdown 389 27 btn small main 102722 | touchstart 389 27 btn small main 102723 | pointerup 0 0 btn small main 102913 | touchend 389 27 btn small main 102913 | click 389 27 btn small main 102935
+      {"after":{"seen":[775,0,1],"picture":[62,548],"scrolled":0,"field":null,"page":775}}
+ok   160 and then everything stands where it stood 
+      {"behind":1,"other":1.53}
+ok   169 the title, moved down and set behind the subject, is covered by it in part 
+      making and handing out: 照片, with words: 2.8 s (the page 2.1 s, bringing it here 0.2 s)
+ok   179 照片: huangpian-20270101-131408.jpg, 861 kB 
+      the largest font, ms: {"size":1841956,"fetched":43,"first":4,"wide":200,"read":35}
+ok   180 the roll has it 
+      three photos until they move: 1.7 s
+      three photos until all is done: 0.0 s
+      making and handing out: 影片, three photos: 12.3 s (the page 8.7 s, bringing it here 1.1 s)
+ok   198 影片: huangpian-20270101-131426.mp4, 13.2 MB 
+ok   198 no rule was broken 
+      opening it again: 3.2 s
+ok   203 the next visit comes from the phone 
+ok   203 and still has both works 
+ok   213 no rule was broken 
+      {"opening the link":"3.2 s","one photo until it moves, the first time":"6.8 s","one photo until all is done":"0.1 s","making and handing out: 影片":"6.1 s","making and handing out: GIF":"6.2 s","making and handing out: 照片, with words":"2.8 s","three photos until they move":"1.7 s","three photos until all is done":"0.0 s","making and handing out: 影片, three photos":"12.3 s","opening it again":"3.2 s"}
+all right 213 s
+exit 0

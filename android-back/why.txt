@@ -1,0 +1,400 @@
+01-01 13:09:06.349 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:06.349 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:06.470 I/am_proc_died(  628): [0,5024,com.google.android.nfc,-800,0]
+01-01 13:09:07.046 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:07.046 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:07.082 I/wm_destroy_activity(  628): [0,106501574,11,com.google.android.apps.nexuslauncher/com.android.launcher3.QuickstepAddItemActivity,finish-imm:idle]
+01-01 13:09:07.213 I/wm_task_removed(  628): [11,11,0,removeChild, last child = ActivityRecord{106501574 u0 com.google.android.apps.nexuslauncher/com.android.launcher3.QuickstepAddItemActivity t-1 f} in Task{5b4c987 #11 type=standard A=10198:com.google.android.apps.nexuslauncher}]
+01-01 13:09:07.707 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:07.707 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:07.708 I/DownloadManager( 1622): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:09:07.708 I/DownloadManager( 1622): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:09:07.708 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:07.708 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:07.709 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-US is finished with files # tah@a9c908fb
+01-01 13:09:08.394 D/DownloadManager( 2141): [8] Finished with status SUCCESS
+01-01 13:09:08.996 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@fd29a40, StoredState: com.google.android.configupdater.StoredState@52b5d79, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@e87dabe, FlagHelper: com.google.android.configupdater.PhenotypeHelper@172371f
+01-01 13:09:08.996 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:08.996 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:09.077 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@762e4ca, StoredState: com.google.android.configupdater.StoredState@50d263b, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@4e17158, FlagHelper: com.google.android.configupdater.PhenotypeHelper@69642b1
+01-01 13:09:09.077 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:09.077 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:09.418 D/DownloadManager( 2141): [9] Starting
+01-01 13:09:09.699 I/ActivityManager(  628): Killing 5268:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a181i-8992 (adj 0): isolated not needed
+01-01 13:09:09.705 I/am_kill (  628): [0,5268,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8,0,isolated not needed,0]
+01-01 13:09:09.718 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5268)
+01-01 13:09:09.739 I/am_proc_died(  628): [0,5268,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8,0,10]
+01-01 13:09:10.733 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.carrierid.CarrierIdConfig@8a84b04, StoredState: com.google.android.configupdater.StoredState@f9b58ed, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@e8b4322, FlagHelper: com.google.android.configupdater.PhenotypeHelper@e0c21b3
+01-01 13:09:10.733 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:10.733 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:10.814 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.conversationactions.ConversationActionsConfig@2be6f6e, StoredState: com.google.android.configupdater.StoredState@e1d260f, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@29bf69c, FlagHelper: com.google.android.configupdater.PhenotypeHelper@a33b8a5
+01-01 13:09:10.814 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:10.814 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:11.224 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:11.224 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:11.361 I/ActivityManager(  628): Killing 5318:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0a181i-8991 (adj 0): isolated not needed
+01-01 13:09:11.362 I/am_kill (  628): [0,5318,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9,0,isolated not needed,0]
+01-01 13:09:11.447 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5318)
+01-01 13:09:11.493 D/DownloadManager( 2141): [9] Finished with status SUCCESS
+01-01 13:09:11.552 I/am_proc_died(  628): [0,5318,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9,0,10]
+01-01 13:09:11.771 I/wm_task_to_front(  628): [0,3,0]
+01-01 13:09:11.781 I/wm_pause_activity(  628): [0,146041902,com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity,userLeaving=true,pauseBackTasks]
+01-01 13:09:11.790 I/ActivityTaskManager(  628): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ROOT_UID) result code=2
+01-01 13:09:12.386 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/default.model.metadata via provider delete
+01-01 13:09:12.626 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/default.model via provider delete
+01-01 13:09:12.865 I/am_proc_died(  628): [0,5241,com.google.android.nfc,-800,0]
+01-01 13:09:13.335 I/am_kill (  628): [0,5287,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence,128288]
+01-01 13:09:13.522 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.emergencynumberdb.EmergencyNumberDbConfig@5bd1515, StoredState: com.google.android.configupdater.StoredState@12c902a, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@e625e1b, FlagHelper: com.google.android.configupdater.PhenotypeHelper@c707bb8
+01-01 13:09:13.522 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:13.522 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:13.586 I/lowmemorykiller(  270): Kill 'com.android.printspooler' (1771), uid 10135, oom_score_adj 985 to free 100392kB rss, 41276kB anon rss, 4028kB swap, 0kB dmabuf_pss, 0kB dmabuf_rss; reason: low watermark is breached
+01-01 13:09:13.876 I/am_proc_died(  628): [0,1771,com.android.printspooler,985,19]
+01-01 13:09:15.045 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.intentfirewall.IntentFirewallConfig@63ec0f7, StoredState: com.google.android.configupdater.StoredState@d8d9b64, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@dfbd1cd, FlagHelper: com.google.android.configupdater.PhenotypeHelper@fb2fa82
+01-01 13:09:15.045 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:15.045 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:15.862 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.langid.LangIdConfig@200bdc9, StoredState: com.google.android.configupdater.StoredState@69a3cce, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@386d7ef, FlagHelper: com.google.android.configupdater.PhenotypeHelper@80ef2fc
+01-01 13:09:15.862 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:15.862 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:16.017 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:16.017 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:16.018 I/DownloadManager( 1622): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:09:16.018 I/DownloadManager( 1622): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:09:16.018 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:16.018 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:16.018 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-US is finished with files # tah@a9c908fb
+01-01 13:09:16.044 I/wm_stop_activity(  628): [0,146041902,com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity]
+01-01 13:09:16.256 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smartselection.SmartSelectionConfig@3d642e8, StoredState: com.google.android.configupdater.StoredState@20d5d01, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@1cd17a6, FlagHelper: com.google.android.configupdater.PhenotypeHelper@1ebd5e7
+01-01 13:09:16.256 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:16.256 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:16.865 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@db7ab39, StoredState: com.google.android.configupdater.StoredState@475757e, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@d439adf, FlagHelper: com.google.android.configupdater.PhenotypeHelper@673132c
+01-01 13:09:16.865 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:16.979 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:17.402 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@7268871, StoredState: com.google.android.configupdater.StoredState@160b656, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@a4006d7, FlagHelper: com.google.android.configupdater.PhenotypeHelper@a29bc4
+01-01 13:09:17.402 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:17.402 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:18.621 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.carrierid.CarrierIdConfig@5eef9cf, StoredState: com.google.android.configupdater.StoredState@bf79f5c, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@8251265, FlagHelper: com.google.android.configupdater.PhenotypeHelper@281cb3a
+01-01 13:09:18.621 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:18.621 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:18.814 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.conversationactions.ConversationActionsConfig@4316106, StoredState: com.google.android.configupdater.StoredState@53a53c7, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@2467df4, FlagHelper: com.google.android.configupdater.PhenotypeHelper@11c291d
+01-01 13:09:18.817 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:18.817 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.165 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.emergencynumberdb.EmergencyNumberDbConfig@37f4c24, StoredState: com.google.android.configupdater.StoredState@e3e938d, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@da7f942, FlagHelper: com.google.android.configupdater.PhenotypeHelper@9836d53
+01-01 13:09:19.165 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.165 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.222 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.intentfirewall.IntentFirewallConfig@6c0678e, StoredState: com.google.android.configupdater.StoredState@54d8baf, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@aedfbbc, FlagHelper: com.google.android.configupdater.PhenotypeHelper@96fa745
+01-01 13:09:19.222 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.222 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.247 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.langid.LangIdConfig@e7d17a8, StoredState: com.google.android.configupdater.StoredState@c6872c1, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@db5da66, FlagHelper: com.google.android.configupdater.PhenotypeHelper@fdd41a7
+01-01 13:09:19.247 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.247 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.303 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smartselection.SmartSelectionConfig@93536f2, StoredState: com.google.android.configupdater.StoredState@3925143, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@6e133c0, FlagHelper: com.google.android.configupdater.PhenotypeHelper@227b8f9
+01-01 13:09:19.303 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.303 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.308 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@a85cbec, StoredState: com.google.android.configupdater.StoredState@3a1ebb5, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@4c0b24a, FlagHelper: com.google.android.configupdater.PhenotypeHelper@b9aa5bb
+01-01 13:09:19.308 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.308 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:19.831 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:19.831 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:20.342 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5462)
+01-01 13:09:20.427 I/am_proc_died(  628): [0,5386,com.google.android.nfc,-800,0]
+01-01 13:09:20.462 I/ActivityManager(  628): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 (pid 5462) has died: prev LAST
+01-01 13:09:20.462 I/am_proc_died(  628): [0,5462,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10,701,15]
+01-01 13:09:21.763 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@790dc6d, StoredState: com.google.android.configupdater.StoredState@52540a2, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@9da1133, FlagHelper: com.google.android.configupdater.PhenotypeHelper@3890cf0
+01-01 13:09:21.763 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:21.763 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:21.810 I/ActivityManager(  628): Killing 5525:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a181i-8989 (adj 0): isolated not needed
+01-01 13:09:21.810 I/am_kill (  628): [0,5525,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,0,isolated not needed,0]
+01-01 13:09:21.891 I/am_anr  (  628): [0,1374,com.google.android.gms.persistent,-1597325755,Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }]
+01-01 13:09:21.903 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.carrierid.CarrierIdConfig@d9a8d8f, StoredState: com.google.android.configupdater.StoredState@d8a081c, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@3e62c25, FlagHelper: com.google.android.configupdater.PhenotypeHelper@41241fa
+01-01 13:09:21.903 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:21.903 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:21.914 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5525)
+01-01 13:09:21.992 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.conversationactions.ConversationActionsConfig@77265a1, StoredState: com.google.android.configupdater.StoredState@23283c6, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@4cc9f87, FlagHelper: com.google.android.configupdater.PhenotypeHelper@d253eb4
+01-01 13:09:21.998 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:21.998 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:22.006 I/am_proc_died(  628): [0,5525,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,0,10]
+01-01 13:09:22.082 I/tombstoned(  335): registered intercept for pid 1374 and type kDebuggerdJavaBacktrace
+01-01 13:09:22.530 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.emergencynumberdb.EmergencyNumberDbConfig@a49ad23, StoredState: com.google.android.configupdater.StoredState@319220, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@46127d9, FlagHelper: com.google.android.configupdater.PhenotypeHelper@258459e
+01-01 13:09:22.530 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:22.530 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:22.932 I/wm_task_to_front(  628): [0,12,0]
+01-01 13:09:22.932 I/wm_pause_activity(  628): [0,62277679,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,userLeaving=true,pauseBackTasks]
+01-01 13:09:22.941 I/ActivityTaskManager(  628): START u0 {act=com.google.android.apps.chrome.webapps.WebappManager.ACTION_START_WEBAPP flg=0x10000000 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.webapps.WebappLauncherActivity bnds=[50,166][266,414] (has extras)} with LAUNCH_MULTIPLE from uid 10181 (com.android.chrome) (realCallingUid=10198) (sr=62277679) (BAL_ALLOW_VISIBLE_WINDOW [realCaller]) result code=0
+01-01 13:09:22.980 I/am_kill (  628): [0,2048,com.android.vending,227,change com.android.vending,263888]
+01-01 13:09:23.176 I/am_kill (  628): [0,3589,com.android.vending:background,0,change com.android.vending,178376]
+01-01 13:09:23.254 I/am_kill (  628): [0,4847,com.android.vending:quick_launch,0,change com.android.vending,156776]
+01-01 13:09:23.408 I/wm_task_to_front(  628): [0,13,0]
+01-01 13:09:23.411 I/wm_pause_activity(  628): [0,34761299,com.android.chrome/org.chromium.chrome.browser.webapps.WebappLauncherActivity,userLeaving=true,pauseBackTasks]
+01-01 13:09:23.413 I/ActivityTaskManager(  628): START u0 {act=android.intent.action.VIEW dat=webapp://b1d20d77-dffa-453d-8fb2-7c42ea8b4572/... flg=0x14080000 xflg=0x4 cmp=com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 10181 (com.android.chrome) (sr=34761299) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-01 13:09:23.414 I/wm_destroy_activity(  628): [0,34761299,12,com.android.chrome/org.chromium.chrome.browser.webapps.WebappLauncherActivity,finish-imm:finish-activity]
+01-01 13:09:23.486 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.intentfirewall.IntentFirewallConfig@b36895, StoredState: com.google.android.configupdater.StoredState@e7f1daa, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@2a59d9b, FlagHelper: com.google.android.configupdater.PhenotypeHelper@76b8538
+01-01 13:09:23.486 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:23.487 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:23.564 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.langid.LangIdConfig@8367877, StoredState: com.google.android.configupdater.StoredState@aefbce4, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@ff9154d, FlagHelper: com.google.android.configupdater.PhenotypeHelper@819b802
+01-01 13:09:23.564 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:23.564 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:23.591 I/wm_task_removed(  628): [12,12,0,removeChild, last child = ActivityRecord{34761299 u0 com.android.chrome/org.chromium.chrome.browser.webapps.WebappLauncherActivity t-1 f} in Task{d6ebf90 #12 type=standard I=com.android.chrome/org.chromium.chrome.browser.webapps.WebappLauncherActivity}]
+01-01 13:09:24.210 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:24.210 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:24.825 I/wm_stop_activity(  628): [0,62277679,com.google.android.apps.nexuslauncher/.NexusLauncherActivity]
+01-01 13:09:25.416 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:25.434 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:25.435 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-US is finished with files # tah@a9c908fb
+01-01 13:09:25.494 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:09:25.497 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:09:25.498 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-US is finished with files # tah@a9c908fb
+01-01 13:09:25.599 I/tombstoned(  335): received crash request for pid 1374
+01-01 13:09:25.599 I/tombstoned(  335): found intercept fd 512 for pid 1374 and type kDebuggerdJavaBacktrace
+01-01 13:09:25.600 W/tombstoned(  335): skipping tombstone file creation due to intercept
+01-01 13:09:25.600 I/.gms.persistent( 1374): Wrote stack traces to tombstoned
+01-01 13:09:25.628 I/am_kill (  628): [0,1374,com.google.android.gms.persistent,0,bg anr,327024]
+01-01 13:09:25.757 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/model.smfb.metadata via provider delete
+01-01 13:09:26.023 I/am_proc_died(  628): [0,1374,com.google.android.gms.persistent,0,3]
+01-01 13:09:26.033 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/model.smfb via provider delete
+01-01 13:09:26.187 I/am_proc_died(  628): [0,5514,com.google.android.nfc,-800,0]
+01-01 13:09:26.258 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smartselection.SmartSelectionConfig@d2e2714, StoredState: com.google.android.configupdater.StoredState@a06ebbd, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@1f425b2, FlagHelper: com.google.android.configupdater.PhenotypeHelper@21c7903
+01-01 13:09:26.258 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.258 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.264 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@47aeafe, StoredState: com.google.android.configupdater.StoredState@a63a25f, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@c5f44ac, FlagHelper: com.google.android.configupdater.PhenotypeHelper@484d575
+01-01 13:09:26.264 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.264 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.264 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@fd1ff98, StoredState: com.google.android.configupdater.StoredState@fda53f1, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@2ef5bd6, FlagHelper: com.google.android.configupdater.PhenotypeHelper@b697e57
+01-01 13:09:26.264 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.264 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.265 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.carrierid.CarrierIdConfig@1dd5f62, StoredState: com.google.android.configupdater.StoredState@61da8f3, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@30d29b0, FlagHelper: com.google.android.configupdater.PhenotypeHelper@d6e9029
+01-01 13:09:26.265 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.265 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.272 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.conversationactions.ConversationActionsConfig@c1330dc, StoredState: com.google.android.configupdater.StoredState@33705e5, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@65778ba, FlagHelper: com.google.android.configupdater.PhenotypeHelper@3e3436b
+01-01 13:09:26.272 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.272 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.280 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.emergencynumberdb.EmergencyNumberDbConfig@7746686, StoredState: com.google.android.configupdater.StoredState@570ab47, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@512bf74, FlagHelper: com.google.android.configupdater.PhenotypeHelper@7090c9d
+01-01 13:09:26.281 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.281 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.284 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.intentfirewall.IntentFirewallConfig@e565ee0, StoredState: com.google.android.configupdater.StoredState@ceed599, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@41bc05e, FlagHelper: com.google.android.configupdater.PhenotypeHelper@b21bc3f
+01-01 13:09:26.284 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.284 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.286 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.langid.LangIdConfig@6df846a, StoredState: com.google.android.configupdater.StoredState@b7fdd5b, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@a4529f8, FlagHelper: com.google.android.configupdater.PhenotypeHelper@c9ed1
+01-01 13:09:26.286 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.286 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.288 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smartselection.SmartSelectionConfig@9eeda4, StoredState: com.google.android.configupdater.StoredState@eb570d, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@9c836c2, FlagHelper: com.google.android.configupdater.PhenotypeHelper@6fa9cd3
+01-01 13:09:26.288 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.288 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.328 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.328 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.420 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/universal.fb.metadata via provider delete
+01-01 13:09:26.605 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/universal.fb via provider delete
+01-01 13:09:26.899 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@c530128, StoredState: com.google.android.configupdater.StoredState@6a1de41, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@be99fe6, FlagHelper: com.google.android.configupdater.PhenotypeHelper@3155927
+01-01 13:09:26.899 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.899 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:26.914 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@a9fd472, StoredState: com.google.android.configupdater.StoredState@af460c3, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@95acd40, FlagHelper: com.google.android.configupdater.PhenotypeHelper@5b31479
+01-01 13:09:26.914 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:26.914 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:27.132 D/DownloadManager( 2141): [10] Starting
+01-01 13:09:28.165 D/DownloadManager( 2141): [10] Finished with status SUCCESS
+01-01 13:09:28.362 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.carrierid.CarrierIdConfig@bf7d6c, StoredState: com.google.android.configupdater.StoredState@7477f35, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@a317fca, FlagHelper: com.google.android.configupdater.PhenotypeHelper@c3f253b
+01-01 13:09:28.362 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.362 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.362 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.conversationactions.ConversationActionsConfig@ccfce96, StoredState: com.google.android.configupdater.StoredState@370da17, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@e4a0e04, FlagHelper: com.google.android.configupdater.PhenotypeHelper@e55fed
+01-01 13:09:28.362 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.363 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.363 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.emergencynumberdb.EmergencyNumberDbConfig@25c0670, StoredState: com.google.android.configupdater.StoredState@5c50de9, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@a5a1a6e, FlagHelper: com.google.android.configupdater.PhenotypeHelper@b7ef50f
+01-01 13:09:28.363 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.363 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.437 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.intentfirewall.IntentFirewallConfig@c116f7a, StoredState: com.google.android.configupdater.StoredState@5bfd32b, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@3463388, FlagHelper: com.google.android.configupdater.PhenotypeHelper@bc79121
+01-01 13:09:28.437 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.437 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.451 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.langid.LangIdConfig@6cf0034, StoredState: com.google.android.configupdater.StoredState@46b1e5d, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@dca73d2, FlagHelper: com.google.android.configupdater.PhenotypeHelper@4e97ca3
+01-01 13:09:28.451 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.451 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.473 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smartselection.SmartSelectionConfig@337fb1e, StoredState: com.google.android.configupdater.StoredState@48d3fff, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@7de21cc, FlagHelper: com.google.android.configupdater.PhenotypeHelper@7a8bc15
+01-01 13:09:28.473 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.473 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.508 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@1b18eb8, StoredState: com.google.android.configupdater.StoredState@c660491, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@5fa4ff6, FlagHelper: com.google.android.configupdater.PhenotypeHelper@e352ff7
+01-01 13:09:28.508 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.508 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.615 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:28.615 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:28.656 I/am_kill (  628): [0,1539,com.google.android.gms,100,Can't deliver broadcast,0]
+01-01 13:09:28.746 I/am_proc_died(  628): [0,1539,com.google.android.gms,100,3]
+01-01 13:09:28.984 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/12122025-sms-denylist-metadata.txt via provider delete
+01-01 13:09:29.049 V/DownloadManager( 2141): Deleting /data/data/com.android.providers.downloads/cache/12122025-sms-denylist.txt via provider delete
+01-01 13:09:29.232 D/ConfigUpdater( 4624): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@61395fc, StoredState: com.google.android.configupdater.StoredState@af1d485, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@b9632da, FlagHelper: com.google.android.configupdater.PhenotypeHelper@10e430b
+01-01 13:09:29.232 D/ConfigUpdater( 4624): Setting up DownloadManagerHelper
+01-01 13:09:29.234 D/ConfigUpdater( 4624): Got DownloadManager service
+01-01 13:09:29.609 I/am_proc_died(  628): [0,5695,com.google.android.nfc,-800,0]
+01-01 13:09:30.634 I/ActivityManager(  628): Killing 5901:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0a181i-8986 (adj 0): isolated not needed
+01-01 13:09:30.634 I/am_kill (  628): [0,5901,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14,0,isolated not needed,0]
+01-01 13:09:30.751 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5901)
+01-01 13:09:30.751 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5901)
+01-01 13:09:30.755 I/am_proc_died(  628): [0,5901,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14,0,10]
+01-01 13:09:33.028 I/am_proc_died(  628): [0,5872,com.google.android.nfc,-800,0]
+01-01 13:09:33.454 I/ActivityManager(  628): Killing 5988:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0a181i-8985 (adj 0): isolated not needed
+01-01 13:09:33.455 I/am_kill (  628): [0,5988,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15,0,isolated not needed,0]
+01-01 13:09:33.463 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5988)
+01-01 13:09:33.463 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=5988)
+01-01 13:09:33.466 I/am_proc_died(  628): [0,5988,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15,0,10]
+01-01 13:09:35.643 D/DownloadManager( 2141): [2] Starting
+01-01 13:09:36.093 D/DownloadManager( 2141): [2] Finished with status SUCCESS
+01-01 13:09:36.531 D/DownloadManager( 2141): [11] Starting
+01-01 13:09:36.756 I/am_proc_died(  628): [0,6000,com.google.android.nfc,-800,0]
+01-01 13:09:37.480 I/ActivityManager(  628): Killing 6083:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0a181i-8984 (adj 0): isolated not needed
+01-01 13:09:37.480 I/am_kill (  628): [0,6083,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16,0,isolated not needed,0]
+01-01 13:09:37.592 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6083)
+01-01 13:09:37.592 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6083)
+01-01 13:09:37.593 I/am_proc_died(  628): [0,6083,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16,0,10]
+01-01 13:09:38.895 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6126)
+01-01 13:09:38.895 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6126)
+01-01 13:09:38.935 I/ActivityManager(  628): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17 (pid 6126) has died: vis BTOP
+01-01 13:09:38.935 I/am_proc_died(  628): [0,6126,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17,100,3]
+01-01 13:09:39.549 D/DownloadManager( 2141): [11] Finished with status SUCCESS
+01-01 13:09:41.672 I/am_proc_died(  628): [0,6099,com.google.android.nfc,-800,0]
+01-01 13:09:45.778 I/am_proc_died(  628): [0,6187,com.google.android.nfc,-800,0]
+01-01 13:09:47.694 I/ActivityManager(  628): Killing 6272:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0a181i-8982 (adj 0): isolated not needed
+01-01 13:09:47.694 I/am_kill (  628): [0,6272,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18,0,isolated not needed,0]
+01-01 13:09:47.733 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6272)
+01-01 13:09:47.734 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6272)
+01-01 13:09:47.742 I/am_proc_died(  628): [0,6272,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18,0,10]
+01-01 13:09:48.852 I/ActivityManager(  628): Killing 6298:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0a181i-8981 (adj 0): isolated not needed
+01-01 13:09:48.855 I/am_kill (  628): [0,6298,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19,0,isolated not needed,0]
+01-01 13:09:48.876 I/am_proc_died(  628): [0,6298,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19,0,10]
+01-01 13:09:48.895 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6298)
+01-01 13:09:48.895 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6298)
+01-01 13:09:49.819 I/am_proc_died(  628): [0,6233,com.google.android.nfc,-800,0]
+01-01 13:09:51.542 I/ActivityManager(  628): Killing 6361:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20/u0a181i-8980 (adj 0): isolated not needed
+01-01 13:09:51.542 I/am_kill (  628): [0,6361,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20,0,isolated not needed,0]
+01-01 13:09:51.709 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6361)
+01-01 13:09:51.709 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6361)
+01-01 13:09:51.717 I/am_proc_died(  628): [0,6361,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20,0,10]
+01-01 13:09:51.926 I/ActivityManager(  628): Killing 6393:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21/u0a181i-8979 (adj 0): isolated not needed
+01-01 13:09:51.926 I/am_kill (  628): [0,6393,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21,0,isolated not needed,133772]
+01-01 13:09:51.951 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6393)
+01-01 13:09:51.951 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6393)
+01-01 13:09:51.976 I/am_proc_died(  628): [0,6393,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21,0,10]
+01-01 13:09:53.664 I/am_proc_died(  628): [0,6338,com.google.android.nfc,-800,0]
+01-01 13:09:55.486 I/ActivityManager(  628): Killing 6452:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22/u0a181i-8978 (adj 0): isolated not needed
+01-01 13:09:55.486 I/am_kill (  628): [0,6452,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22,0,isolated not needed,0]
+01-01 13:09:55.518 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6452)
+01-01 13:09:55.518 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6452)
+01-01 13:09:55.520 I/am_proc_died(  628): [0,6452,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22,0,10]
+01-01 13:09:56.049 I/lowmemorykiller(  270): lmkd data connection established
+01-01 13:09:56.066 I/lowmemorykiller(  270): Wakeup counter is reset from 268 to 0
+01-01 13:09:56.066 I/lowmemorykiller(  270): Using psi monitors for memory pressure detection
+01-01 13:09:56.066 I/lowmemorykiller(  270): Properties reinitilized
+01-01 13:09:56.066 I/lowmemorykiller( 6495): lmkd updated properties successfully
+01-01 13:09:56.066 I/lowmemorykiller(  270): lmkd data connection dropped
+01-01 13:09:56.066 I/lowmemorykiller(  270): closing lmkd data connection
+01-01 13:09:56.133 I/ActivityManager(  628): Killing 6473:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23/u0a181i-8977 (adj 0): isolated not needed
+01-01 13:09:56.133 I/am_kill (  628): [0,6473,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23,0,isolated not needed,0]
+01-01 13:09:56.169 I/am_proc_died(  628): [0,6473,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23,0,10]
+01-01 13:09:56.197 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6473)
+01-01 13:09:56.197 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6473)
+01-01 13:09:56.941 I/am_proc_died(  628): [0,6435,com.google.android.nfc,-800,0]
+01-01 13:10:00.358 I/am_proc_died(  628): [0,6505,com.google.android.nfc,-800,0]
+01-01 13:10:00.616 I/ActivityManager(  628): Killing 6541:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24/u0a181i-8976 (adj 0): isolated not needed
+01-01 13:10:00.616 I/am_kill (  628): [0,6541,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24,0,isolated not needed,0]
+01-01 13:10:00.650 I/am_proc_died(  628): [0,6541,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24,0,10]
+01-01 13:10:00.656 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6541)
+01-01 13:10:00.656 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6541)
+01-01 13:10:03.830 I/am_proc_died(  628): [0,6551,com.google.android.nfc,-800,0]
+01-01 13:10:04.357 I/ActivityManager(  628): Killing 5608:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a181i-8988 (adj 0): isolated not needed
+01-01 13:10:04.357 I/am_kill (  628): [0,5608,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,0,isolated not needed,0]
+01-01 13:10:04.419 I/am_proc_died(  628): [0,5608,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,0,10]
+01-01 13:10:05.584 I/ActivityManager(  628): Killing 6611:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25/u0a181i-8975 (adj 0): isolated not needed
+01-01 13:10:05.584 I/am_kill (  628): [0,6611,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25,0,isolated not needed,0]
+01-01 13:10:05.616 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6611)
+01-01 13:10:05.616 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6611)
+01-01 13:10:05.621 I/am_proc_died(  628): [0,6611,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25,0,10]
+01-01 13:10:07.700 I/am_proc_died(  628): [0,6587,com.google.android.nfc,-800,0]
+01-01 13:10:10.913 I/ActivityManager(  628): Killing 6724:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26/u0a181i-8974 (adj 0): isolated not needed
+01-01 13:10:10.915 I/am_kill (  628): [0,6724,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26,0,isolated not needed,0]
+01-01 13:10:10.938 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6724)
+01-01 13:10:10.938 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6724)
+01-01 13:10:10.941 I/am_proc_died(  628): [0,6724,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26,0,10]
+01-01 13:10:11.738 I/am_proc_died(  628): [0,6641,com.google.android.nfc,-800,0]
+01-01 13:10:13.275 I/DownloadManager( 1622): DownloadManager$5.onSuccess():675 Data __KLP_delight__en-US removed!
+01-01 13:10:13.298 I/DownloadManager( 1622): DownloadManager$5.onSuccess():675 Data __KLP_manifest_delight__en-US removed!
+01-01 13:10:13.298 I/DownloadManager( 1622): DownloadManager$5.onSuccess():675 Data __KLP_delight__en-US removed!
+01-01 13:10:13.298 I/DownloadManager( 1622): DownloadManager$5.onSuccess():675 Data __KLP_manifest_delight__en-US removed!
+01-01 13:10:13.331 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:13.339 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:13.343 I/DownloadManager( 1622): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:10:13.348 I/DownloadManager( 1622): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:10:13.352 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:13.352 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:13.412 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __PEKB_manifest_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:13.412 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __PEKB_manifest_pek_blocklist__en
+01-01 13:10:13.748 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_manifest_delight__en-840 with size 479
+01-01 13:10:13.947 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@49028008
+01-01 13:10:13.993 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __PEKB_manifest_pek_blocklist__en is finished with files # tah@9cf3f9d4
+01-01 13:10:14.008 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:14.011 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:14.011 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __PEKB_manifest_pek_blocklist__en with size 221
+01-01 13:10:14.043 I/DownloadManager( 1622): DownloadManager.completeDownload():434 Download for __PEKB_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=true, priority=300]
+01-01 13:10:14.044 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __PEKB_pek_blocklist__en
+01-01 13:10:14.114 I/DownloadManager( 1622): DownloadManager.startDownload():518 start download of __KLP_delight__en-840
+01-01 13:10:14.173 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __PEKB_pek_blocklist__en with size 36344
+01-01 13:10:14.212 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __PEKB_pek_blocklist__en is finished with files # tah@c831f8fd
+01-01 13:10:14.980 I/am_proc_died(  628): [0,6762,com.google.android.nfc,-800,0]
+01-01 13:10:15.294 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 597599
+01-01 13:10:16.284 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 2137695
+01-01 13:10:17.127 I/ActivityManager(  628): Killing 6828:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27/u0a181i-8973 (adj 0): isolated not needed
+01-01 13:10:17.127 I/am_kill (  628): [0,6828,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27,0,isolated not needed,0]
+01-01 13:10:17.164 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6828)
+01-01 13:10:17.165 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6828)
+01-01 13:10:17.176 I/am_proc_died(  628): [0,6828,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27,0,10]
+01-01 13:10:17.289 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 3276383
+01-01 13:10:18.291 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 7487071
+01-01 13:10:18.481 I/am_proc_died(  628): [0,6812,com.google.android.nfc,-800,0]
+01-01 13:10:19.307 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 12123743
+01-01 13:10:20.339 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 15441503
+01-01 13:10:21.347 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 19111519
+01-01 13:10:21.772 I/am_proc_died(  628): [0,6849,com.google.android.nfc,-800,0]
+01-01 13:10:22.346 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 23952991
+01-01 13:10:22.566 I/lowmemorykiller(  270): lmkd data connection established
+01-01 13:10:22.582 I/lowmemorykiller(  270): Wakeup counter is reset from 0 to 0
+01-01 13:10:22.582 I/lowmemorykiller(  270): Using psi monitors for memory pressure detection
+01-01 13:10:22.582 I/lowmemorykiller(  270): Properties reinitilized
+01-01 13:10:22.582 I/lowmemorykiller( 6917): lmkd updated properties successfully
+01-01 13:10:22.582 I/lowmemorykiller(  270): lmkd data connection dropped
+01-01 13:10:22.582 I/lowmemorykiller(  270): closing lmkd data connection
+01-01 13:10:23.095 I/am_proc_died(  628): [0,2136,com.google.android.googlequicksearchbox:googleapp,905,19]
+01-01 13:10:23.367 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 26476127
+01-01 13:10:23.702 I/ActivityManager(  628): Killing 6927:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28/u0a181i-8972 (adj 0): isolated not needed
+01-01 13:10:23.703 I/am_kill (  628): [0,6927,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28,0,isolated not needed,0]
+01-01 13:10:23.736 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6927)
+01-01 13:10:23.736 W/chromium( 2804): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=6927)
+01-01 13:10:23.747 I/am_proc_died(  628): [0,6927,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28,0,10]
+01-01 13:10:25.021 I/am_proc_died(  628): [0,6890,com.google.android.nfc,-800,0]
+01-01 13:10:25.146 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 26648159
+01-01 13:10:26.233 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 26820191
+01-01 13:10:27.637 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 28810847
+01-01 13:10:28.516 I/am_proc_died(  628): [0,7004,com.google.android.nfc,-800,0]
+01-01 13:10:28.651 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 29990495
+01-01 13:10:29.659 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 30907999
+01-01 13:10:30.670 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 31768159
+01-01 13:10:31.672 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 32456287
+01-01 13:10:31.884 I/am_proc_died(  628): [0,7041,com.google.android.nfc,-800,0]
+01-01 13:10:32.679 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 33750623
+01-01 13:10:33.610 I/DownloadManager( 1622): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 35516024
+01-01 13:10:34.639 I/am_proc_died(  628): [0,2214,com.google.android.googlequicksearchbox:search,905,19]
+01-01 13:10:35.388 I/am_proc_died(  628): [0,7096,com.google.android.nfc,-800,0]
+01-01 13:10:38.630 I/am_proc_died(  628): [0,7147,com.google.android.nfc,-800,0]
+01-01 13:10:41.849 I/am_proc_died(  628): [0,7176,com.google.android.nfc,-800,0]
+01-01 13:10:44.565 I/DownloadManager( 1622): DownloadManager$4.onSuccess():587 download for __KLP_delight__en-840 is finished with files # tah@dc3f82cf
+01-01 13:10:44.973 I/am_proc_died(  628): [0,7195,com.google.android.nfc,-800,0]
+01-01 13:10:48.283 I/am_proc_died(  628): [0,7231,com.google.android.nfc,-800,0]
+01-01 13:10:51.447 I/am_proc_died(  628): [0,7253,com.google.android.nfc,-800,0]
+01-01 13:10:55.035 I/am_proc_died(  628): [0,7281,com.google.android.nfc,-800,0]
+01-01 13:10:58.227 I/am_proc_died(  628): [0,7312,com.google.android.nfc,-800,0]
+01-01 13:11:01.398 I/am_proc_died(  628): [0,7334,com.google.android.nfc,-800,0]
+01-01 13:11:04.562 I/am_proc_died(  628): [0,7356,com.google.android.nfc,-800,0]
+01-01 13:11:07.709 I/am_proc_died(  628): [0,7384,com.google.android.nfc,-800,0]
+01-01 13:11:10.817 I/am_proc_died(  628): [0,7425,com.google.android.nfc,-800,0]
+01-01 13:11:14.028 I/am_proc_died(  628): [0,7447,com.google.android.nfc,-800,0]
+01-01 13:11:17.084 I/am_proc_died(  628): [0,7464,com.google.android.nfc,-800,0]
+01-01 13:11:20.177 I/am_proc_died(  628): [0,7481,com.google.android.nfc,-800,0]
+01-01 13:11:23.512 I/am_proc_died(  628): [0,7514,com.google.android.nfc,-800,0]
+01-01 13:11:26.594 I/am_proc_died(  628): [0,7538,com.google.android.nfc,-800,0]
+01-01 13:11:29.747 I/am_proc_died(  628): [0,7555,com.google.android.nfc,-800,0]
+01-01 13:11:32.858 I/am_proc_died(  628): [0,7572,com.google.android.nfc,-800,0]
+01-01 13:11:35.963 I/am_proc_died(  628): [0,7589,com.google.android.nfc,-800,0]

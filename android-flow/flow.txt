@@ -1,0 +1,31 @@
+   44 ok    the page is there 
+   49 ok    the card comes by itself 
+   57 tap on 安裝 at 91,1522,530,1640
+   66 ok    Chrome's own window comes after one tap 
+   93 the phone asks where the icon goes
+  108 ok    an icon on the phone 50,164,266,415
+  109 no updates: Package com.android.vending new state: disabled-user
+  119 ok    the app is there 
+  127 ok    no bar of the browser, and nothing about installing 44,172,173,235
+  127 ok    the code for a friend 
+  128 com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
+  143 asks: willywangstudio.github.io 要求使用攝影機 | willywangstudio.github.io 要求使用攝影機 | 造訪這個網站時允許 | 這次允許 | 一律不允許
+  152 asks: Allow Chrome to take pictures and record video? | While using the app | Only this time | Don’t allow
+  187 晃片底片相機 | 晃片 | 傳給朋友 | 怎麼拍、怎麼存 | 午後金 200 | 照片只在這支手機裡處理，不會上傳 | 按快門，手機跟著光點往旁邊平移 | 掃拍 | 單張 | 多張 | 影片 | 底片 | 套版 | 我的 | 把現在的樣子存成我的底片 | 原片，不加底片，只留手機拍到的樣子 | 午後金 200，暖黃的日光，拍人拍景都討喜 | 假日豔陽 400，顏色飽滿、反差強，晴天首選 | 柔膚 400，膚色乾淨柔和，拍人用它 | 薄荷空氣 400，過曝的清透感，亮而淡 | 青影 400，陰影偏青綠，街景有味道 | 夜燈 800，燈光長出紅色光暈，夜拍專用 | 濃彩 50，風景、花和藍天，濃得化不開 | 清冽 100，乾淨偏冷，天空與白牆 | 即可拍 800，直打閃光、暗角重，派對感 | 過期底片，褪色偏紫、顆粒粗，每張都意外 | 白框快照，柔柔霧霧的即時相紙 | 街頭黑白 400，經典黑
+  187 walks: OK
+  199 shutter: 開始掃拍
+  232 晃片底片相機 | 回到相機 | 復原 | 重做 | 存影片 | 選格式、尺寸、長度 | 暫停 | 再拍一張 | 底片 | 套版 | 我的 | 把現在的樣子存成我的底片 | 原片，不加底片，只留手機拍到的樣子 | 午後金 200，暖黃的日光，拍人拍景都討喜 | 假日豔陽 400，顏色飽滿、反差強，晴天首選 | 柔膚 400，膚色乾淨柔和，拍人用它 | 薄荷空氣 400，過曝的清透感，亮而淡 | 青影 400，陰影偏青綠，街景有味道 | 夜燈 800，燈光長出紅色光暈，夜拍專用 | 濃彩 50，風景、花和藍天，濃得化不開 | 清冽 100，乾淨偏冷，天空與白牆 | 即可拍 800，直打閃光、暗角重，派對感 | 過期底片，褪色偏紫、顆粒粗，每張都意外 | 白框快照，柔柔霧霧的即時相紙 | 街頭黑白 400，經典黑白，反差俐落 | 粗粒黑白 3200，粗顆粒、重黑，暗處也拍 | 留銀，低彩度、金屬
+  232 ok    the sweep is on the light table after 11 s
+  240 com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
+  252 com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
+  270 com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity
+  286 晃片底片相機 | 回到相機 | 復原 | 重做 | 存影片 | 選格式、尺寸、長度 | 暫停 | 再拍一張 | 底片 | 套版 | 我的 | 把現在的樣子存成我的底片 | 原片，不加底片，只留手機拍到的樣子 | 午後金 200，暖黃的日光，拍人拍景都討喜 | 假日豔陽 400，顏色飽滿、反差強，晴天首選 | 柔膚 400，膚色乾淨柔和，拍人用它 | 薄荷空氣 400，過曝的清透感，亮而淡 | 青影 400，陰影偏青綠，街景有味道 | 夜燈 800，燈光長出紅色光暈，夜拍專用 | 濃彩 50，風景、花和藍天，濃得化不開 | 清冽 100，乾淨偏冷，天空與白牆 | 即可拍 800，直打閃光、暗角重
+  286 -rwxrwx--- 1 u0_a223 media_rw 29705456 2027-01-01 13:12 huangpian-20270101-131127.mp4
+  287 ok    sweep: the video is kept after 18 s
+  313 com.google.android.photopicker/com.android.photopicker.MainActivity Drag handle | Photos | Collections | More | Media grid | Account needed to see photos and videos | To see your backed up photos and videos, select or add an account in Google Photos | Dismiss | Video taken on Jan 1, 2027 1:11 PM with duration 00:06 | Photo taken on Jan 1, 2027 1:05 PM | Photo taken on Jan 1, 2027 1:05 PM
+  316 a photo: Photo taken on Jan 1, 2027 1:05 PM 361,1330,719,1688
+  344 ok    the photo is on the light table after 18 s
+  410 晃片底片相機 | 回到相機 | 復原 | 重做 | 存影片 | 選格式、尺寸、長度 | 暫停 | 再拍一張 | 底片 | 套版 | 我的 | 把現在的樣子存成我的底片 | 原片，不加底片，只留手機拍到的樣子 | 午後金 200，暖黃的日光，拍人拍景都討喜 | 假日豔陽 400，顏色飽滿、反差強，晴天首選 | 柔膚 400，膚色乾淨柔和，拍人用它 | 薄荷空氣 400，過曝的清透感，亮而淡 | 青影 400，陰影偏青綠，街景有味道 | 夜燈 800，燈光長出紅色光暈，夜拍專用 | 濃彩 50，風景、花和藍天，濃得化不開 | 清冽 100，乾淨偏冷，天空與白牆 | 即可拍 800，直打閃光、暗角重
+  410 -rwxrwx--- 1 u0_a223 media_rw 29705456 2027-01-01 13:12 huangpian-20270101-131127.mp4 | -rwxrwx--- 1 u0_a223 media_rw 34193906 2027-01-01 13:14 huangpian-20270101-131330.mp4
+  412 ok    photo: the video is kept after 17 s
+  466 all right

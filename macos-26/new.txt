@@ -1,0 +1,18 @@
+ok    26 all of its files are there, and their list 
+ok    26 only what has changed was fetched 
+ok    31 and that page is the old one, whole 
+ok    32 a work in hand 
+ok    35 nor without a net 
+ok    41 it still makes files 
+ok    42 the old files are kept for it 
+ok    44 the next visit is the new one, whole 
+ok    45 the work is still there 
+ok    48 the old files are gone 
+ok    49 the next one takes over at once 
+ok    50 and needs no net to begin 
+ok    58 and the first one stays what it is 
+ok    58 the files of both are there 
+ok    58 no rule was broken 
+ok    58 nothing was sent 
+all right 58 s
+exit 0

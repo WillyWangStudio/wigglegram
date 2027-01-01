@@ -1,0 +1,400 @@
+01-01 13:09:44.831 D/ConfigUpdater( 5771): Got DownloadManager service
+01-01 13:09:44.831 D/ConfigUpdater( 5771): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.smsshortcodes.SmsShortCodesConfig@ab89466, StoredState: com.google.android.configupdater.StoredState@ab273a7, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@7625054, FlagHelper: com.google.android.configupdater.PhenotypeHelper@e4dfbfd
+01-01 13:09:44.831 D/ConfigUpdater( 5771): Setting up DownloadManagerHelper
+01-01 13:09:44.832 D/ConfigUpdater( 5771): Got DownloadManager service
+01-01 13:09:44.857 D/ConfigUpdater( 5771): Setting up DownloadManagerHelper
+01-01 13:09:44.858 D/ConfigUpdater( 5771): Got DownloadManager service
+01-01 13:09:45.046 V/DownloadManager( 2380): Deleting /data/data/com.android.providers.downloads/cache/12122025-sms-denylist-metadata.txt via provider delete
+01-01 13:09:45.075 V/DownloadManager( 2380): Deleting /data/data/com.android.providers.downloads/cache/12122025-sms-denylist.txt via provider delete
+01-01 13:09:45.134 D/ConfigUpdater( 5771): UpdateRequestReceiver constructed with Config: com.google.android.configupdater.telephonyconfigupdate.TelephonyConfigUpdateConfig@3264c4a, StoredState: com.google.android.configupdater.StoredState@dc937bb, DownloadManagerHelper: com.google.android.configupdater.DownloadManagerHelper@349e4d8, FlagHelper: com.google.android.configupdater.PhenotypeHelper@1407031
+01-01 13:09:45.134 D/ConfigUpdater( 5771): Setting up DownloadManagerHelper
+01-01 13:09:45.134 D/ConfigUpdater( 5771): Got DownloadManager service
+01-01 13:09:47.572 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7096)
+01-01 13:09:47.573 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7096)
+01-01 13:09:47.625 I/ActivityManager(  650): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16 (pid 7096) has died: vis BTOP
+01-01 13:09:47.625 I/am_proc_died(  650): [0,7096,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16,100,3]
+01-01 13:09:48.030 I/am_proc_died(  650): [0,7032,com.google.android.nfc,-800,0]
+01-01 13:09:49.260 I/ActivityManager(  650): Killing 7165:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17/u0a181i-8982 (adj 0): isolated not needed
+01-01 13:09:49.260 I/am_kill (  650): [0,7165,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17,0,isolated not needed,0]
+01-01 13:09:49.322 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7165)
+01-01 13:09:49.323 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7165)
+01-01 13:09:49.323 I/am_proc_died(  650): [0,7165,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17,0,10]
+01-01 13:09:53.561 I/am_kill (  650): [0,7185,com.google.android.nfc,-800,Can't deliver broadcast,0]
+01-01 13:09:53.604 I/am_proc_died(  650): [0,7185,com.google.android.nfc,-800,0]
+01-01 13:09:56.961 D/DownloadManager( 2380): [3] Starting
+01-01 13:09:57.653 D/DownloadManager( 2380): [3] Finished with status SUCCESS
+01-01 13:09:57.899 I/am_proc_died(  650): [0,7314,com.google.android.nfc,-800,0]
+01-01 13:09:58.848 I/wm_pause_activity(  650): [0,192854593,com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity,userLeaving=true,resumeTopActivity]
+01-01 13:09:58.850 I/ActivityTaskManager(  650): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS xflg=0x4 pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} with LAUNCH_MULTIPLE from uid 10181 (com.android.chrome) (rr=192854593) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-01 13:10:01.975 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:01.979 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:10:01.979 I/DownloadManager( 1723): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:10:01.980 I/DownloadManager( 1723): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-US is cancelled
+01-01 13:10:01.980 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-US scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:01.980 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-US
+01-01 13:10:01.980 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-US is finished with files # tah@9e966ea5
+01-01 13:10:02.200 I/am_proc_died(  650): [0,7443,com.google.android.nfc,-800,0]
+01-01 13:10:06.635 I/am_proc_died(  650): [0,7577,com.google.android.nfc,-800,0]
+01-01 13:10:07.905 I/DownloadManager( 1723): DownloadManager$5.onSuccess():675 Data __KLP_delight__en-US removed!
+01-01 13:10:07.914 I/DownloadManager( 1723): DownloadManager$5.onSuccess():675 Data __KLP_manifest_delight__en-US removed!
+01-01 13:10:07.914 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:07.914 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:08.452 I/wm_finish_activity(  650): [0,8909228,12,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+01-01 13:10:08.452 I/wm_pause_activity(  650): [0,8909228,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+01-01 13:10:08.601 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:10:08.612 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for proactive_ek_embedding_gemma_ranker scheduled with params plj[allowMetered=false, requireCharging=false, foreground=false, immediately=false, priority=300]
+01-01 13:10:08.641 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:08.647 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:08.648 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_manifest_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:08.652 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_manifest_pek_blocklist__en
+01-01 13:10:08.656 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:10:09.338 I/wm_destroy_activity(  650): [0,8909228,12,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-imm:transit]
+01-01 13:10:09.569 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:09.660 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:09.661 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_manifest_delight__en-840 with size 479
+01-01 13:10:09.880 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __PEKB_manifest_pek_blocklist__en with size 221
+01-01 13:10:10.054 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __PEKB_manifest_pek_blocklist__en with size 221
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): FlaggedDownloadManager$3.onFailure():426 
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): java.util.concurrent.CancellationException: Task was cancelled.
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.i(PG:31)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at www.r(PG:24)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.get(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at a.w(PG:2)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wht.br(PG:10)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wyp.run(PG:23)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxx.execute(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.g(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.l(PG:101)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.cancel(PG:52)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at plp.i(PG:17)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at plp.f(PG:2)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at izb.close(PG:5)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at izd.fH(PG:56)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at puc.b(PG:16)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wyp.run(PG:29)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxx.execute(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wyb.a(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wzd.b(PG:24)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInfo.destroyModule(PG:24)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInitListener.maybeUnloadModuleOnUnavailable(PG:9)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInitListener.-$$Nest$mmaybeUnloadModuleOnUnavailable(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInitListener.maybeUpdateModuleAvailability(PG:100)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInitListener.onKeyboardStateChange(PG:38)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.google.android.libraries.inputmethod.module.ModuleManager$ModuleInitListener.-$$Nest$monKeyboardStateChange(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at puf.c(PG:3)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ork.d(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ork.e(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ork.dU(PG:14)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at pdm.run(PG:655)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxx.execute(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at qqg.b(PG:20)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at pyo.k(PG:95)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at pyo.i(PG:19)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at orl.h(PG:15)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ost.b(PG:125)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wyp.run(PG:29)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ncs.execute(PG:12)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wyy.b(PG:3)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at osz.Q(PG:187)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at osm.apply(PG:315)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwz.e(PG:3)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxa.run(PG:38)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at ncs.execute(PG:12)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wht.bc(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wzh.execute(PG:5)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.g(PG:1)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwo.b(PG:41)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxa.g(PG:10)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at osz.c(PG:241)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at nom.a(PG:120)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wwy.e(PG:3)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at wxa.run(PG:38)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.os.Handler.handleCallback(Handler.java:1080)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.os.Looper.loopOnce(Looper.java:285)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.os.Looper.loop(Looper.java:390)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at android.app.ActivityThread.main(ActivityThread.java:9884)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at java.lang.reflect.Method.invoke(Native Method)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+01-01 13:10:10.438 W/FlaggedDownloadManager( 1723): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:906)
+01-01 13:10:10.499 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __PEKB_manifest_pek_blocklist__en is finished with files # tah@381326f0
+01-01 13:10:10.700 I/DownloadManager( 1723): DownloadManager$5.onSuccess():675 Data proactive_ek_embedding_gemma_ranker removed!
+01-01 13:10:10.706 I/am_proc_died(  650): [0,7677,com.google.android.nfc,-800,0]
+01-01 13:10:10.756 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:10.756 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:10.786 I/DownloadManager( 1723): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:10:10.786 I/DownloadManager( 1723): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:10:10.786 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:10.786 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:10:10.787 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:10:11.002 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_manifest_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:10:11.059 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_manifest_pek_blocklist__en
+01-01 13:10:11.060 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=true, priority=300]
+01-01 13:10:11.063 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_pek_blocklist__en
+01-01 13:10:11.064 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __PEKB_manifest_pek_blocklist__en is finished with files # tah@381326f0
+01-01 13:10:11.192 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:11.192 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=false, priority=500]
+01-01 13:10:11.296 I/DownloadManager( 1723): DownloadManager$4.onFailure():599 download for __PEKB_pek_blocklist__en is cancelled
+01-01 13:10:11.296 I/DownloadManager( 1723): DownloadManager.completeDownload():432 Previous download for __PEKB_pek_blocklist__en is cancelled
+01-01 13:10:11.296 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=true, immediately=true, priority=300]
+01-01 13:10:11.296 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_pek_blocklist__en
+01-01 13:10:12.192 I/ActivityManager(  650): Killing 7778:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0a181i-8981 (adj 0): isolated not needed
+01-01 13:10:12.192 I/am_kill (  650): [0,7778,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18,0,isolated not needed,0]
+01-01 13:10:12.251 I/am_proc_died(  650): [0,7778,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18,0,10]
+01-01 13:10:12.340 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7778)
+01-01 13:10:12.340 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7778)
+01-01 13:10:12.638 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __PEKB_pek_blocklist__en with size 8192
+01-01 13:10:12.830 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __PEKB_pek_blocklist__en with size 36344
+01-01 13:10:12.928 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __PEKB_pek_blocklist__en is finished with files # tah@63512619
+01-01 13:10:13.133 I/ActivityManager(  650): Killing 7907:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0a181i-8980 (adj 0): isolated not needed
+01-01 13:10:13.136 I/am_kill (  650): [0,7907,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19,0,isolated not needed,0]
+01-01 13:10:13.198 I/am_proc_died(  650): [0,7907,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19,0,10]
+01-01 13:10:13.256 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7907)
+01-01 13:10:13.256 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7907)
+01-01 13:10:13.518 I/ActivityManager(  650): Killing 6448:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0a181i-8986 (adj 0): isolated not needed
+01-01 13:10:13.518 I/am_kill (  650): [0,6448,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13,0,isolated not needed,0]
+01-01 13:10:13.568 I/am_proc_died(  650): [0,6448,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13,0,10]
+01-01 13:10:13.714 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_delight__en-840
+01-01 13:10:14.722 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 171633
+01-01 13:10:15.359 I/am_proc_died(  650): [0,7804,com.google.android.nfc,-800,0]
+01-01 13:10:16.029 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 687729
+01-01 13:10:16.420 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7961)
+01-01 13:10:16.420 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=7961)
+01-01 13:10:16.490 W/lowmemorykiller(  295): Failed to open /proc/7961/oom_score_adj; errno=2: process 7961 might have been killed
+01-01 13:10:16.491 I/ActivityManager(  650): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20 (pid 7961) has died: fg  SVC 
+01-01 13:10:16.491 I/am_proc_died(  650): [0,7961,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:20,0,10]
+01-01 13:10:16.994 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 982641
+01-01 13:10:17.755 I/ActivityManager(  650): Killing 8040:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21/u0a181i-8978 (adj 0): isolated not needed
+01-01 13:10:17.756 I/am_kill (  650): [0,8040,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21,0,isolated not needed,135256]
+01-01 13:10:17.934 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8040)
+01-01 13:10:17.935 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8040)
+01-01 13:10:17.936 I/am_proc_died(  650): [0,8040,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:21,0,10]
+01-01 13:10:18.055 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 1867377
+01-01 13:10:19.061 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 2301553
+01-01 13:10:19.349 I/am_proc_died(  650): [0,7980,com.google.android.nfc,-800,0]
+01-01 13:10:20.070 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 3841649
+01-01 13:10:21.169 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 4071025
+01-01 13:10:22.318 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 4300401
+01-01 13:10:23.124 I/am_proc_died(  650): [0,8142,com.google.android.nfc,-800,0]
+01-01 13:10:23.325 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 4963953
+01-01 13:10:23.507 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8215)
+01-01 13:10:23.507 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8215)
+01-01 13:10:23.522 I/ActivityManager(  650): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22 (pid 8215) has died: fg  SVC 
+01-01 13:10:23.522 I/am_proc_died(  650): [0,8215,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:22,0,10]
+01-01 13:10:24.408 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 5168753
+01-01 13:10:25.039 I/ActivityManager(  650): Killing 8261:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23/u0a181i-8976 (adj 0): isolated not needed
+01-01 13:10:25.039 I/am_kill (  650): [0,8261,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23,0,isolated not needed,0]
+01-01 13:10:25.063 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8261)
+01-01 13:10:25.063 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8261)
+01-01 13:10:25.063 I/am_proc_died(  650): [0,8261,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:23,0,10]
+01-01 13:10:25.400 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 5308017
+01-01 13:10:26.565 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 5807729
+01-01 13:10:27.351 I/am_proc_died(  650): [0,8243,com.google.android.nfc,-800,0]
+01-01 13:10:27.610 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 6332017
+01-01 13:10:28.655 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 6880881
+01-01 13:10:29.690 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 8978033
+01-01 13:10:30.730 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 9248369
+01-01 13:10:31.190 I/lowmemorykiller(  295): lmkd data connection established
+01-01 13:10:31.286 I/lowmemorykiller(  295): Wakeup counter is reset from 276 to 0
+01-01 13:10:31.286 I/lowmemorykiller(  295): Using psi monitors for memory pressure detection
+01-01 13:10:31.286 I/lowmemorykiller(  295): Properties reinitilized
+01-01 13:10:31.287 I/lowmemorykiller( 8441): lmkd updated properties successfully
+01-01 13:10:31.287 I/lowmemorykiller(  295): lmkd data connection dropped
+01-01 13:10:31.287 I/lowmemorykiller(  295): closing lmkd data connection
+01-01 13:10:31.728 I/am_proc_died(  650): [0,8353,com.google.android.nfc,-800,0]
+01-01 13:10:31.750 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 10428017
+01-01 13:10:32.271 I/am_proc_died(  650): [0,2225,com.google.android.googlequicksearchbox:googleapp,905,19]
+01-01 13:10:32.825 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 11124337
+01-01 13:10:33.882 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 11730545
+01-01 13:10:34.155 I/ActivityManager(  650): Killing 8485:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24/u0a181i-8975 (adj 0): isolated not needed
+01-01 13:10:34.156 I/am_kill (  650): [0,8485,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24,0,isolated not needed,0]
+01-01 13:10:34.228 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8485)
+01-01 13:10:34.229 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8485)
+01-01 13:10:34.229 I/am_proc_died(  650): [0,8485,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:24,0,10]
+01-01 13:10:34.894 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 12197489
+01-01 13:10:35.282 I/am_proc_died(  650): [0,8447,com.google.android.nfc,-800,0]
+01-01 13:10:35.902 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 13172337
+01-01 13:10:36.920 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 14720625
+01-01 13:10:37.923 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 15335025
+01-01 13:10:38.947 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 16391793
+01-01 13:10:39.423 I/am_proc_died(  650): [0,8547,com.google.android.nfc,-800,0]
+01-01 13:10:40.196 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 16727665
+01-01 13:10:41.198 I/am_proc_died(  650): [0,1891,com.google.android.googlequicksearchbox:search,905,19]
+01-01 13:10:41.203 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 17096305
+01-01 13:10:42.219 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 17440369
+01-01 13:10:43.081 I/am_proc_died(  650): [0,8625,com.google.android.nfc,-800,0]
+01-01 13:10:43.251 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 17727089
+01-01 13:10:44.296 I/ActivityManager(  650): Killing 8768:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25/u0a181i-8974 (adj 0): isolated not needed
+01-01 13:10:44.296 I/am_kill (  650): [0,8768,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25,0,isolated not needed,0]
+01-01 13:10:44.369 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 17997425
+01-01 13:10:44.410 I/am_proc_died(  650): [0,8768,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25,0,10]
+01-01 13:10:44.414 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8768)
+01-01 13:10:44.415 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=8768)
+01-01 13:10:45.389 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 18259569
+01-01 13:10:46.437 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 18497137
+01-01 13:10:46.860 I/am_proc_died(  650): [0,8753,com.google.android.nfc,-800,0]
+01-01 13:10:47.444 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 18726513
+01-01 13:10:48.539 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 22871665
+01-01 13:10:49.540 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 23322225
+01-01 13:10:50.600 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 23412337
+01-01 13:10:50.625 I/am_proc_died(  650): [0,8883,com.google.android.nfc,-800,0]
+01-01 13:10:51.690 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 23797361
+01-01 13:10:52.703 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 24903281
+01-01 13:10:53.751 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 25435761
+01-01 13:10:53.998 I/am_proc_died(  650): [0,8941,com.google.android.nfc,-800,0]
+01-01 13:10:54.813 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 25828977
+01-01 13:10:55.387 I/ActivityManager(  650): Killing 9077:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26/u0a181i-8973 (adj 0): isolated not needed
+01-01 13:10:55.387 I/am_kill (  650): [0,9077,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26,0,isolated not needed,0]
+01-01 13:10:55.466 I/am_proc_died(  650): [0,9077,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:26,0,10]
+01-01 13:10:55.470 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9077)
+01-01 13:10:55.470 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9077)
+01-01 13:10:55.874 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 26410609
+01-01 13:10:57.000 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 27033201
+01-01 13:10:57.376 I/am_proc_died(  650): [0,9040,com.google.android.nfc,-800,0]
+01-01 13:10:58.051 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 28343921
+01-01 13:10:59.009 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 30113393
+01-01 13:11:00.027 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 31202929
+01-01 13:11:00.980 I/am_proc_died(  650): [0,9165,com.google.android.nfc,-800,0]
+01-01 13:11:01.030 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 33382001
+01-01 13:11:02.031 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 34127473
+01-01 13:11:03.052 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 35487345
+01-01 13:11:03.087 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading __KLP_delight__en-840 with size 35516024
+01-01 13:11:04.516 I/am_proc_died(  650): [0,9227,com.google.android.nfc,-800,0]
+01-01 13:11:06.765 I/am_kill (  650): [0,6587,com.google.android.settings.intelligence,250,change com.google.android.settings.intelligence,140624]
+01-01 13:11:07.339 I/ActivityManager(  650): Killing 9375:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27/u0a181i-8972 (adj 0): isolated not needed
+01-01 13:11:07.340 I/am_kill (  650): [0,9375,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27,0,isolated not needed,0]
+01-01 13:11:07.408 I/am_proc_died(  650): [0,9375,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:27,0,10]
+01-01 13:11:07.411 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9375)
+01-01 13:11:07.411 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9375)
+01-01 13:11:08.478 I/am_proc_died(  650): [0,9312,com.google.android.nfc,-800,0]
+01-01 13:11:12.602 I/am_proc_died(  650): [0,9443,com.google.android.nfc,-800,0]
+01-01 13:11:15.660 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_delight__en-840 is finished with files # tah@775eafeb
+01-01 13:11:15.890 I/lowmemorykiller(  295): lmkd data connection established
+01-01 13:11:15.905 I/lowmemorykiller(  295): Wakeup counter is reset from 10 to 0
+01-01 13:11:15.905 I/lowmemorykiller(  295): Using psi monitors for memory pressure detection
+01-01 13:11:15.905 I/lowmemorykiller(  295): Properties reinitilized
+01-01 13:11:15.905 I/lowmemorykiller( 9597): lmkd updated properties successfully
+01-01 13:11:15.905 I/lowmemorykiller(  295): lmkd data connection dropped
+01-01 13:11:15.905 I/lowmemorykiller(  295): closing lmkd data connection
+01-01 13:11:16.141 I/am_proc_died(  650): [0,9526,com.google.android.nfc,-800,0]
+01-01 13:11:20.139 I/am_proc_died(  650): [0,9602,com.google.android.nfc,-800,0]
+01-01 13:11:20.556 I/ActivityManager(  650): Killing 9681:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28/u0a181i-8971 (adj 0): isolated not needed
+01-01 13:11:20.556 I/am_kill (  650): [0,9681,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28,0,isolated not needed,0]
+01-01 13:11:20.647 I/am_proc_died(  650): [0,9681,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:28,0,10]
+01-01 13:11:20.653 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9681)
+01-01 13:11:20.653 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=9681)
+01-01 13:11:25.962 I/am_proc_died(  650): [0,9696,com.google.android.nfc,-800,0]
+01-01 13:11:29.903 I/am_proc_died(  650): [0,9835,com.google.android.nfc,-800,0]
+01-01 13:11:33.239 I/am_proc_died(  650): [0,9913,com.google.android.nfc,-800,0]
+01-01 13:11:36.683 I/am_proc_died(  650): [0,9976,com.google.android.nfc,-800,0]
+01-01 13:11:39.793 I/am_proc_died(  650): [0,10053,com.google.android.nfc,-800,0]
+01-01 13:11:42.901 I/am_proc_died(  650): [0,10118,com.google.android.nfc,-800,0]
+01-01 13:11:45.979 I/am_proc_died(  650): [0,10183,com.google.android.nfc,-800,0]
+01-01 13:11:49.113 I/am_proc_died(  650): [0,10253,com.google.android.nfc,-800,0]
+01-01 13:11:52.200 I/am_proc_died(  650): [0,10309,com.google.android.nfc,-800,0]
+01-01 13:11:55.268 I/am_proc_died(  650): [0,10374,com.google.android.nfc,-800,0]
+01-01 13:11:58.391 I/am_proc_died(  650): [0,10439,com.google.android.nfc,-800,0]
+01-01 13:12:01.490 I/am_proc_died(  650): [0,10504,com.google.android.nfc,-800,0]
+01-01 13:12:04.599 I/am_proc_died(  650): [0,10553,com.google.android.nfc,-800,0]
+01-01 13:12:07.725 I/am_proc_died(  650): [0,10626,com.google.android.nfc,-800,0]
+01-01 13:12:10.675 I/lowmemorykiller(  295): lmkd data connection established
+01-01 13:12:10.718 I/lowmemorykiller(  295): Wakeup counter is reset from 0 to 0
+01-01 13:12:10.718 I/lowmemorykiller(  295): Using psi monitors for memory pressure detection
+01-01 13:12:10.718 I/lowmemorykiller(  295): Properties reinitilized
+01-01 13:12:10.727 I/lowmemorykiller(10794): lmkd updated properties successfully
+01-01 13:12:10.727 I/lowmemorykiller(  295): lmkd data connection dropped
+01-01 13:12:10.727 I/lowmemorykiller(  295): closing lmkd data connection
+01-01 13:12:11.044 I/am_proc_died(  650): [0,10712,com.google.android.nfc,-800,0]
+01-01 13:12:14.804 I/am_proc_died(  650): [0,10811,com.google.android.nfc,-800,0]
+01-01 13:12:18.127 I/am_proc_died(  650): [0,10879,com.google.android.nfc,-800,0]
+01-01 13:12:21.346 I/am_proc_died(  650): [0,10948,com.google.android.nfc,-800,0]
+01-01 13:12:24.504 I/am_proc_died(  650): [0,11028,com.google.android.nfc,-800,0]
+01-01 13:12:27.597 I/am_proc_died(  650): [0,11141,com.google.android.nfc,-800,0]
+01-01 13:12:30.755 I/am_proc_died(  650): [0,11219,com.google.android.nfc,-800,0]
+01-01 13:12:33.900 I/am_proc_died(  650): [0,11295,com.google.android.nfc,-800,0]
+01-01 13:12:37.333 I/am_proc_died(  650): [0,11356,com.google.android.nfc,-800,0]
+01-01 13:12:37.893 I/wm_pause_activity(  650): [0,192854593,com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity,userLeaving=true,resumeTopActivity]
+01-01 13:12:37.897 I/ActivityTaskManager(  650): START u0 {act=android.provider.action.PICK_IMAGES typ=*/* xflg=0x4 cmp=com.google.android.photopicker/com.android.photopicker.MainActivity (has extras)} with LAUNCH_MULTIPLE from uid 10181 (com.android.chrome) (rr=192854593) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+01-01 13:12:41.100 I/am_proc_died(  650): [0,11440,com.google.android.nfc,-800,0]
+01-01 13:12:41.417 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for proactive_ek_embedding_gemma_ranker scheduled with params plj[allowMetered=false, requireCharging=false, foreground=false, immediately=false, priority=300]
+01-01 13:12:41.499 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:12:41.499 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:12:41.514 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_manifest_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:12:41.514 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_manifest_pek_blocklist__en
+01-01 13:12:41.517 I/DownloadManager( 1723): DownloadManager$4.onFailure():599 download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:12:41.517 I/DownloadManager( 1723): DownloadManager.completeDownload():432 Previous download for __KLP_manifest_delight__en-840 is cancelled
+01-01 13:12:41.517 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:12:41.517 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:12:41.517 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __PEKB_manifest_pek_blocklist__en is finished with files # tah@381326f0
+01-01 13:12:41.518 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:12:41.903 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of proactive_ek_embedding_gemma_ranker
+01-01 13:12:42.414 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for proactive_ek_embedding_gemma_ranker is finished with files # tah@1676e5df
+01-01 13:12:42.415 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading proactive_ek_embedding_gemma_ranker with size 4215
+01-01 13:12:42.415 I/DownloadManager( 1723): DownloadManager$3.onProgress():537 Downloading proactive_ek_embedding_gemma_ranker with size 4215
+01-01 13:12:45.511 I/am_proc_died(  650): [0,11569,com.google.android.nfc,-800,0]
+01-01 13:12:49.141 I/am_proc_died(  650): [0,11657,com.google.android.nfc,-800,0]
+01-01 13:12:52.825 I/am_proc_died(  650): [0,11746,com.google.android.nfc,-800,0]
+01-01 13:12:56.494 I/am_proc_died(  650): [0,11829,com.google.android.nfc,-800,0]
+01-01 13:13:00.004 I/am_proc_died(  650): [0,11898,com.google.android.nfc,-800,0]
+01-01 13:13:00.416 I/wm_finish_activity(  650): [0,110354308,12,com.google.android.photopicker/com.android.photopicker.MainActivity,app-request]
+01-01 13:13:00.491 I/wm_pause_activity(  650): [0,110354308,com.google.android.photopicker/com.android.photopicker.MainActivity,userLeaving=false,finish]
+01-01 13:13:01.903 I/wm_destroy_activity(  650): [0,110354308,12,com.google.android.photopicker/com.android.photopicker.MainActivity,finish-imm:idle]
+01-01 13:13:02.389 I/DownloadManager( 1723): DownloadManager$5.onSuccess():675 Data proactive_ek_embedding_gemma_ranker removed!
+01-01 13:13:02.521 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __PEKB_manifest_pek_blocklist__en scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:13:02.549 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __PEKB_manifest_pek_blocklist__en
+01-01 13:13:02.550 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __PEKB_manifest_pek_blocklist__en is finished with files # tah@381326f0
+01-01 13:13:02.652 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:13:02.652 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:13:02.654 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:13:02.817 I/DownloadManager( 1723): DownloadManager.completeDownload():434 Download for __KLP_manifest_delight__en-840 scheduled with params plj[allowMetered=true, requireCharging=false, foreground=false, immediately=true, priority=0]
+01-01 13:13:02.817 I/DownloadManager( 1723): DownloadManager.startDownload():518 start download of __KLP_manifest_delight__en-840
+01-01 13:13:02.820 I/DownloadManager( 1723): DownloadManager$4.onSuccess():587 download for __KLP_manifest_delight__en-840 is finished with files # tah@eb753785
+01-01 13:13:03.575 I/am_proc_died(  650): [0,11976,com.google.android.nfc,-800,0]
+01-01 13:13:06.764 I/am_proc_died(  650): [0,12046,com.google.android.nfc,-800,0]
+01-01 13:13:09.980 I/am_proc_died(  650): [0,12125,com.google.android.nfc,-800,0]
+01-01 13:13:13.103 I/am_proc_died(  650): [0,12204,com.google.android.nfc,-800,0]
+01-01 13:13:16.216 I/am_proc_died(  650): [0,12266,com.google.android.nfc,-800,0]
+01-01 13:13:19.582 I/am_proc_died(  650): [0,12345,com.google.android.nfc,-800,0]
+01-01 13:13:22.978 I/am_proc_died(  650): [0,12421,com.google.android.nfc,-800,0]
+01-01 13:13:26.101 I/am_proc_died(  650): [0,12485,com.google.android.nfc,-800,0]
+01-01 13:13:29.480 I/am_proc_died(  650): [0,12549,com.google.android.nfc,-800,0]
+01-01 13:13:32.908 I/am_proc_died(  650): [0,12603,com.google.android.nfc,-800,0]
+01-01 13:13:36.005 I/am_proc_died(  650): [0,12670,com.google.android.nfc,-800,0]
+01-01 13:13:39.115 I/am_proc_died(  650): [0,12735,com.google.android.nfc,-800,0]
+01-01 13:13:42.181 I/am_proc_died(  650): [0,12800,com.google.android.nfc,-800,0]
+01-01 13:13:45.339 I/am_proc_died(  650): [0,12869,com.google.android.nfc,-800,0]
+01-01 13:13:48.434 I/am_proc_died(  650): [0,12918,com.google.android.nfc,-800,0]
+01-01 13:13:51.528 I/am_proc_died(  650): [0,12983,com.google.android.nfc,-800,0]
+01-01 13:13:54.601 I/am_proc_died(  650): [0,13048,com.google.android.nfc,-800,0]
+01-01 13:13:57.667 I/am_proc_died(  650): [0,13113,com.google.android.nfc,-800,0]
+01-01 13:14:00.808 I/am_proc_died(  650): [0,13162,com.google.android.nfc,-800,0]
+01-01 13:14:03.919 I/am_proc_died(  650): [0,13227,com.google.android.nfc,-800,0]
+01-01 13:14:07.011 I/am_proc_died(  650): [0,13296,com.google.android.nfc,-800,0]
+01-01 13:14:10.088 I/am_proc_died(  650): [0,13361,com.google.android.nfc,-800,0]
+01-01 13:14:13.307 I/am_proc_died(  650): [0,13424,com.google.android.nfc,-800,0]
+01-01 13:14:15.291 I/ActivityManager(  650): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:29 (pid 13540) has died: vis BTOP
+01-01 13:14:15.291 I/am_proc_died(  650): [0,13540,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:29,100,3]
+01-01 13:14:15.375 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=13540)
+01-01 13:14:15.375 W/chromium( 2908): [WARNING:chrome/browser/android/compositor/compositor_view.cc:390] Child process died (type=6) pid=13540)
+01-01 13:14:16.662 I/am_proc_died(  650): [0,13508,com.google.android.nfc,-800,0]
+01-01 13:14:19.815 I/am_proc_died(  650): [0,13609,com.google.android.nfc,-800,0]
+01-01 13:14:23.025 I/am_proc_died(  650): [0,13671,com.google.android.nfc,-800,0]
+01-01 13:14:26.175 I/am_proc_died(  650): [0,13742,com.google.android.nfc,-800,0]
+01-01 13:14:29.466 I/am_proc_died(  650): [0,13812,com.google.android.nfc,-800,0]
+01-01 13:14:32.541 I/am_proc_died(  650): [0,13895,com.google.android.nfc,-800,0]
+01-01 13:14:35.650 I/am_proc_died(  650): [0,13963,com.google.android.nfc,-800,0]
+01-01 13:14:38.828 I/am_proc_died(  650): [0,14024,com.google.android.nfc,-800,0]
+01-01 13:14:42.008 I/am_proc_died(  650): [0,14079,com.google.android.nfc,-800,0]
+01-01 13:14:45.167 I/am_proc_died(  650): [0,14144,com.google.android.nfc,-800,0]
+01-01 13:14:48.385 I/am_proc_died(  650): [0,14211,com.google.android.nfc,-800,0]
+01-01 13:14:51.530 I/am_proc_died(  650): [0,14262,com.google.android.nfc,-800,0]
+01-01 13:14:54.600 I/am_proc_died(  650): [0,14327,com.google.android.nfc,-800,0]
+01-01 13:14:57.713 I/am_proc_died(  650): [0,14392,com.google.android.nfc,-800,0]
+01-01 13:15:00.923 I/am_proc_died(  650): [0,14441,com.google.android.nfc,-800,0]
+01-01 13:15:04.110 I/am_proc_died(  650): [0,14506,com.google.android.nfc,-800,0]
+01-01 13:15:07.305 I/am_proc_died(  650): [0,14574,com.google.android.nfc,-800,0]
+01-01 13:15:10.452 I/am_proc_died(  650): [0,14636,com.google.android.nfc,-800,0]
+01-01 13:15:13.644 I/am_proc_died(  650): [0,14688,com.google.android.nfc,-800,0]
+01-01 13:15:16.778 I/am_proc_died(  650): [0,14754,com.google.android.nfc,-800,0]
+01-01 13:15:19.880 I/am_proc_died(  650): [0,14819,com.google.android.nfc,-800,0]

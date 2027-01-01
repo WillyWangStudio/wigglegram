@@ -1,0 +1,26 @@
+-rw-r--r--@ 1 runner  staff  15423056 Jan  1 13:25 /Users/runner/Library/Developer/CoreSimulator/Devices/29338838-DE0A-44A4-AEB5-5DBEFDCFC810/data/Media/DCIM/100APPLE/IMG_0009.MP4
+Asset: /Users/runner/Library/Developer/CoreSimulator/Devices/29338838-DE0A-44A4-AEB5-5DBEFDCFC810/data/Media/DCIM/100APPLE/IMG_0009.MP4
+Duration: 6.000 seconds (345600/57600)
+Track count: 1
+Track 1: Video 'vide'
+	Enabled: Yes
+	Format Description 1:
+		Format: H.264 'avc1'
+		Dimensions: 1080 x 1440
+		Encoded Pixels: 1080 x 1440
+		Presentation Dimensions: 1080 x 1440
+	System support for decoding this track: Yes
+	Data size: 15421540 bytes
+	Media time scale: 30
+	Duration: 6.000 seconds
+	Estimated data rate: 20562.054 kbit/s
+	Nominal frame rate: 30.000 fps
+	Minimum sample duration: 1/30 seconds
+	1 segment present
+	Index   Media Start  Media Duration   Track Start  Track Duration 
+	    1  00:00:00.000    00:00:06.000  00:00:00.000    00:00:06.000
+
+Movie analyzed with 0 error.
+-rw-r--r--@ 1 runner  staff  1679486 Jan  1 13:26 /Users/runner/Library/Developer/CoreSimulator/Devices/29338838-DE0A-44A4-AEB5-5DBEFDCFC810/data/Media/DCIM/100APPLE/IMG_0010.GIF
+Asset: /Users/runner/Library/Developer/CoreSimulator/Devices/29338838-DE0A-44A4-AEB5-5DBEFDCFC810/data/Media/DCIM/100APPLE/IMG_0010.GIF
+Failed to load asset

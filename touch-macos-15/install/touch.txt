@@ -1,0 +1,19 @@
+   29 ok    the card comes by itself
+   37 tap on 安裝 at 110 303
+   41 ok    the steps come
+   45 Safari's first button: 分享 157,623 60x44, its middle at 50 of 100 from the left
+   45 ok    the page names it so 分享
+   64 then 加入主畫面 16,545 343x50
+   64 ok    the page names it so 加入主畫面
+   66 ok    the line is found
+  118 then 加入 325,46 42x44
+  118 ok    the page names it so 加入
+  135 ok    the page stands on the Home Screen
+  148 ok    first: it opens as an app of its own after 1.4 s more
+  168 ok    again: it opens as an app of its own after 1.3 s more
+  172 ok    there it says nothing of installing
+  174 tap on 傳給朋友 at 297 54
+  178 ok    the code for a friend
+  180 tap on 傳連結 at 101 569
+  205 ok    dark: it opens as an app of its own after 1.3 s more
+  210 all right

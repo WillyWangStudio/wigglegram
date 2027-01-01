@@ -1,0 +1,17 @@
+   29 ok    the page is there 
+   32 ok    the card comes by itself 
+   39 tap on 安裝 at 91,1522,530,1640
+   46 ok    Chrome's own window comes after one tap 
+   70 the phone asks where the icon goes
+   85 ok    an icon on the phone 50,166,266,414
+   85 no updates: Package com.android.vending new state: disabled-user
+   98 inside: {"ua":"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36","watcher":true,"focus":true,"size":[411,838,2.625]}
+  108 ok    "back" 300 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  120 ok    "back" 1200 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  133 ok    "back" 4000 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  152 ok    "back" 9000 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  164 ok    "back" 300 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  177 ok    "back" 1200 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  188 ok    "back" 4000 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  203 ok    "back" 9000 ms after the editor came leads to the camera com.android.chrome/org.chromium.chrome.browser.webapps.WebappActivity {"where":"editor","focus":true,"on":"BODY","seen":"visible","active":true} -> {"where":"camera","focus":true,"on":"BODY","seen":"visible","active":true}
+  220 all right
