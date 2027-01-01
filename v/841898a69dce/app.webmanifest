@@ -1,0 +1,29 @@
+{
+  "name": "晃片底片相機",
+  "short_name": "晃片",
+  "description": "拍一張，晃起來。照片只在你的手機裡處理，不會上傳。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cdc8bf",
+  "theme_color": "#dcd8d0",
+  "color_scheme_dark": { "background_color": "#2a2927", "theme_color": "#363432" },
+  "icons": [
+    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["photo"],
+  "screenshots": [
+    { "src": "store/1.jpg", "sizes": "400x870", "type": "image/jpeg", "form_factor": "narrow", "label": "拍一張，晃起來" },
+    { "src": "store/2.jpg", "sizes": "400x870", "type": "image/jpeg", "form_factor": "narrow", "label": "拍完再選底片" },
+    { "src": "store/3.jpg", "sizes": "400x870", "type": "image/jpeg", "form_factor": "narrow", "label": "加上雜誌風的字" },
+    { "src": "store/4.jpg", "sizes": "400x870", "type": "image/jpeg", "form_factor": "narrow", "label": "細調顏色和光" }
+  ],
+  "shortcuts": [
+    { "name": "單張變立體", "short_name": "單張", "url": "./#mode-one", "icons": [{ "src": "store/one.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "選一段影片", "short_name": "影片", "url": "./#mode-clip", "icons": [{ "src": "store/clip.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "底片匣", "url": "./#roll", "icons": [{ "src": "store/roll.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

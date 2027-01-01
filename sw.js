@@ -5,13 +5,13 @@
 // They stay in the phone as long as a page of it is open (see tidy).
 const FILES = {
   'app.webmanifest': '0b9f6685a3b23fc12422a4614ff6f697aafb99371353a2a471a93c8fe2ad41fc',
-  'css/app.css': '6f4eebbb0bd6402bec0ebce82bfae6faac0e886fa2156902c19fb65d57c7742a',
+  'css/app.css': '56514725802e767f186f10fc74b588a6ed50c3b442ac2afd26107d1618eff715',
   'icons/180.png': '50cd3287c15a85ffa0dbe56817a2193bcdb3677428ed75ff54b7bf50e23ec558',
   'icons/192.png': 'bf0ceede7692fc61b5f71d9033781618c1be36868b34ea613c512269b9676dc4',
   'icons/512.png': 'f5d57c7d4a6747119752ef5cb193e619e671e81c53441435a866be765ddaaac9',
   'icons/icon.svg': 'c44d03eeca4dd2cf3deadce903067b10d709e75f4b7becaeda4bd59d9bf170f9',
   'icons/mask.png': 'b352b1e3eefb510a1f27a8ad9f843a64ba0e3fb87c7e1dffe27f64cd6759bff3',
-  'index.html': '8410e18f17e2a96caf8427b08bcb6807d1c001c58ca97077bbb8b9c39d6449d5',
+  'index.html': '64b41af78bd1ddfba831aa8f6791c7c6ae6914bdc1983122d314733e33e31200',
   'js/app.js': '25fe851461866e812fd293c8a04aac7445d2b8e94f0d39ca6703d9f1c186c09b',
   'js/cloud.js': '5cb8cad484cf41ef2fcd9835e939fe1464bede7e7fa283c9f80dace6d77e2612',
   'js/depth/dav2s-relaxed.wasm': 'a5e18910cfae145008073fa5721493c81b7e0ea8d5c3bc08c6fdcb13f7625b8b',
@@ -45,7 +45,7 @@ const FILES = {
   'js/film/words.js': 'c0fcaa65bc19f12df612760d91d53c8f3991a3d2a99b561f5822975769774b90',
   'js/home.js': 'd25191e6766b548926ee286389ed9831bc004deeb9372bf3ed4875c6f838d5fe',
   'js/install.js': '14b00e34c94049fd981ab95c88274318c7ce406e09dbcdd585fe666e53ecbbcd',
-  'js/main.js': '926f119b6bc918c62f53cb6aa8499d90a57a7768a4283054803032f9cb6b9eff',
+  'js/main.js': '3bbf069834490e6c8ae17d4d95896be9d3fb7dce0f89cec8d21c7c704f053ddb',
   'js/media/bare.js': 'a0d35b4fd5fd47f83b752dab81083bec83bb23ae55ebab1d1fc209ebe9ad5e74',
   'js/media/clip.js': 'b8fe5c24bc4b3b7bd23a6b9040e4ae81266a73f29dcbca8ae3eb44e6fc7884cc',
   'js/media/gif.js': '754cddebbb1add72a62c8ae37a132f5bacdb130be5ac4bc8240dfa03428f29e7',
@@ -103,9 +103,9 @@ const FILES = {
   'type/serif.woff2': 'caf5c4602ff75a00fe715f1e4bf1b8e18c5b667e272fd93f5a7315a0cd9ed463',
 };
 const HEAD = {"Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-j6tHTdJPS9HmAniV5qsN3QjEXfE+FrcqKJCyfUtz35o=' 'sha256-S9JtJgpAhQTB2qwFjc9XTKEmYkVFohGkmtH9FX5bCs0=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; font-src data:; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'", "Connection-Allowlist": "(response-origin \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;end\" \"intent://willywangstudio.github.io/wigglegram/#Intent;scheme=https;package=com.android.chrome;end\")", "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), clipboard-read=(), display-capture=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), usb=(), serial=(), hid=(), midi=(), payment=(), idle-detection=(), local-fonts=()", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Cross-Origin-Opener-Policy": "same-origin"};
-const RULES = '9503b917e597', V = 'a43f47c87c5f'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
+const RULES = '9503b917e597', V = '841898a69dce'; // written by tests/public.py. HEAD: the headers in vercel.json, that is the rules for the page. Every copy gets them from here, so it has them also when the host has sent none. RULES: the mark of them, for they are kept with the files, and new ones need new copies. V: of all of it together
 const NET = ['js/depth/dav2s-weights.wasm', 'licenses.txt', 'type/ming-m-1-95a50048.woff2', 'type/ming-h-1-4374cb75.woff2', 'type/goth-m-1-188e8652.woff2', 'type/goth-b-1-ed2f0e7f.woff2', 'type/goth-h-1-48e5ae36.woff2', 'type/round-1-d9a4703e.woff2', 'type/hand-1-84a2d216.woff2', 'store/1.jpg', 'store/2.jpg', 'store/3.jpg', 'store/4.jpg', 'store/one.png', 'store/clip.png', 'store/roll.png']; // too big to fetch before somebody needs it (js/depth/numbers.js keeps it), and seldom read. Those in store/ Chrome on Android asks for while it looks at the page, before it offers to install it, and nobody else ever
-const AT = 'v/a43f47c87c5f/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
+const AT = 'v/841898a69dce/'; // where the host has the files of this version: beside the page, or in a folder of their own, v/<version>/ (tests/tree.py)
 const BOX = 'page', ROOT = self.registration.scope, LIST = Object.fromEntries(Object.entries(FILES).map(([n, h]) => [n, `${ROOT}${n}?${h}-${RULES}`])), listAt = v => `${ROOT}v/${v}`; // LIST: under which address each file lies in the box
 const digest = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b)), hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
 
