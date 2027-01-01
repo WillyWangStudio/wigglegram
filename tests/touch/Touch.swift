@@ -31,6 +31,11 @@ final class Touch: XCTestCase {
         guard let e = thing(names, wait, page: page, begins: begins) else { if !quiet { say("not there: \(names[0])"); look("no-\(names[0])", tree: true) }; return false }
         let r = e.frame; e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); say("tap on \(names[0]) at \(Int(r.midX)) \(Int(r.midY))"); return true
     }
+    /// The phone's own share sheet is drawn by another process. In a busy simulator it comes up empty, now and then for good: that says nothing about the page. So: wait for what is in it, and when there is nothing, close it (a tap beside it), for another try
+    func filled(_ wait: Double) -> Bool {
+        if safari.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell'")).firstMatch.waitForExistence(timeout: wait) { return true }
+        say("the phone's own share sheet is empty"); look("empty", tree: true); bare.withOffset(CGVector(dx: board.frame.width / 2, dy: 70)).tap(); sleep(3); return false
+    }
     func box(_ r: CGRect) -> String { "\(Int(r.minX)),\(Int(r.minY)) \(Int(r.width))x\(Int(r.height))" }
 
     /// A lesson of Safari's own, which it gives once to everybody who opens it for the first time
@@ -70,6 +75,7 @@ final class Touch: XCTestCase {
         let more = own("MoreMenuButton", 2); guard let first = more ?? own("ShareButton", 4) else { check("Safari's first button", false); look("no-button", tree: true); return }
         let r = first.frame, name = first.label; say("Safari's first button: \(name) \(box(r)), its middle at \(Int(100 * r.midX / wide)) of 100 from the left"); check("the page names it so", says(name), name); first.tap(); sleep(2); look("first", tree: true)
         if more != nil { guard let share = own("ShareButton", 5) else { check("Safari's second button", false); return }; let l = share.label; say("then \(l) \(box(share.frame))"); check("the page names it so", says(l), l); share.tap(); sleep(3); look("share", tree: true) }
+        for _ in 0..<3 { if filled(60) { break }; first.tap(); sleep(2); if more != nil { own("ShareButton", 5)?.tap(); sleep(3) } }
         let line = safari.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell' AND label IN %@", ["加入主畫面", "Add to Home Screen"])).firstMatch; var gone = false
         for i in 0..<7 where !gone {
             if line.waitForExistence(timeout: 2) && line.isHittable { let l = line.label; look("line"); say("then \(l) \(box(line.frame))"); check("the page names it so", says(l), l); line.tap(); gone = true; continue }
@@ -125,7 +131,7 @@ final class Touch: XCTestCase {
     func press(_ name: String) { let l = safari.webViews.firstMatch.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.map { $0.frame }.filter { $0.width > 0 }; guard let r = l.max(by: { $0.midY < $1.midY }) else { say("not there: \(name)"); look("no-\(name)", tree: true); return }; bare.withOffset(CGVector(dx: r.midX, dy: r.midY)).tap(); say("tap on \(name) at \(box(r))") }
     /// The button of the page, the share sheet of the phone, and there the line that puts it with the photos
     func share(_ button: String, _ line: [String], _ name: String) {
-        var there = false; for _ in 0..<8 { press(button); if thing(line, 10) != nil { there = true; break }; look("waits") }
+        var there = false; for _ in 0..<8 { press(button); if thing(line, 10) != nil { there = true; break }; if safari.otherElements["ActivityListView"].exists && filled(60) { there = thing(line, 5) != nil; break }; look("waits") }
         sleep(1); look("share-" + name, tree: true); check("the share sheet offers to keep the \(name) with the photos", there); guard there else { return }
         tap(line[0], line[1]); sleep(3); let s = XCUIApplication(bundleIdentifier: "com.apple.springboard"); if s.alerts.firstMatch.waitForExistence(timeout: 4) { look("may-i"); say("asked: \(s.alerts.firstMatch.label)"); for b in ["允許", "好", "Allow", "OK"] where s.alerts.buttons[b].exists { s.alerts.buttons[b].tap(); break } }; sleep(5); look("kept-" + name, tree: true)
     }
