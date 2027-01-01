@@ -1,7 +1,7 @@
 // Versions come and go at random, with several tabs, reloads and a net that fails: no page may ever get parts of two versions, and none may fail to begin (site/sw.js).
 // node tests/mix.mjs <seed> <seconds> [full] [over]   full: the whole Chromium instead of the small one. It changes from the old worker to the new one seconds later, as phones do.
-// over: most of the time a tab is opened in the very moment in which a new version has come in another one and the old one has to go. Without Playwright, which would bring about a fault of its own there (tests/bare.mjs).
-import { host } from './host.mjs'; import { bare } from './bare.mjs'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+// over: most of the time a tab is opened in the very moment in which a new version has come in another one and the old one has to go. Without Playwright, which would bring about a fault of its own there (tests/loose.mjs).
+import { host } from './host.mjs'; import { loose } from './loose.mjs'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 const site = path.resolve(import.meta.dirname, '../site'), sha = b => crypto.createHash('sha256').update(b).digest('hex'), wait = ms => new Promise(r => setTimeout(r, ms)), read = f => fs.readFileSync(path.join(site, f), 'utf8');
 let seed = +process.argv[2] || 1, bad = 0; const secs = +process.argv[3] || 60, rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(rnd() * l.length)], t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(1).padStart(6), ...a);
 /* ---------- five versions: each file says in which one it was changed last ---------- */
@@ -13,7 +13,7 @@ for (const v of [1, 2, 3, 4, 5]) {
 }
 const s = await host(); let online = 1; s.other = q => held[online][q === '/' ? 'index.html' : q.slice(1)] ?? null; s.old = (v, n) => held[v.slice(1)]?.[n] ?? null;
 /* ---------- the pages ---------- */
-const browser = await bare(process.argv[4] === 'full'), tabs = [await browser.tab()], count = {}, seen = {}, met = {}, STEPS = process.argv[5] === 'over' ? ['over', 'over', 'over', 'over', 'go', 'tab', 'close', 'net'] : ['go', 'go', 'go', 'version', 'version', 'wait', 'long', 'update', 'tab', 'close', 'net', 'reload', 'over'];
+const browser = await loose(process.argv[4] === 'full'), tabs = [await browser.tab()], count = {}, seen = {}, met = {}, STEPS = process.argv[5] === 'over' ? ['over', 'over', 'over', 'over', 'go', 'tab', 'close', 'net'] : ['go', 'go', 'go', 'version', 'version', 'wait', 'long', 'update', 'tab', 'close', 'net', 'reload', 'over'];
 /** What a page is made of, and the parts that a later tap would need, asked for now under the address that the page itself uses */
 const STATE = `(async () => { if (!document.querySelector('.shoot .film')) return null; const css = document.querySelector('link[rel=stylesheet]').href, at = n => new URL('../js/' + n, css).href, miss = [];
   await Promise.all(['home.js', 'motion.js', 'media/gif.js', 'media/mp4.js', 'engine/plan.js', 'depth/wiggle3d.js'].map(f => import(at(f) + '?' + Math.random()).catch(e => miss.push(f + ' ' + e.message)))); const t = await fetch(css).then(r => r.text(), e => miss.push('css ' + e.message)) || '';
